@@ -1,0 +1,74 @@
+name: Build and Release (Windows)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Qt 6.9.1 (MinGW 13.1 + Multimedia)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.9.1'
+          arch: 'win64_mingw'
+          modules: 'qtmultimedia'
+          tools: 'tools_mingw1310,tools_ninja'
+
+      - name: Configure and Build (Release)
+        shell: pwsh
+        run: |
+          $qtBase = Split-Path (Split-Path $env:QT_ROOT_DIR)
+          $mingwBin = Join-Path $qtBase "Tools\mingw1310_64\bin"
+          $ninjaDir = Join-Path $qtBase "Tools\Ninja"
+          $env:PATH = "$mingwBin;$ninjaDir;$env:QT_ROOT_DIR\bin;$env:PATH"
+
+          cmake -S . -B build-release -G Ninja `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR" `
+            -DCMAKE_CXX_COMPILER="$mingwBin\g++.exe"
+          cmake --build build-release --parallel
+
+      - name: Package executable with Qt runtime
+        shell: pwsh
+        run: |
+          $qtBase = Split-Path (Split-Path $env:QT_ROOT_DIR)
+          $mingwBin = Join-Path $qtBase "Tools\mingw1310_64\bin"
+          $env:PATH = "$mingwBin;$env:QT_ROOT_DIR\bin;$env:PATH"
+
+          $version = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME } else { "dev-$($env:GITHUB_SHA.Substring(0,7))" }
+          $pkgName = "PlantsVsZombies-$version-win64"
+          $stageDir = Join-Path "dist" $pkgName
+
+          New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
+          Copy-Item "build-release\Game.exe" $stageDir
+          windeployqt --release --no-translations (Join-Path $stageDir "Game.exe")
+
+          $zipPath = Join-Path "dist" "$pkgName.zip"
+          Compress-Archive -Path "$stageDir\*" -DestinationPath $zipPath -Force
+          Write-Host "Packaged: $zipPath"
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PlantsVsZombies-win64
+          path: dist/*.zip
+          retention-days: 14
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
