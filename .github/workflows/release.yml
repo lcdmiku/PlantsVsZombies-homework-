@@ -28,12 +28,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref || github.ref }}
+          # 指定 ref（如 7 位短哈希 f4eb799）时需拉取完整历史，再在本地 checkout
+          fetch-depth: ${{ inputs.ref != '' && 0 || 1 }}
 
       - name: Resolve version metadata
         id: meta
         shell: pwsh
         run: |
+          $inputRef = "${{ inputs.ref }}".Trim()
+          if ($inputRef) {
+            git checkout $inputRef
+            if ($LASTEXITCODE -ne 0) { throw "Failed to checkout ref: $inputRef" }
+          }
+
           $fullSha = (git rev-parse HEAD).Trim()
           $shortSha = (git rev-parse --short HEAD).Trim()
           $inputTag = "${{ inputs.release_tag }}".Trim()
@@ -60,7 +67,8 @@ jobs:
           version: '6.9.1'
           arch: 'win64_mingw'
           modules: 'qtmultimedia'
-          tools: 'tools_mingw1310,tools_ninja'
+          tools: 'tools_mingw1310,qt.tools.win64_mingw1310 tools_ninja,qt.tools.ninja'
+          cache: true
 
       - name: Configure and Build (Release)
         shell: pwsh
