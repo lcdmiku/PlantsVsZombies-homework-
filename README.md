@@ -6,7 +6,7 @@
 
 - **多关卡系统**：内置多个关卡数据，支持关卡选择界面。
 - **植物类型**：豌豆射手、向日葵、坚果墙、樱桃炸弹、土豆雷、寒冰射手等，均继承自 `Plant` 基类。
-- **僵尸类型**：普通僵尸、路障僵尸、铁桶僵尸、撑杆跳僵尸、橄榄球僵尸、冰车僵尸等，继承自 `Zombie` 基类。
+- **僵尸类型**：普通僵尸、路障僵尸、铁桶僵尸、铁栅门僵尸、橄榄球僵尸、冰车僵尸等，继承自 `Zombie` 基类。
 - **战斗机制**：子弹碰撞检测、僵尸受伤与死亡动画、小推车保底机制、阳光生成与消耗。
 - **动画系统**：自定义 `Animate` 类，支持位移、缩放、透明度、缓动曲线、动画完成回调等。
 - **音效管理**：`SoundManager` 统一管理背景音乐与短音效播放。
@@ -45,7 +45,7 @@ PlantsVsZombies-homework-/
 ├── nomalzombie.h / .cpp        # 普通僵尸
 ├── conezombie.h / .cpp         # 路障僵尸
 ├── bucketzombie.h / .cpp       # 铁桶僵尸
-├── screenzombie.h / .cpp       # 撑杆跳僵尸
+├── screenzombie.h / .cpp       # 铁栅门僵尸
 ├── footballzombie.h / .cpp     # 橄榄球僵尸
 ├── zomboni.h / .cpp            # 冰车僵尸
 ├── bullet.h / .cpp             # 子弹类
@@ -76,7 +76,7 @@ PlantsVsZombies-homework-/
 ## 构建要求
 
 - **CMake** ≥ 3.16
-- **Qt6**（或 Qt5），需包含以下模块：
+- **Qt6**（项目使用了 Qt6 专有的多媒体 API，不支持 Qt5），需包含以下模块：
   - `Qt6::Widgets`
   - `Qt6::Core`
   - `Qt6::Multimedia`

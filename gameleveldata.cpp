@@ -1,5 +1,5 @@
-#include "gameLevelData.h"
-#include "gameScene.h"
+#include "gameleveldata.h"
+#include "gamescene.h"
 #include <QTimer>
 #include"dominator.h"
 #include"varydominator.h"
@@ -43,17 +43,27 @@ QList<ZombieType> GameLevelData::zombieExtract(int currWave){
         Wei += zombieData[i].waveWeight[currWave];
         rank[i] = Wei;
     }
-    while (currPower != powerLimit) {
+    if(totWei <= 0 || powerLimit <= 0){
+        return res;//该波没有可抽取的僵尸
+    }
+    //最大抽取次数，防止无法凑满 powerLimit 时陷入死循环
+    const int maxAttempts = 10000;
+    int attempts = 0;
+    while (currPower < powerLimit && attempts++ < maxAttempts) {
         int gen = QRandomGenerator::global()->bounded(0,totWei);
         for(int i=0;i<zombieData.size();i++){
-            //修复权重为零时不生成僵尸逻辑
-            if(rank[i] > gen && zombieData[i].waveWeight[currWave]) {
+            //rank 为前缀和，第一个满足 rank[i] > gen 的即为本次抽中的僵尸（其权重必不为零）
+            if(rank[i] > gen) {
                 if(zombieData[i].power + currPower <= powerLimit){
                     res.push_back(zombieData[i].eName);
                     currPower += zombieData[i].power;
-                }else break;//超过powerlimit需要重新抽取
+                }
+                break;//每次只抽取一个，超过powerlimit则重新抽取
             }
         }
+    }
+    if(currPower != powerLimit){
+        qDebug()<<"zombieExtract: failed to reach powerLimit"<<powerLimit<<"in wave"<<currWave<<", got"<<currPower;
     }
     return res;
 }

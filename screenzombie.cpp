@@ -2,7 +2,7 @@
 #include<QDebug>
 
 ScreenZombie::ScreenZombie()
-    :Zombie(":/res/GameRes/images/ScreenZombieWalk.gif",ZombieType::NormalZombie,
+    :Zombie(":/res/GameRes/images/ScreenZombieWalk.gif",ZombieType::ScreenZombie,
              ":/res/GameRes/images/ScreenZombieAttack.gif",
              350,29,30
              )//int hp,int speed,int attackpower,

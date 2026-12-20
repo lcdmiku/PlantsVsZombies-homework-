@@ -595,6 +595,8 @@ void GameScene::addItem(MyObject* item){
 GameScene::~GameScene(){
     delete soundManager;
     disconnect();
+    delete levelData;//GameScene 拥有 levelData 的所有权（dominator 作为场景图元由场景释放）
+    levelData = nullptr;
     // delete shovel; // 场景会自动删除这些 item
     // delete gameBg;
 }

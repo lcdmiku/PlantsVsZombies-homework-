@@ -9,120 +9,77 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
+# 项目使用了 Qt6 专有的多媒体 API（QAudioOutput 等），仅支持 Qt6
+find_package(Qt6 REQUIRED COMPONENTS Core Widgets Multimedia)
 
 set(PROJECT_SOURCES
-        main.cpp
-        mainscene.cpp
-        mainscene.h
-        mainscene.ui
+    main.cpp
+    mainscene.h mainscene.cpp mainscene.ui
+    res.qrc
+
+    myobj.h myobj.cpp
+    animate.h animate.cpp
+    coordinate.h coordinate.cpp
+    soundmanager.h soundmanager.cpp
+
+    # 场景与界面
+    gamescene.h gamescene.cpp
+    startwidget.h startwidget.cpp
+    selectlevelwidget.h selectlevelwidget.cpp
+    settingsmenu.h settingsmenu.cpp
+    dialogbox.h dialogbox.cpp
+    flagmeter.h flagmeter.cpp
+    trophy.h trophy.cpp
+
+    # 关卡与剧情
+    gameleveldata.h gameleveldata.cpp
+    dominator.h dominator.cpp
+    varydominator.h varydominator.cpp
+
+    # 商店 / 卡牌 / 道具
+    shop.h shop.cpp
+    sunlight.h sunlight.cpp
+    card.h card.cpp
+    cardscontainer.h cardscontainer.cpp
+    selectplant.h selectplant.cpp
+    shovel.h shovel.cpp
+    mower.h mower.cpp
+    plantarea.h plantarea.cpp
+
+    # 植物
+    plant.h plant.cpp
+    peashooter.h peashooter.cpp
+    snowpeashooter.h snowpeashooter.cpp
+    sunflower.h sunflower.cpp
+    wallnut.h wallnut.cpp
+    cherrybomb.h cherrybomb.cpp
+    potatomine.h potatomine.cpp
+    scaredyshroom.h scaredyshroom.cpp
+    bullet.h bullet.cpp
+    snowpea.h snowpea.cpp
+
+    # 僵尸
+    zombie.h zombie.cpp
+    nomalzombie.h nomalzombie.cpp
+    screenzombie.h screenzombie.cpp
+    conezombie.h conezombie.cpp
+    bucketzombie.h bucketzombie.cpp
+    footballzombie.h footballzombie.cpp
+    zomboni.h zomboni.cpp
 )
 
-if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
-    find_package(Qt6 REQUIRED COMPONENTS Widgets)
-    find_package(Qt6 REQUIRED COMPONENTS Core)
-    find_package(Qt6 REQUIRED COMPONENTS Multimedia)
-find_package(Qt6 REQUIRED COMPONENTS Core Widgets)
-find_package(Qt6 REQUIRED COMPONENTS Widgets)
-find_package(Qt6 REQUIRED COMPONENTS Core)
-find_package(Qt6 REQUIRED COMPONENTS Core)
-find_package(Qt6 REQUIRED COMPONENTS Core Widgets)
-find_package(Qt6 REQUIRED COMPONENTS Core)
+qt_add_executable(Game
+    MANUAL_FINALIZATION
+    ${PROJECT_SOURCES}
+)
 
-    qt_add_executable(Game
-        MANUAL_FINALIZATION
-        ${PROJECT_SOURCES}
-        res.qrc
-        myobj.h myobj.cpp
-        myobj.h myobj.cpp
-        shop.h shop.cpp
-        sunlight.h sunlight.cpp
-        card.h card.cpp
-        plant.h plant.cpp
-        peashooter.h peashooter.cpp
-        plantarea.h plantarea.cpp
-        sunflower.h sunflower.cpp
-        wallnut.h wallnut.cpp
-        zombie.h zombie.cpp
-        nomalzombie.h nomalzombie.cpp
-        screenzombie.h screenzombie.cpp
-        bullet.h bullet.cpp
+target_link_libraries(Game PRIVATE
+    Qt6::Core
+    Qt6::Widgets
+    Qt6::Multimedia
+)
 
-        cherrybomb.h
-        cherrybomb.cpp
-        bucketzombie.h bucketzombie.cpp
-        conezombie.h conezombie.cpp
-        footballzombie.h footballzombie.cpp
-        potatomine.h potatomine.cpp
-        shovel.h shovel.cpp
-        mower.h mower.cpp
-        settingsmenu.h settingsmenu.cpp
-        snowpeashooter.h snowpeashooter.cpp
-        snowpea.h snowpea.cpp
-        startwidget.h startwidget.cpp
-        cardscontainer.h cardscontainer.cpp
-        selectplant.h selectplant.cpp
-        gamescene.h gamescene.cpp
-        animate.h animate.cpp
-        gameleveldata.h gameleveldata.cpp
-        dominator.h dominator.cpp
-        coordinate.h coordinate.cpp
-        dialogbox.h dialogbox.cpp
-        trophy.cpp
-        trophy.h
-        selectlevelwidget.cpp
-        selectlevelwidget.h
-        zomboni.cpp
-        zomboni.cpp
-        zomboni.h
-
-
-        flagmeter.h
-        flagmeter.cpp
-        flagmeter.h
-        scaredyshroom.cpp
-        scaredyshroom.h
-        soundmanager.h soundmanager.cpp
-        varydominator.h varydominator.cpp
-    )
-# Define target properties for Android with Qt 6 as:
-#    set_property(TARGET Game APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR
-#                 ${CMAKE_CURRENT_SOURCE_DIR}/android)
-# For more information, see https://doc.qt.io/qt-6/qt-add-executable.html#target-creation
-else()
-    if(ANDROID)
-        add_library(Game SHARED
-            ${PROJECT_SOURCES}
-        )
-# Define properties for Android with Qt 5 after find_package() calls as:
-#    set(ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/android")
-    else()
-        add_executable(Game
-            ${PROJECT_SOURCES}
-        )
-    endif()
-endif()
-
-target_link_libraries(Game PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
-target_link_libraries(Game PRIVATE Qt6::Widgets)
-target_link_libraries(Game PRIVATE Qt6::Core)
-target_link_libraries(Game PRIVATE Qt6::Multimedia)
-target_link_libraries(Game PRIVATE Qt6::Core Qt6::Widgets)
-target_link_libraries(Game PRIVATE Qt6::Widgets)
-target_link_libraries(Game PRIVATE Qt6::Core)
-target_link_libraries(Game PRIVATE Qt6::Core)
-target_link_libraries(Game PRIVATE Qt6::Core Qt6::Widgets)
-target_link_libraries(Game PRIVATE Qt6::Core)
-
-# Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
-# If you are developing for iOS or macOS you should consider setting an
-# explicit, fixed bundle identifier manually though.
-if(${QT_VERSION} VERSION_LESS 6.1.0)
-  set(BUNDLE_ID_OPTION MACOSX_BUNDLE_GUI_IDENTIFIER com.example.Game)
-endif()
 set_target_properties(Game PROPERTIES
-    ${BUNDLE_ID_OPTION}
     MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
     MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
     MACOSX_BUNDLE TRUE
@@ -136,6 +93,4 @@ install(TARGETS Game
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
-if(QT_VERSION_MAJOR EQUAL 6)
-    qt_finalize_executable(Game)
-endif()
+qt_finalize_executable(Game)
