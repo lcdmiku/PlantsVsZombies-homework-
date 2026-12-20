@@ -5,6 +5,17 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      ref:
+        description: '要构建的提交哈希/分支/标签（留空则构建当前分支最新提交，例如 f4eb799）'
+        required: false
+        default: ''
+        type: string
+      release_tag:
+        description: '发布版本号（如 v1.0.0；留空则仅生成测试包，不发布 Release）'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -16,6 +27,32 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Resolve version metadata
+        id: meta
+        shell: pwsh
+        run: |
+          $fullSha = (git rev-parse HEAD).Trim()
+          $shortSha = (git rev-parse --short HEAD).Trim()
+          $inputTag = "${{ inputs.release_tag }}".Trim()
+
+          if ($inputTag) {
+            $releaseTag = $inputTag
+            $version = $inputTag
+          } elseif ($env:GITHUB_REF_TYPE -eq "tag") {
+            $releaseTag = $env:GITHUB_REF_NAME
+            $version = $env:GITHUB_REF_NAME
+          } else {
+            $releaseTag = ""
+            $version = "dev-$shortSha"
+          }
+
+          "full_sha=$fullSha" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "release_tag=$releaseTag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          Write-Host "Commit: $fullSha | Version: $version | ReleaseTag: $releaseTag"
 
       - name: Install Qt 6.9.1 (MinGW 13.1 + Multimedia)
         uses: jurplel/install-qt-action@v4
@@ -46,7 +83,7 @@ jobs:
           $mingwBin = Join-Path $qtBase "Tools\mingw1310_64\bin"
           $env:PATH = "$mingwBin;$env:QT_ROOT_DIR\bin;$env:PATH"
 
-          $version = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME } else { "dev-$($env:GITHUB_SHA.Substring(0,7))" }
+          $version = "${{ steps.meta.outputs.version }}"
           $pkgName = "PlantsVsZombies-$version-win64"
           $stageDir = Join-Path "dist" $pkgName
 
@@ -61,14 +98,16 @@ jobs:
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PlantsVsZombies-win64
+          name: PlantsVsZombies-${{ steps.meta.outputs.version }}-win64
           path: dist/*.zip
           retention-days: 14
 
       - name: Create GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: steps.meta.outputs.release_tag != ''
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.meta.outputs.release_tag }}
+          target_commitish: ${{ steps.meta.outputs.full_sha }}
           files: dist/*.zip
           generate_release_notes: true
-          prerelease: ${{ contains(github.ref_name, '-') }}
+          prerelease: ${{ contains(steps.meta.outputs.release_tag, '-') }}
