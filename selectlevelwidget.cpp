@@ -1,18 +1,30 @@
 #include "selectlevelwidget.h"
-#include <QPainter>
+#include "gameleveldata.h"
 #include <QPixmap>
-#include <QLabel>
-#include <QDebug>
+#include <QSettings>
+#include <QGraphicsDropShadowEffect>
+#include <QGraphicsOpacityEffect>
+
+namespace {
+const char* kChallengeImg = ":/res/GameRes/images/interface/Challenge.png";
+const char* kIconImg = ":/res/GameRes/images/interface/baolingqiu.png";
+
+//给文字加黑色描边感的阴影，在花哨背景上保持可读
+void addTextShadow(QWidget* w, int blur = 6){
+    auto *shadow = new QGraphicsDropShadowEffect(w);
+    shadow->setOffset(2, 2);
+    shadow->setBlurRadius(blur);
+    shadow->setColor(QColor(0, 0, 0, 220));
+    w->setGraphicsEffect(shadow);
+}
+}
 
 SelectLevelWidget::SelectLevelWidget(QWidget *parent)
-    : QWidget(parent),currentNum(0)
+    : QWidget(parent)
 {
     setFixedSize(900, 600);
     setAutoFillBackground(true);
-    
-    // 设置背景
-    // //archive
-    // settings = new QSettings("config.ini",QSettings::IniFormat);
+
     QPalette palette;
     palette.setBrush(QPalette::Window, QBrush(QPixmap(":/res/GameRes/images/interface/Challenge_Background.jpg")
                                                   .scaled(size(),
@@ -20,76 +32,105 @@ SelectLevelWidget::SelectLevelWidget(QWidget *parent)
                                                           Qt::SmoothTransformation)));
     setPalette(palette);
 
-    //open settting
-    QSettings setting = QSettings("config.ini",QSettings::IniFormat);
-    setting.beginGroup("LevelInfo");
-    int unlocked = setting.value("unlockedLevel").toInt();
-    setting.endGroup();
-    // 创建关卡选择按钮
-    for (int var = 1; var <= unlocked; ++var) {
-        QString levelName = "关卡" + QString::number(var);
-        addLevelButton( ":/res/GameRes/images/interface/baolingqiu.png", levelName);
+    //标题
+    QLabel *title = new QLabel("选择关卡", this);
+    title->setStyleSheet("QLabel{color:#ffe14d; font: bold 40px 'Microsoft YaHei';}");
+    title->adjustSize();
+    title->move((width() - title->width()) / 2, 40);
+    addTextShadow(title, 10);
+
+    //返回按钮
+    QPushButton *back = new QPushButton("返回", this);
+    back->setCursor(Qt::PointingHandCursor);
+    back->setStyleSheet(
+        "QPushButton{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #8fd35a,stop:1 #3f8f1f);"
+        "color:white;border:2px solid #2d5e12;border-radius:10px;font:bold 16px 'Microsoft YaHei';}"
+        "QPushButton:hover{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #a6e872,stop:1 #4fa82a);}"
+        "QPushButton:pressed{background:#3a7f1c;}");
+    back->resize(100, 40);
+    back->move(30, height() - 70);
+    connect(back, &QPushButton::clicked, this, &SelectLevelWidget::backRequested);
+
+    //按网格居中排布所有已实现关卡，每行最多 5 个
+    const QSize btnSize = QPixmap(kChallengeImg).size();
+    const int total = GameLevelCount();
+    const int perRow = 5;
+    const int gapX = 40, gapY = 50;
+    const int rows = (total + perRow - 1) / perRow;
+    const int gridH = rows * btnSize.height() + (rows - 1) * gapY;
+    const int startY = qMax(130, (height() - gridH) / 2);
+    for (int i = 0; i < total; ++i) {
+        const int row = i / perRow;
+        const int inRow = qMin(perRow, total - row * perRow);//本行个数，用于水平居中
+        const int rowW = inRow * btnSize.width() + (inRow - 1) * gapX;
+        const int x = (width() - rowW) / 2 + (i % perRow) * (btnSize.width() + gapX);
+        const int y = startY + row * (btnSize.height() + gapY);
+        createLevelSlot(i + 1, x, y);
     }
-
-    //创建多个关卡例子
-
+    refreshLevels();
 }
-void SelectLevelWidget::addLevelButton(){
-    //open settting
-    QSettings setting = QSettings("config.ini",QSettings::IniFormat);
-    setting.beginGroup("LevelInfo");
-    int unlocked = setting.value("unlockedLevel").toInt();
-    // 创建关卡选择按钮
-    for (int var = currentNum+1; var <= unlocked; ++var) {
-        QString levelName = "关卡" + QString::number(var);
-        addLevelButton( ":/res/GameRes/images/interface/baolingqiu.png", levelName);
-    }
-    setting.endGroup();
 
-}
-void SelectLevelWidget::addLevelButton(int x, int y, const QString& iconPath, const QString& levelName)
+int SelectLevelWidget::unlockedLevel() const
 {
-    currentNum++;//
-    // 创建关卡选择按钮 (使用 Challenge.png 作为背景)
+    QSettings setting("config.ini", QSettings::IniFormat);
+    return qMax(1, setting.value("LevelInfo/unlockedLevel", 1).toInt());
+}
+
+void SelectLevelWidget::createLevelSlot(int level, int x, int y)
+{
     QPushButton *btn = new QPushButton(this);
-    QPixmap btnPix(":/res/GameRes/images/interface/Challenge.png");
-    
-    btn->resize(btnPix.size());
-    btn->move(x, y); // 设置位置
-    
-    // 设置按钮样式
-    btn->setStyleSheet("QPushButton{border-image: url(:/res/GameRes/images/interface/Challenge.png); border:none;}"
-                            "QPushButton:pressed{margin-top: 2px; margin-left: 2px;}");
+    btn->resize(QPixmap(kChallengeImg).size());
+    btn->move(x, y);
+    btn->setCursor(Qt::PointingHandCursor);
+    btn->setStyleSheet(QString("QPushButton{border-image: url(%1); border:none;}"
+                               "QPushButton:pressed{margin-top: 2px; margin-left: 2px;}").arg(kChallengeImg));
 
     // 在按钮上放置图标
     QLabel *iconLabel = new QLabel(btn);
-    QPixmap iconPix(iconPath);
+    QPixmap iconPix(kIconImg);
     iconLabel->setPixmap(iconPix);
     iconLabel->setAttribute(Qt::WA_TransparentForMouseEvents); // 让点击事件穿透到按钮
-    
-    // 居中显示图标
-    int iconX = (btn->width() - iconPix.width()) / 2;
-    int iconY = (btn->height() - iconPix.height()) / 10 + 1;
-    iconLabel->move(iconX, iconY);
+    iconLabel->move((btn->width() - iconPix.width()) / 2, (btn->height() - iconPix.height()) / 10 + 1);
 
-    // 添加关卡名称标签
-    QLabel *nameLabel = new QLabel(levelName, this);
-    // 设置字体样式：黑色粗体，带阴影效果模拟游戏风格
-    nameLabel->setStyleSheet("QLabel { color: black; font-family: 'Arial'; font-size: 14px; font-weight: bold; }");
-    nameLabel->adjustSize(); // 自适应大小
+    // 关卡名称
+    QLabel *nameLabel = new QLabel(QString("第 %1 关").arg(level), this);
+    nameLabel->setStyleSheet("QLabel{color:#fff6d0; font: bold 16px 'Microsoft YaHei';}");
+    nameLabel->adjustSize();
+    nameLabel->move(x + (btn->width() - nameLabel->width()) / 2, y + btn->height() - 35);
+    nameLabel->setAttribute(Qt::WA_TransparentForMouseEvents);
+    addTextShadow(nameLabel);
 
-    // 计算位置：水平居中于按钮，垂直位于按钮下方
-    int labelX = x + (btn->width() - nameLabel->width()) / 2;
-    int labelY = y + btn->height() - 35; // 间距调出来的，喜欢继续
-    nameLabel->move(labelX, labelY);
-    int level = currentNum;
+    // 未解锁提示
+    QLabel *lockLabel = new QLabel("未解锁", this);
+    lockLabel->setStyleSheet("QLabel{color:white; background:rgba(0,0,0,150); border-radius:6px;"
+                             "padding:3px 10px; font: bold 14px 'Microsoft YaHei';}");
+    lockLabel->adjustSize();
+    lockLabel->move(x + (btn->width() - lockLabel->width()) / 2, y + (btn->height() - lockLabel->height()) / 2);
+    lockLabel->setAttribute(Qt::WA_TransparentForMouseEvents);
+
     connect(btn, &QPushButton::clicked, this, [=](){
         emit levelSelected(level);
     });
+    slots_.push_back({btn, nameLabel, lockLabel});
 }
 
-void SelectLevelWidget::addLevelButton(const QString& iconPath, const QString& levelName){
-    int x = 100 + 150 * (currentNum%5);
-    int y = 100 + 120 * (currentNum/5);
-    addLevelButton(x,y,iconPath,levelName);
+void SelectLevelWidget::refreshLevels()
+{
+    const int unlocked = unlockedLevel();
+    for (int i = 0; i < slots_.size(); ++i) {
+        const bool open = (i + 1) <= unlocked;
+        LevelSlot &s = slots_[i];
+        s.btn->setEnabled(open);
+        s.btn->setCursor(open ? Qt::PointingHandCursor : Qt::ForbiddenCursor);
+        //未解锁关卡半透明显示
+        if (open) {
+            s.btn->setGraphicsEffect(nullptr);
+        } else if (!s.btn->graphicsEffect()) {
+            auto *fade = new QGraphicsOpacityEffect(s.btn);
+            fade->setOpacity(0.45);
+            s.btn->setGraphicsEffect(fade);
+        }
+        s.lockLabel->setVisible(!open);
+        s.lockLabel->raise();
+    }
 }

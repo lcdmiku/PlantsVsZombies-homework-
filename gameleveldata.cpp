@@ -217,4 +217,8 @@ GameLevelData *GameLevelDataFactory(const QString &eName)
         return new GameLevelData_3();
     return nullptr;
 }
+int GameLevelCount()
+{
+    return 3;//与 GameLevelDataFactory 中的关卡保持一致
+}
 

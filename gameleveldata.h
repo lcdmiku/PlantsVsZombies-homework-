@@ -89,6 +89,7 @@ public:
     GameLevelData_3();
 };
 GameLevelData * GameLevelDataFactory(const QString &eName);
+int GameLevelCount();//已实现的关卡数量
 
 
 #endif // GAMELEVELDATA_H

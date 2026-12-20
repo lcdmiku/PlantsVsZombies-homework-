@@ -8,9 +8,19 @@
 #include<QPropertyAnimation>
 #include<QTimer>
 #include<QGraphicsScene>
+#include<memory>
 class GameScene;
 
 class Animate;
+
+//同一路径的 GIF 在所有对象间共享解码后的帧，避免每个实例各自解码、缓存一份
+struct GifFrames
+{
+    QVector<QPixmap> frames;
+    QVector<int> delays;//每帧显示时长 ms
+    int loopCount = 0;//与 QMovie::loopCount 含义一致：-1 无限循环，0 播放一次
+    static std::shared_ptr<const GifFrames> get(const QString& path);//带全局缓存
+};
 
 enum class Type{
     PLANT,
@@ -50,7 +60,15 @@ enum class Direction{
 class MyObject : public QGraphicsObject
 {
     Q_OBJECT
-    QMovie *movie;
+    //共享帧动画播放状态（替代每个对象独立的 QMovie）
+    std::shared_ptr<const GifFrames> frames;
+    QString gifPath;
+    int frameIdx = 0;
+    int loopsDone = 0;
+    QTimer *frameTimer;
+    void startGif(const QString& path);
+    void advanceFrame();
+    QPixmap currentPixmap() const;
     //用来时刻进行碰撞检查
 
 

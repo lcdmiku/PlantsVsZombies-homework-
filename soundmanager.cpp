@@ -11,12 +11,29 @@ SoundManager::SoundManager(GameScene* gamescene):gamescene(gamescene),
     initSound("qrc:/res/GameRes/audio/lawnmower.wav");
     initSound("qrc:/res/GameRes/audio/plant1.wav");
     initSound("qrc:/res/GameRes/audio/points.wav");
-    initSound("qrc:/res/GameRes/audio/winmusic.mp3");
+    //预加载战斗中高频音效（QSoundEffect 仅支持 wav）
+    initSound("qrc:/res/GameRes/audio/chompsoft.wav");
+    initSound("qrc:/res/GameRes/audio/seedlift.wav");
+    initSound("qrc:/res/GameRes/audio/shovel.wav");
+    initSound("qrc:/res/GameRes/audio/shieldhit.wav");
+    initSound("qrc:/res/GameRes/audio/shieldhit2.wav");
 
 }
 
 void SoundManager::playSoundEffect(const QString& soundPath){
-    mediaSoundPlay(soundPath);
+    //QSoundEffect 只支持 wav：wav 走预加载缓存池（低延迟、不反复创建播放器），其余格式仍用 QMediaPlayer
+    if(soundPath.endsWith(".wav", Qt::CaseInsensitive)){
+        cacheSoundPlay(soundPath);
+    } else {
+        mediaSoundPlay(soundPath);
+    }
+}
+void SoundManager::setVolume(qreal v){
+    volume = qBound<qreal>(0.0, v, 1.0);
+    QMutexLocker locker(&cacheMutex);
+    for (auto& soundList : soundEffects) {
+        for (QSoundEffect* s : soundList) s->setVolume(volume);
+    }
 }
 SoundManager::~SoundManager() {
     QMutexLocker locker(&cacheMutex);  // 加锁保证线程安全
@@ -34,7 +51,7 @@ void SoundManager::initSound(const QString& soundPath){
         for(int i=0;i<MAXCACHE;i++){
             QSoundEffect* sound = new QSoundEffect();
             sound->setLoopCount(1);
-            sound->setVolume(0.5);
+            sound->setVolume(volume);
             cacheList.push_back(sound);
             // 关键：把setSource放到主线程事件队列，分散加载压力（不瞬时阻塞）
             QMetaObject::invokeMethod(sound, [=]() {
@@ -62,7 +79,7 @@ void SoundManager::cacheSoundPlay(const QString& soundPath){
         for(int i=0;i<MAXCACHE;i++){
             QSoundEffect* sound = new QSoundEffect();
             sound->setLoopCount(1);
-            sound->setVolume(0.5);
+            sound->setVolume(volume);
             cacheList.push_back(sound);
             QMetaObject::invokeMethod(sound, [=]() {
                 sound->setSource(QUrl(soundPath));
@@ -80,6 +97,9 @@ void SoundManager::cacheSoundPlay(const QString& soundPath){
         if (!sound) return;
         if (sound->status() == QSoundEffect::Ready) {
             sound->play();
+        } else {
+            //音效尚未加载完成（首次使用）时退回媒体播放，保证不丢声音
+            mediaSoundPlay(soundPath);
         }
         /*else if (sound->status() == QSoundEffect::Loading) {
             static QMetaObject::Connection conn;
@@ -137,7 +157,7 @@ void SoundManager::mediaSoundPlay(const QString& soundPath){
     QMediaPlayer* player = new QMediaPlayer(gamescene);
     QAudioOutput* audioOutput = new QAudioOutput(gamescene);
     //
-    audioOutput->setVolume(0.5);
+    audioOutput->setVolume(volume);
     player->setAudioOutput(audioOutput);
     player->setSource(soundPath);
     player->play();

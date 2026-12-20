@@ -31,6 +31,7 @@ StartWidget::StartWidget(QWidget *parent)
     start_btn->setIcon(QIcon(normalPix));
     start_btn->setIconSize(QSize(w, h));
     start_btn->setStyleSheet("border:none;");
+    start_btn->setCursor(Qt::PointingHandCursor);
     
     // 按钮按下和释放时切换图标
     connect(start_btn, &QPushButton::pressed, [=](){

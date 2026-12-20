@@ -28,9 +28,13 @@ class SettingsMenu : public QDialog
     QPushButton *PauseContinue;
     //返回上一级
     QPushButton *Back;
+    bool paused = false;
+    void setPaused(bool p);
 
 public:
     explicit SettingsMenu(QWidget *parent = nullptr);
+    int volume() const { return volumeSlider->value(); }
+    void resetPauseState();//新游戏开始时重置为“未暂停”
 
 signals:
     void volumeChanged(int volume);

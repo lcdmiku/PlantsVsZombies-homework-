@@ -57,9 +57,7 @@ GameScene::GameScene(QObject *parent,GameLevelData* data)
     audioOutput->setVolume(0.5);
     bgMus->setAudioOutput(audioOutput);
     bgMus->setLoops(-1);
-    connect(settingsMenu,&SettingsMenu::volumeChanged,this,[=](int volume){
-        audioOutput->setVolume(qreal(volume)/100.0);
-    });
+    //音量滑块在 menuInit 中连接（构造时 settingsMenu 尚未设置）
     // coo = new Coordinate(0);
 
     start_proxy = nullptr;
@@ -137,6 +135,15 @@ void GameScene::settingInit(){
     settings->endGroup();
 }
 void GameScene::menuInit(){
+    if(!settingsMenu) return;
+    //音量：应用当前设置，并在变化时同步到背景音乐和音效
+    auto applyVolume = [=](int volume){
+        audioOutput->setVolume(qreal(volume)/100.0);
+        if(soundManager) soundManager->setVolume(qreal(volume)/100.0);
+    };
+    applyVolume(settingsMenu->volume());
+    connect(settingsMenu,&SettingsMenu::volumeChanged,this,applyVolume);
+    settingsMenu->resetPauseState();
     connect(settingsMenu,&SettingsMenu::GamePause,this,&GameScene::GamePause);
     connect(settingsMenu,&SettingsMenu::GameContinue,this,&GameScene::GameContinue);
     connect(settingsMenu,&SettingsMenu::getBack,this,[=](){

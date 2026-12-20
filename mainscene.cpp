@@ -13,7 +13,7 @@ MainScene::MainScene(QWidget *parent)
     //初始化settings
     settingInit();
     //设置标题
-    setWindowTitle("Plants Fight Zombies");
+    setWindowTitle("植物大战僵尸");
     setAcceptDrops(true);
 
     ui->setupUi(this);
@@ -39,20 +39,20 @@ MainScene::MainScene(QWidget *parent)
     // stackedWidget->addWidget(view);
 
     //settingsMenu
-    QPushButton *menu_btn = new QPushButton("Menu",this);
+    QPushButton *menu_btn = new QPushButton("菜单",this);
     settingsMenu = new SettingsMenu(this);
-    // scene->setMenu(settingsMenu);
-
-    // 监听游戏结束信号（包括从菜单返回）
-    // 移到创建场景时连接
 
     connect(menu_btn,&QPushButton::clicked,this,[=](){
         settingsMenu->exec();
     });
-    QPalette palette_menubtn;
-    palette_menubtn.setBrush(QPalette::Button,QBrush(QPixmap(":/res/GameRes/images/Button.png")));
-    menu_btn->setPalette(palette_menubtn);
-    menu_btn->move(820, 10); // 设置菜单按钮位置
+    menu_btn->setCursor(Qt::PointingHandCursor);
+    menu_btn->setStyleSheet(
+        "QPushButton{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #8fd35a,stop:1 #3f8f1f);"
+        "color:white;border:2px solid #2d5e12;border-radius:8px;font:bold 14px 'Microsoft YaHei';}"
+        "QPushButton:hover{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #a6e872,stop:1 #4fa82a);}"
+        "QPushButton:pressed{background:#3a7f1c;}");
+    menu_btn->resize(72, 32);
+    menu_btn->move(816, 8); // 设置菜单按钮位置
     menu_btn->hide(); // 初始隐藏
 
     // 默认显示 StartWidget
@@ -60,7 +60,11 @@ MainScene::MainScene(QWidget *parent)
 
     // 连接信号
     connect(startWidget, &StartWidget::startGame, this, [=](){
+        selectLevelWidget->refreshLevels();
         stackedWidget->setCurrentWidget(selectLevelWidget);
+    });
+    connect(selectLevelWidget, &SelectLevelWidget::backRequested, this, [=](){
+        stackedWidget->setCurrentWidget(startWidget);
     });
 
     connect(selectLevelWidget, &SelectLevelWidget::levelSelected, this, [=](int level){
@@ -76,7 +80,7 @@ MainScene::MainScene(QWidget *parent)
         }
         scene = new GameScene(this,leveldata);
         connect(scene,&GameScene::GameSuccess,selectLevelWidget,[=](){
-            selectLevelWidget->addLevelButton();
+            selectLevelWidget->refreshLevels();
         });
         scene->setMenu(settingsMenu);
 
@@ -93,7 +97,7 @@ MainScene::MainScene(QWidget *parent)
         view->setRenderHint(QPainter::Antialiasing);
         view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-        view->setCacheMode(QGraphicsView::CacheBackground);
+        //背景是场景里的图元而非 drawBackground，CacheBackground 无效，故不再设置
         view->setViewportUpdateMode(QGraphicsView::BoundingRectViewportUpdate);
 
         // 连接 GameOver 信号

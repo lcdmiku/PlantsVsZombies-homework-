@@ -19,8 +19,11 @@ class SoundManager:QObject
     QHash<QString,int> usingSounds;
     //xian c suo
     QMutex cacheMutex;
+    qreal volume = 0.5;//音效音量 0-1
 
 public:
+    //设置音效音量 0-1
+    void setVolume(qreal v);
     //播放短时音效
     void playSoundEffect(const QString& soundPath);
     void cacheSoundPlay(const QString& soundPath);
