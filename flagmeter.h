@@ -3,6 +3,7 @@
 
 #include <QGraphicsItemGroup>
 #include <QGraphicsPixmapItem>
+#include <QGraphicsSimpleTextItem>
 #include "gameleveldata.h"
 
 class FlagMeter : public QGraphicsItemGroup
@@ -15,10 +16,13 @@ public:
 private:
     GameLevelData* levelData;
     QGraphicsPixmapItem* progressBar;
+    QGraphicsPixmapItem* progressFullBar; // 原版带光泽纹理的进度条
+    QGraphicsPixmapItem* progressTitle;   // 原版“关卡进程”小标牌
     QGraphicsPixmapItem* zombieHead;
-    QGraphicsRectItem* progressGreenBar; // 绿色进度条
+    QGraphicsSimpleTextItem* levelLabel;  // 右下角关卡名称角标
+    QPixmap fullBarPixmap;
     QList<QGraphicsPixmapItem*> flags;
-    
+
     int totalDuration;
     qreal barWidth;
 };

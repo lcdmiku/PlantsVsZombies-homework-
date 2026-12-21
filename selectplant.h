@@ -16,6 +16,7 @@ public:
     //添加卡片
     void addCard(QString plantName);
     void reSet();//当shop清空时需要重新选择植物
+    void restoreCard(const QString &plantPath);//单张卡片取消选择后恢复可选
 
 
 signals:

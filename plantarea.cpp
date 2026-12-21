@@ -121,6 +121,11 @@ bool PlantArea::plant(enum PlantType plantType){
 
         Myplant = newPlant;
         setEmpty(false);
+        // 种植泥土飞溅特效（使用全局共享 GIF 帧，播放一次后自动销毁）
+        MyObject *soilFx = new MyObject(this, ":/res/GameRes/images/interface/GrowSoil.gif", Type::Other);
+        soilFx->setPos(width / 2.0, height / 2.0 + 24.0);
+        soilFx->setZValue(5);
+        QTimer::singleShot(450, soilFx, &QObject::deleteLater);
         //播放音效
         playSoundEffect("qrc:/res/GameRes/audio/plant1.wav");
         return true;

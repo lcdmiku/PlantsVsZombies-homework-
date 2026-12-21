@@ -1,16 +1,22 @@
 #ifndef STARTWIDGET_H
 #define STARTWIDGET_H
 
-#include<QPushButton>
 #include <QWidget>
-
+#include <QPushButton>
+#include <QPixmap>
 
 class StartWidget : public QWidget
 {
     Q_OBJECT
+    QPushButton *start_btn;
+    QPixmap normalPix;
+    QPixmap hoverPix;
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
 public:
     explicit StartWidget(QWidget *parent = nullptr);
-    QPushButton *start_btn;
 
 signals:
     void startGame();

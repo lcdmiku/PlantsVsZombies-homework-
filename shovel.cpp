@@ -1,4 +1,5 @@
 #include "shovel.h"
+#include <QCursor>
 #include <QGraphicsSceneMouseEvent>
 #include <QGraphicsScene>
 #include<QDebug>
@@ -7,11 +8,16 @@
 #include"gamescene.h"
 
 Shovel::Shovel()
-    :QGraphicsPixmapItem(QPixmap(":/res/GameRes/images/Shovel.png")),isSelected(false),startPos(750,5)
+    :QGraphicsPixmapItem(QPixmap(":/res/GameRes/images/Shovel.png")),isSelected(false),startPos(738,6)
 {
     setFlags(QGraphicsItem::ItemIsSelectable | QGraphicsItem::ItemSendsGeometryChanges);
-    // 启用鼠标跟踪
     setAcceptHoverEvents(true);
+    setCursor(Qt::PointingHandCursor);
+
+    // 原版铲子底座框（ShovelBank.png 70x72 垫在 Shovel.png 65x70 后面）
+    QGraphicsPixmapItem *bank = new QGraphicsPixmapItem(QPixmap(":/res/GameRes/images/ShovelBank.png"), this);
+    bank->setFlag(QGraphicsItem::ItemStacksBehindParent, true);
+    bank->setPos(-2, -1);
 }
 
 void Shovel::mousePressEvent(QGraphicsSceneMouseEvent *ev){

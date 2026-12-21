@@ -9,6 +9,11 @@ class Shop : public CardsContainer
     Q_OBJECT
     int totalValue;
     QGraphicsSimpleTextItem *sunlightText;
+    bool pickingMode = true;//选卡阶段点击已选卡片可取消选择
+    void updateSunText();
+    void updateCardAffordability();
+    void relayoutCards();
+    void flashInsufficientSun();
 public:
     explicit Shop(QGraphicsObject *parent = nullptr);
 
@@ -24,12 +29,16 @@ public:
     void setSun(int val);
     //添加卡片
     void addCard(QString plantName);
+    //移除单张已选卡片（选卡阶段）
+    void removeCard(Card *card);
+    //切换选卡阶段 / 战斗阶段
+    void setPickingMode(bool picking);
     //得到卡片
     QVector<Card*>& getCards(){return cards;}
 
 
 signals:
-    // 信号声明
+    void cardRemoved(const QString &plantPath);//通知选卡面板恢复该卡片
 
 };
 

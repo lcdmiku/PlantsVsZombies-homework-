@@ -1,100 +1,107 @@
 #include "flagmeter.h"
 #include <QDebug>
+#include <QGraphicsDropShadowEffect>
 
-FlagMeter::FlagMeter(GameLevelData* data) : levelData(data), totalDuration(0)
+FlagMeter::FlagMeter(GameLevelData* data)
+    : levelData(data), totalDuration(0)
 {
-    // 加载图片
-    QPixmap barPixmap(":/res/GameRes/images/FlagMeterEmpty.png");
-    QPixmap headPixmap(":/res/GameRes/images/FlagMeterParts1.png");
-    QPixmap flagPixmap(":/res/GameRes/images/FlagMeterParts2.png");
+    QPixmap barPixmap(":/res/GameRes/images/interface/FlagMeterEmpty.png");
+    fullBarPixmap.load(":/res/GameRes/images/interface/FlagMeterFull.png");
+    QPixmap headPixmap(":/res/GameRes/images/interface/FlagMeterParts1.png");
+    QPixmap flagPixmap(":/res/GameRes/images/interface/FlagMeterParts2.png");
+    QPixmap titlePixmap(":/res/GameRes/images/interface/FlagMeterLevelProgress.png");
 
     if (barPixmap.isNull()) qDebug() << "Failed to load FlagMeterEmpty.png";
-    if (headPixmap.isNull()) qDebug() << "Failed to load FlagMeterParts1.png";
-    if (flagPixmap.isNull()) qDebug() << "Failed to load FlagMeterParts2.png";
+    if (fullBarPixmap.isNull()) qDebug() << "Failed to load FlagMeterFull.png";
 
-    // 背景图
+    // 空槽底图
     progressBar = new QGraphicsPixmapItem(barPixmap);
     addToGroup(progressBar);
     barWidth = barPixmap.width();
 
-    // 绿色进度条
-    progressGreenBar = new QGraphicsRectItem(0, 0, 0, barPixmap.height() * 0.6); // 高度稍微小一点，或者填满
-    // 颜色：PVZ 绿色大概是 #00FF00 或者稍微深一点，这里用亮绿色
-    progressGreenBar->setBrush(QBrush(QColor(0, 255, 0)));
-    progressGreenBar->setPen(Qt::NoPen);
-    // 初始位置在最右侧，宽度为0
-    progressGreenBar->setPos(barWidth, (barPixmap.height() - progressGreenBar->rect().height()) / 2);
-    addToGroup(progressGreenBar);
+    // 填充纹理条（初始宽度 0，随时间从右向左展开）
+    progressFullBar = new QGraphicsPixmapItem();
+    progressFullBar->setPos(barWidth, 0);
+    progressFullBar->setZValue(1);
+    addToGroup(progressFullBar);
 
-    // 计算总时长
+    // 底部“关卡进程”标牌
+    progressTitle = new QGraphicsPixmapItem(titlePixmap);
+    progressTitle->setPos((barWidth - titlePixmap.width()) / 2.0, barPixmap.height() - 4);
+    progressTitle->setZValue(2);
+    addToGroup(progressTitle);
+
+    // 计算总时长与大波旗帜位置
     if (levelData) {
         for (int duration : levelData->waveDuration) {
             totalDuration += duration;
         }
-        
-        // 放棋子
         int currentDuration = 0;
-        for(int i = 0; i <= levelData->waveNum; ++i) {
-             //有大波的时候(levelData里标记的largeWaveFlag)
-            if(levelData->largeWaveFlag.contains(i)) {
-                // 根据当前时长计算位置比例
-                double ratio = 0;
-                if(totalDuration > 0)
-                    ratio = (double)currentDuration / totalDuration;
-                
-                // 右边开始，左边结束
-                // x = 宽度 * (1 - ratio)
+        for (int i = 0; i <= levelData->waveNum; ++i) {
+            if (levelData->largeWaveFlag.contains(i)) {
+                double ratio = totalDuration > 0 ? (double)currentDuration / totalDuration : 0.0;
                 double x = barWidth * (1.0 - ratio);
-                
                 QGraphicsPixmapItem* flag = new QGraphicsPixmapItem(flagPixmap);
-                // 稍微往上抬一点位置
-
-                flag->setPos(x, -flagPixmap.height()/2);
+                flag->setPos(x - flagPixmap.width() / 2.0, -flagPixmap.height() / 2.0 + 4);
+                flag->setZValue(3);
                 addToGroup(flag);
                 flags.append(flag);
             }
-             
-             if(i < levelData->waveDuration.size()){
+            if (i < levelData->waveDuration.size()) {
                 currentDuration += levelData->waveDuration[i];
-             }
+            }
         }
     }
 
-    // 僵尸头
+    // 僵尸头游标
     zombieHead = new QGraphicsPixmapItem(headPixmap);
-    // 右侧开始
-    zombieHead->setPos(barWidth - headPixmap.width()/2, -headPixmap.height()/2); 
+    zombieHead->setPos(barWidth - headPixmap.width() / 2.0, -headPixmap.height() / 2.0 + 8);
+    zombieHead->setZValue(4);
     addToGroup(zombieHead);
-    
-    // 最初隐藏
+
+    // 左侧关卡名称角标（如“关卡 1-1”）
+    QString lvlName = levelData ? (levelData->cName.isEmpty() ? levelData->eName : levelData->cName) : "";
+    lvlName.replace("Level ", "", Qt::CaseInsensitive);
+    QString titleText = lvlName.isEmpty() ? "" : QString("关卡 %1").arg(lvlName);
+    levelLabel = new QGraphicsSimpleTextItem(titleText);
+    levelLabel->setFont(QFont("Microsoft YaHei", 11, QFont::Bold));
+    levelLabel->setBrush(QColor(255, 232, 130));
+    auto *shadow = new QGraphicsDropShadowEffect();
+    shadow->setOffset(1, 1);
+    shadow->setBlurRadius(4);
+    shadow->setColor(QColor(0, 0, 0, 230));
+    levelLabel->setGraphicsEffect(shadow);
+    const QRectF lr = levelLabel->boundingRect();
+    levelLabel->setPos(-lr.width() - 14, (barPixmap.height() - lr.height()) / 2.0);
+    levelLabel->setZValue(4);
+    addToGroup(levelLabel);
+
     setVisible(false);
-    setZValue(100); // Ensure it's on top
+    setZValue(100);
 }
 
-void FlagMeter::updateProgress(int currentMoment) { 
+void FlagMeter::updateProgress(int currentMoment)
+{
     if (totalDuration <= 0) return;
-    // 这个函数随着gamescene里的waveTimer一起每秒调用一次，不断更新位置。
-    
-    // 超过总时间，那就不动。
-    if (currentMoment > totalDuration) currentMoment = totalDuration;
-    
-    double ratio = (double)currentMoment / totalDuration;
-    // 同理计算
-    double x = barWidth * (1.0 - ratio);
-    
-    // 更新僵尸头位置
-    zombieHead->setX(x - zombieHead->pixmap().width()/2);
 
-    // 更新绿色进度条
-    // 进度条从僵尸头位置(x)延伸到最右侧(barWidth)
-    // 宽度 = barWidth - x
-    // 位置 = x
-    // 高度保持不变
-    double greenWidth = barWidth - x;
-    progressGreenBar->setRect(0, 0, greenWidth, progressGreenBar->rect().height());
-    progressGreenBar->setPos(x, progressGreenBar->y());
+    double ratio = qBound(0.0, (double)currentMoment / totalDuration, 1.0);
+    double currentX = barWidth * (1.0 - ratio);
+
+    if (zombieHead) {
+        zombieHead->setPos(currentX - zombieHead->pixmap().width() / 2.0, zombieHead->pos().y());
+    }
+    if (progressFullBar && !fullBarPixmap.isNull()) {
+        int fillW = qRound(fullBarPixmap.width() * ratio);
+        if (fillW > 0) {
+            progressFullBar->setPixmap(fullBarPixmap.copy(fullBarPixmap.width() - fillW, 0, fillW, fullBarPixmap.height()));
+            progressFullBar->setPos(barWidth - fillW, 0);
+        } else {
+            progressFullBar->setPixmap(QPixmap());
+        }
+    }
 }
 
-void FlagMeter::showMeter() {
+void FlagMeter::showMeter()
+{
     setVisible(true);
 }

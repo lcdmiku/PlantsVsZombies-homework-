@@ -112,11 +112,50 @@ void GameScene::setNextWave(){
     waveMoment = 0;
     currWave++;
     emit waveStart(currWave);//发送当前波开始的信号
+    // 触发原版波次横幅提示
+    if (levelData) {
+        if (currWave == levelData->waveNum - 1) {
+            showWaveBanner(":/res/GameRes/images/interface/FinalWave.gif", 2600);
+        } else if (levelData->largeWaveFlag.contains(currWave)) {
+            showWaveBanner(":/res/GameRes/images/interface/LargeWave.gif", 2400);
+        }
+    }
     //当全部结束，标志胜利
     if(currWave>=levelData->waveNum){
         emit GameSuccess(true);
         // showPlayerWon(); // 改为在最后一个僵尸死亡时触发
     }
+}
+
+void GameScene::showPrepareBanner(){
+    QPixmap sheet(":/res/GameRes/images/interface/PrepareGrowPlants.png");
+    if (sheet.isNull()) return;
+    const int frameW = sheet.width();
+    const int frameH = sheet.height() / 3;
+    auto *banner = new QGraphicsPixmapItem(sheet.copy(0, 0, frameW, frameH));
+    banner->setZValue(200);
+    // 视口可见区域为 x=[150,1050], y=[0,600]，中心 (600, 300)
+    banner->setPos(600.0 - frameW / 2.0, 300.0 - frameH / 2.0);
+    addItem(banner);
+
+    QTimer::singleShot(550, this, [=]() {
+        banner->setPixmap(sheet.copy(0, frameH, frameW, frameH));
+    });
+    QTimer::singleShot(1100, this, [=]() {
+        banner->setPixmap(sheet.copy(0, frameH * 2, frameW, frameH));
+    });
+    QTimer::singleShot(1800, this, [=]() {
+        removeItem(banner);
+        delete banner;
+    });
+}
+
+void GameScene::showWaveBanner(const QString &gifPath, int durationMs){
+    auto *banner = new MyObject(nullptr, gifPath, Type::Other);
+    banner->setPos(600.0, 300.0);
+    banner->setZValue(200);
+    addItem(banner);
+    QTimer::singleShot(durationMs, banner, &QObject::deleteLater);
 }
 void GameScene::settingInit(){
     if(settings) ensureGameConfig(*settings);
@@ -171,19 +210,23 @@ void GameScene::GamePre(){
     }
 
 
-    //设置开始按键
+    //设置开始按键（原版“一起摇滚吧！”木纹风格）
     if(!start_proxy) {
-        QPushButton *startBtn = new QPushButton("Start");
-        QPalette palette_Btn;//按键统一样式
-        palette_Btn.setBrush(QPalette::Button,QBrush(QPixmap(":/res/GameRes/images/Button.png")));
-        startBtn->setPalette(palette_Btn);
-        startBtn->resize(100,40);
+        QPushButton *startBtn = new QPushButton("一起摇滚吧！");
+        startBtn->setCursor(Qt::PointingHandCursor);
+        startBtn->setStyleSheet(
+            "QPushButton{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #f5c242,stop:1 #c47a14);"
+            "color:#3a1d00;border:3px solid #5c3306;border-radius:10px;font:bold 16px 'Microsoft YaHei';}"
+            "QPushButton:hover{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #ffd86b,stop:1 #db8e1f);}"
+            "QPushButton:pressed{background:#a8640c;color:#fff;}");
+        startBtn->resize(150, 44);
         start_proxy = addWidget(startBtn);
-        //设置按钮在场景中的位置
-        start_proxy->setPos(900,500);
+        start_proxy->setPos(860, 500);
+        start_proxy->setZValue(50);
 
         connect(startBtn,&QPushButton::clicked,this,[=](){
             emit GameContinue();
+            if(shop) shop->setPickingMode(false);
             start_proxy->hide();
             cardDelete_proxy->hide();
             waveTimer->start();
@@ -201,14 +244,17 @@ void GameScene::GamePre(){
 
     //设置卡片清空按键
     if(!cardDelete_proxy) {
-        QPushButton *cardDeleteBtn = new QPushButton("Clear Cards");
-        QPalette palette_Btn;
-        palette_Btn.setBrush(QPalette::Button,QBrush(QPixmap(":/res/GameRes/images/Button.png")));
-        cardDeleteBtn->setPalette(palette_Btn);
-        cardDeleteBtn->resize(100,40);
+        QPushButton *cardDeleteBtn = new QPushButton("清空重选");
+        cardDeleteBtn->setCursor(Qt::PointingHandCursor);
+        cardDeleteBtn->setStyleSheet(
+            "QPushButton{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #8b6844,stop:1 #52391f);"
+            "color:#ffe9b0;border:2px solid #2e1c0a;border-radius:8px;font:bold 14px 'Microsoft YaHei';}"
+            "QPushButton:hover{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #a67f56,stop:1 #694a2a);}"
+            "QPushButton:pressed{background:#3d2814;}");
+        cardDeleteBtn->resize(150, 38);
         cardDelete_proxy = addWidget(cardDeleteBtn);
-        //设置按钮在场景中的位置
-        cardDelete_proxy->setPos(900,400);
+        cardDelete_proxy->setPos(860, 448);
+        cardDelete_proxy->setZValue(50);
 
         connect(cardDeleteBtn,&QPushButton::clicked,this,[=](){
             if(shop)shop->clearCards();
@@ -221,10 +267,16 @@ void GameScene::GamePre(){
     setItemIndexMethod(QGraphicsScene::NoIndex);
 
 
-    //选择卡片逻辑
+    //选卡 / 取消选卡双向联动（点已选卡片可单独取消，不必全部清空）
+    if(shop) shop->setPickingMode(true);
     connect(selectPlant,&SelectPlant::cardPress,shop,[=](Card *card){
-        shop ->addCard(card->getPlantPath());
+        if(shop->getCards().size() < 6){
+            shop->addCard(card->getPlantPath());
+        } else {
+            card->setSelectable();//卡槽已满，恢复可选
+        }
     });
+    connect(shop,&Shop::cardRemoved,selectPlant,&SelectPlant::restoreCard);
 
     shop->setPos(290, 0);//商店位置
 }
@@ -276,6 +328,7 @@ void GameScene::GameStart(){
     //zombie generate
     // ZombieGenerate();
     //第0波开始
+    showPrepareBanner();
     emit waveStart(0);
     if(flagMeter) flagMeter->showMeter();
 

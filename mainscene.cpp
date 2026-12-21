@@ -39,11 +39,14 @@ MainScene::MainScene(QWidget *parent)
     // stackedWidget->addWidget(view);
 
     //settingsMenu
-    QPushButton *menu_btn = new QPushButton("菜单",this);
+    menu_btn = new QPushButton("菜单",this);
     settingsMenu = new SettingsMenu(this);
 
     connect(menu_btn,&QPushButton::clicked,this,[=](){
         settingsMenu->exec();
+    });
+    connect(settingsMenu,&SettingsMenu::restartRequested,this,[=](){
+        startLevel(currentLevel);
     });
     menu_btn->setCursor(Qt::PointingHandCursor);
     menu_btn->setStyleSheet(
@@ -67,79 +70,69 @@ MainScene::MainScene(QWidget *parent)
         stackedWidget->setCurrentWidget(startWidget);
     });
 
-    connect(selectLevelWidget, &SelectLevelWidget::levelSelected, this, [=](int level){
-        // 创建新的 GameScene
-        GameLevelData* leveldata = GameLevelDataFactory(QString::number(level));//先得到leveldata
-        if(!leveldata){
-            qDebug()<<"gameleveldata is nullptr";
-            leveldata = GameLevelDataFactory("1");
-        }
-        if(scene) {
-            delete scene;
-            scene = nullptr;
-        }
-        scene = new GameScene(this,leveldata);
-        connect(scene,&GameScene::GameSuccess,selectLevelWidget,[=](){
-            selectLevelWidget->refreshLevels();
-        });
-        scene->setMenu(settingsMenu);
+    connect(selectLevelWidget, &SelectLevelWidget::levelSelected, this, &MainScene::startLevel);
+}
 
-        // 创建新的 View
-        if(view) {
-            delete view;
-            view = nullptr;
-        }
-        view = new QGraphicsView(scene);
-        stackedWidget->addWidget(view); // 添加到栈中
-
-        // 设置 View 属性
-        view->setFixedSize(902, 602);
-        view->setRenderHint(QPainter::Antialiasing);
-        view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-        view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-        //背景是场景里的图元而非 drawBackground，CacheBackground 无效，故不再设置
-        view->setViewportUpdateMode(QGraphicsView::BoundingRectViewportUpdate);
-
-        // 连接 GameOver 信号
-        // 连接 GameOver 信号
-        // 使用 QueuedConnection 确保在事件循环的下一次迭代中处理，避免在信号发射栈中进行销毁操作
-        connect(scene, &GameScene::GameOver, this, [=](){
-            qDebug() << "MainScene received GameOver";
-            // 防止重复调用导致崩溃
-            if (!scene || !view) return;
-
-            stackedWidget->setCurrentWidget(selectLevelWidget);
-            menu_btn->hide();
-
-            // 延迟删除场景和视图
-            stackedWidget->removeWidget(view);
-            
-            // 安全清理：先解绑场景，再删除
-            view->setScene(nullptr);
-            
-            // 显式清空场景中的所有图元，防止图元析构顺序问题
-            scene->clear();
-
-            // 确保 scene 销毁时不会触发 view 的重绘或其他事件
-            scene->deleteLater();
-            
-            // view 稍后删除
-            view->deleteLater();
-            
-            scene = nullptr;
-            view = nullptr;
-            qDebug() << "Scene and View scheduled for deletion";
-        }, Qt::QueuedConnection);
-
-        stackedWidget->setCurrentWidget(view);
-        menu_btn->show();
-        menu_btn->raise();
-
-        // 初始化游戏
-        scene->GamePre();
-        scene->setSceneRect(150, 0, 900, 600);
-        view->show();
+void MainScene::startLevel(int level){
+    currentLevel = level;
+    // 创建新的 GameScene
+    GameLevelData* leveldata = GameLevelDataFactory(QString::number(level));
+    if(!leveldata){
+        qDebug()<<"gameleveldata is nullptr";
+        leveldata = GameLevelDataFactory("1");
+    }
+    if(view) {
+        stackedWidget->removeWidget(view);
+        view->setScene(nullptr);
+        delete view;
+        view = nullptr;
+    }
+    if(scene) {
+        scene->clear();
+        delete scene;
+        scene = nullptr;
+    }
+    scene = new GameScene(this,leveldata);
+    connect(scene,&GameScene::GameSuccess,selectLevelWidget,[=](){
+        selectLevelWidget->refreshLevels();
     });
+    scene->setMenu(settingsMenu);
+
+    view = new QGraphicsView(scene);
+    stackedWidget->addWidget(view);
+
+    view->setFixedSize(902, 602);
+    view->setRenderHint(QPainter::Antialiasing);
+    view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    //背景是场景里的图元而非 drawBackground，CacheBackground 无效，故不再设置
+    view->setViewportUpdateMode(QGraphicsView::BoundingRectViewportUpdate);
+
+    // 使用 QueuedConnection 确保在事件循环的下一次迭代中处理，避免在信号发射栈中进行销毁操作
+    connect(scene, &GameScene::GameOver, this, [=](){
+        if (!scene || !view) return;
+
+        stackedWidget->setCurrentWidget(selectLevelWidget);
+        menu_btn->hide();
+
+        stackedWidget->removeWidget(view);
+        view->setScene(nullptr);
+        scene->clear();
+        scene->deleteLater();
+        view->deleteLater();
+
+        scene = nullptr;
+        view = nullptr;
+    }, Qt::QueuedConnection);
+
+    stackedWidget->setCurrentWidget(view);
+    menu_btn->show();
+    menu_btn->raise();
+
+    // 初始化游戏
+    scene->GamePre();
+    scene->setSceneRect(150, 0, 900, 600);
+    view->show();
 }
 
 

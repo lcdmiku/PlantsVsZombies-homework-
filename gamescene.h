@@ -137,6 +137,9 @@ public:
     // void mousePressEvent(QGraphicsSceneMouseEvent *event) override;
     //处理进入下一波
     void setNextWave();
+    //原版过场横幅（准备安放植物 / 大波僵尸 / 最后一波）
+    void showPrepareBanner();
+    void showWaveBanner(const QString &gifPath, int durationMs = 2400);
     //处理僵尸胜利
     void showZombieWon();
     //处理玩家胜利

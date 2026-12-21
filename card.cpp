@@ -89,23 +89,20 @@ void Card::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWid
     Q_UNUSED(option);
     Q_UNUSED(widget);
 
-    // 如果冷却中或不可选择，绘制半透明遮罩和进度条
-    if (!isReady || !isSelectable) {
-        //半透明遮罩（覆盖卡片，表示不可点击）
-        int density = isSelectable ? 50 : 100;
-        painter->fillRect(boundingRect(), QColor(0, 0, 0, density)); // 黑色半透明
+    // 如果冷却中、不可选择或阳光不足，绘制半透明暗罩和冷却进度
+    if (!isReady || !isSelectable || !isAffordable) {
+        int density = (!isSelectable || !isAffordable) ? 115 : 55;
+        painter->fillRect(boundingRect(), QColor(0, 0, 0, density));
         if(!isReady)
         {
-            //进度条（从下往上减少，对应冷却进度）
             qreal progress = m_cooldownProgress;
-
             QRectF barRect(
                 boundingRect().left(),
-                boundingRect().top(), // 顶部对齐
+                boundingRect().top(),
                 boundingRect().width(),
-                boundingRect().height() * progress  // 进度条宽度随进度变化
+                boundingRect().height() * progress
                 );
-            painter->fillRect(barRect, QColor(0, 0, 0, 100)); // 黑色进度条
+            painter->fillRect(barRect, QColor(0, 0, 0, 100));
         }
     }
 
@@ -136,16 +133,14 @@ void Card::mousePressEvent(QGraphicsSceneMouseEvent *event) {
     //当isready==false时不响应
     if (event->button() == Qt::LeftButton && isReady && isSelectable) {
         m_dragStartPosition = event->scenePos();
-        qDebug() << "Card pressed";
         emit cardPress(this);//发送点击消息
-        // 调用父类实现，确保选择状态正确
         QGraphicsObject::mousePressEvent(event);
     }
 }
 
 void Card::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
-    // 检查是否按住左键且移动距离达标
-    if (!(event->buttons() & Qt::LeftButton) || !IsReady() || !isSelectable) return;
+    // 非战斗阶段或冷却中/阳光不足时禁止拖出
+    if (!isDraggable || !(event->buttons() & Qt::LeftButton) || !IsReady() || !isSelectable || !isAffordable) return;
     if ((event->pos() - m_dragStartPosition).manhattanLength() < QApplication::startDragDistance()) return;
 
     // 启动拖拽核心代码

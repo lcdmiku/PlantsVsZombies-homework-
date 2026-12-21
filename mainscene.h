@@ -38,8 +38,11 @@ private:
     QStackedWidget *stackedWidget;
     StartWidget *startWidget;
     SelectLevelWidget *selectLevelWidget;
+    QPushButton *menu_btn;
+    int currentLevel = 1;
 
     void settingInit();
+    void startLevel(int level);
 };
 
 #endif // MAINSCENE_H
