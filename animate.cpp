@@ -229,7 +229,7 @@ Animate& Animate::pause(enum AnimationType animType){
         if(anim_m->state() == QAbstractAnimation::Running)
         {
             anim_m->pause();
-            qDebug()<<"pause22"<<anim_m->state();
+            // paused
         }
         break;
     case AnimationType::Scale:
@@ -279,7 +279,7 @@ Animate& Animate::resume(enum AnimationType animType){
     //停止动画
     switch (animType) {
     case AnimationType::Move:
-        qDebug()<<"resume"<<anim_s->state();
+        // resumed
 
         if(anim_s->state() == QAbstractAnimation::Paused)
         {

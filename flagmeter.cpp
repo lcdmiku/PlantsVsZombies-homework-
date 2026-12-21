@@ -26,8 +26,6 @@ FlagMeter::FlagMeter(GameLevelData* data) : levelData(data), totalDuration(0)
     progressGreenBar->setPos(barWidth, (barPixmap.height() - progressGreenBar->rect().height()) / 2);
     addToGroup(progressGreenBar);
 
-    qDebug() << "flagMeter已经创建了";
-
     // 计算总时长
     if (levelData) {
         for (int duration : levelData->waveDuration) {
@@ -98,6 +96,5 @@ void FlagMeter::updateProgress(int currentMoment) {
 }
 
 void FlagMeter::showMeter() {
-    qDebug() << "showMeter被调用了";
     setVisible(true);
 }

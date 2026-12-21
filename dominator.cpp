@@ -35,11 +35,23 @@ void Dominator::initEvent(){
         eventInit = true;
     }
 }
+void Dominator::scheduleSteps(const QVector<QPair<int, std::function<void()>>>& steps){
+    int elapsed = 0;
+    for(const auto& step : steps){
+        elapsed += step.first;
+        auto fn = step.second;
+        QTimer::singleShot(elapsed, this, [fn](){ fn(); });
+    }
+}
+void Dominator::showBriefDialog(int delayMs, const QString& text, int showMs){
+    scheduleSteps({
+        {delayMs, [=](){ setDialog(text); }},
+        {showMs,  [=](){ hideDialog(); }}
+    });
+}
 //用于创建不同关卡的dominator行为逻辑,只在初始化时使用
 //响应波次到达
 void Dominator::waveEvent(){
-    //征收阳光税,因为偷感十足，所以没有动画
-
     //一段对白的开始
     connect(this,&Dominator::waveStart,this,[=](int currwave){
         stealSunlight(sunlightTax);
@@ -50,174 +62,79 @@ void Dominator::waveEvent(){
         if(currwave > 0 && currwave <= 6)setDialog(info,{"知道了"},{-1});
 
         switch (currwave) {
-        case 0:{
-            //1
-            QTimer::singleShot(1000,this,[=](){
-                setDialog("你好啊杂鱼～");
-                //2
-                QTimer::singleShot(1500,this,[=](){
-                    setDialog("现在外面的臭僵尸这么多，快要威胁到本小姐的房子了");
-                    //3
-                    QTimer::singleShot(2000,this,[=](){
-                        setDialog("本小姐需要一位保镖来保护本小姐，你看上去有胳膊有腿的，本小姐觉得很合适");
-                        //4
-                        QTimer::singleShot(3000,this,[=](){
-                            setDialog("如果本小姐没猜错，你应该很乐意吧～");
-                            //5
-                            QTimer::singleShot(2000,this,[=](){
-                                QVector<QString> btnStrs;
-                                QVector<int> btnIds;
-                                btnStrs.push_back("豌豆射手");
-                                btnStrs.push_back("土豆地雷");
-                                btnStrs.push_back("樱桃炸弹");
-                                btnStrs.push_back("坚果");
-                                btnStrs.push_back("寒冰射手");
-                                btnIds.push_back(0);
-                                btnIds.push_back(1);
-                                btnIds.push_back(2);
-                                btnIds.push_back(3);
-                                btnIds.push_back(4);
-                                setDialog("本小姐先来测试一下你的能力。你从这些植物里面献祭一个，选择不同的植物会有不同的效果，还会影响到最终的考核成绩。一定要谨慎选择哦~"
-                                          ,btnStrs,btnIds);
-                            });
-                        });
-                    });
-
-                });
+        case 0:
+            scheduleSteps({
+                {1000, [=](){ setDialog("你好啊杂鱼～"); }},
+                {1500, [=](){ setDialog("现在外面的臭僵尸这么多，快要威胁到本小姐的房子了"); }},
+                {2000, [=](){ setDialog("本小姐需要一位保镖来保护本小姐，你看上去有胳膊有腿的，本小姐觉得很合适"); }},
+                {3000, [=](){ setDialog("如果本小姐没猜错，你应该很乐意吧～"); }},
+                {2000, [=](){
+                    setDialog("本小姐先来测试一下你的能力。你从这些植物里面献祭一个，选择不同的植物会有不同的效果，还会影响到最终的考核成绩。一定要谨慎选择哦~",
+                              {"豌豆射手","土豆地雷","樱桃炸弹","坚果","寒冰射手"},
+                              {0,1,2,3,4});
+                }}
             });
             break;
-        }
-        case 1:{
-            //1
-                QTimer::singleShot(15 * 1000,this,[=](){
-                    QVector<QString> btnStrs;
-                    QVector<int> btnIds;
-                    btnStrs.push_back("借300阳光~");
-                    btnStrs.push_back("我自己能行！");
-                    btnIds.push_back(10);
-                    btnIds.push_back(11);
+        case 1:
+            QTimer::singleShot(15 * 1000, this, [=](){
+                stopRandomWalk();
+                setDialog("你带的阳光也太少了，本小姐可以大发慈悲借你一点",
+                          {"借300阳光~","我自己能行！"}, {10,11});
+            });
+            break;
+        case 2:
+            showBriefDialog(2000, "等会会出现带铁桶的僵尸，你应该能应付吧～");
+            QTimer::singleShot(20 * 1000, this, [=](){
+                stopRandomWalk();
+                setDialog("你的植物好像没什么干劲呀～需不需要本小姐的帮助？",
+                          {"要，帮我种几个植物","要，帮我移除几个僵尸","不需要"}, {20,21,22});
+            });
+            break;
+        case 3:
+            showBriefDialog(2000, "有些抱着铁门的僵尸要来了～他们的铁门可以挡住很多豌豆子弹");
+            QTimer::singleShot(30 * 1000, this, [=](){
+                stopRandomWalk();
+                setDialog("本小姐有一个好主意～想不想看看本小姐的主动防御机制？",
+                          {"要","不需要"}, {30,31});
+            });
+            break;
+        case 4:
+            showBriefDialog(2000, "橄榄球僵尸跑得飞快，可不容易防御～");
+            scheduleSteps({
+                {20 * 1000, [=](){
                     stopRandomWalk();
-                    setDialog("你带的阳光也太少了，本小姐可以大发慈悲借你一点",btnStrs,btnIds);
-                });
-            break;
-        }
-        case 2:{
-            //1
-            QTimer::singleShot(2 * 1000,this,[=](){
-                setDialog("等会会出现带铁桶的僵尸，你应该能应付吧～");
-                //2
-                QTimer::singleShot(2000,this,[=](){
-                    hideDialog();
-                });
-            });
-
-            QTimer::singleShot(20 * 1000,this,[=](){
-                QVector<QString> btnStrs;
-                QVector<int> btnIds;
-                btnStrs.push_back("要，帮我种几个植物");
-                btnStrs.push_back("要，帮我移除几个僵尸");
-                btnStrs.push_back("不需要");
-                btnIds.push_back(20);
-                btnIds.push_back(21);
-                btnIds.push_back(22);
-                stopRandomWalk();
-                setDialog("你的植物好像没什么干劲呀～需不需要本小姐的帮助？",btnStrs,btnIds);
-            });
-            break;
-        }
-        case 3:{
-            //1
-            QTimer::singleShot(2 * 1000,this,[=](){
-                setDialog("有些抱着铁门的僵尸要来了～他们的铁门可以挡住很多豌豆子弹");
-                //2
-                QTimer::singleShot(2000,this,[=](){
-                    hideDialog();
-                });
-            });
-
-            QTimer::singleShot(30 * 1000,this,[=](){
-                QVector<QString> btnStrs;
-                QVector<int> btnIds;
-                btnStrs.push_back("要");
-                btnStrs.push_back("不需要");
-                btnIds.push_back(30);
-                btnIds.push_back(31);
-                stopRandomWalk();
-                setDialog("本小姐有一个好主意～想不想看看本小姐的主动防御机制？",btnStrs,btnIds);
-            });
-            break;
-        }
-        case 4:{
-            //1
-            QTimer::singleShot(2 * 1000,this,[=](){
-                setDialog("橄榄球僵尸跑得飞快，可不容易防御～");
-                //2
-                QTimer::singleShot(2000,this,[=](){
-                    hideDialog();
-                });
-            });
-
-            //1
-            QTimer::singleShot(20 * 1000,this,[=](){
-                stopRandomWalk();
-                QVector<QString> btnStrs;
-                QVector<int> btnIds;
-                setDialog("温馨提示，长时间游戏伤眼睛，本小姐来帮你开一下护眼模式。",btnStrs,btnIds);
-                //2
-                QTimer::singleShot(2000,this,[=](){
+                    setDialog("温馨提示，长时间游戏伤眼睛，本小姐来帮你开一下护眼模式。");
+                }},
+                {2000, [=](){
                     hideDialog();
                     randomWalk();
                     ProtectEyes();
-                });
+                }}
             });
             break;
-        }
-        case 5:{
-            //1
-            QTimer::singleShot(2 * 1000,this,[=](){
-                setDialog("准备好迎接更加猛烈的攻势了吗~");
-                //2
-                QTimer::singleShot(2000,this,[=](){
+        case 5:
+            showBriefDialog(2000, "准备好迎接更加猛烈的攻势了吗~");
+            QTimer::singleShot(20 * 1000, this, [=](){
+                stopRandomWalk();
+                setDialog("本小姐给你最后一次加强植物的机会",
+                          {"给植物加点攻击","给植物加点攻速"}, {50,51});
+            });
+            break;
+        case 6: // boss
+            scheduleSteps({
+                {1500, [=](){
+                    stopRandomWalk();
+                    sacrifyImpactBoss(sacrifiedPlant);
+                }},
+                {2000, [=](){ setDialog("不好，是那个大块头！本小姐要躲远一点，这个家伙太丑了。"); }},
+                {2000, [=](){ setDialog("本小姐会在房子里看着你的～。"); }},
+                {2500, [=](){
                     hideDialog();
-                });
-            });
-
-            QTimer::singleShot(20 * 1000,this,[=](){
-                QVector<QString> btnStrs;
-                QVector<int> btnIds;
-                btnStrs.push_back("给植物加点攻击");
-                btnStrs.push_back("给植物加点攻速");
-                btnIds.push_back(50);
-                btnIds.push_back(51);
-                stopRandomWalk();
-                setDialog("本小姐给你最后一次加强植物的机会",btnStrs,btnIds);
+                    Animate(this).duration(AnimationType::Move,1 * 00)
+                        .move(QPointF(coordinate.getX(-1)-0,coordinate.getY(2)),false);//1s逃离现场
+                }}
             });
             break;
-        }
-            //boss
-        case 6:{
-            //0
-            QTimer::singleShot(1500,this,[=](){
-                stopRandomWalk();
-                sacrifyImpactBoss(sacrifiedPlant);
-                //1
-                QTimer::singleShot(2 * 1000,this,[=](){
-                    setDialog("不好，是那个大块头！本小姐要躲远一点，这个家伙太丑了。");
-                    //2
-                    QTimer::singleShot(2 * 1000,this,[=](){
-                        setDialog("本小姐会在房子里看着你的～。");
-                        //3
-                        QTimer::singleShot(2500,this,[=](){
-                            hideDialog();
-                            Animate(this).duration(AnimationType::Move,1 * 00)
-                                .move(QPointF(coordinate.getX(-1)-0,coordinate.getY(2)),false);//1s逃离现场
-                        });
-                    });
-                });
-            });
-
-            break;
-        }
         default:
             break;
         }

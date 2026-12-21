@@ -90,6 +90,7 @@ public:
 };
 GameLevelData * GameLevelDataFactory(const QString &eName);
 int GameLevelCount();//已实现的关卡数量
+void ensureGameConfig(QSettings &settings);//确保 config.ini 包含默认配置
 
 
 #endif // GAMELEVELDATA_H

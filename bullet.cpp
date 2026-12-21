@@ -9,7 +9,6 @@ Bullet::Bullet(QString objPath,int power)
     ,bombSound("qrc:/res/GameRes/audio/splat3.wav")
 {
     bulletNum++;
-    qDebug()<<QString::number(bulletNum);
     Hz = 30;
 
     //不再在bullet类内管理子弹轨迹，而是交给拿枪的植物
@@ -69,7 +68,6 @@ void Bullet::dealBomb(){
 
 Bullet::~Bullet(){
     delNum++;
-    qDebug()<<"out"+QString::number(delNum);
 }
 
 

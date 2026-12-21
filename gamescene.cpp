@@ -112,7 +112,6 @@ void GameScene::setNextWave(){
     waveMoment = 0;
     currWave++;
     emit waveStart(currWave);//发送当前波开始的信号
-    qDebug()<<"now the"<<currWave<<"-th wave";
     //当全部结束，标志胜利
     if(currWave>=levelData->waveNum){
         emit GameSuccess(true);
@@ -120,35 +119,7 @@ void GameScene::setNextWave(){
     }
 }
 void GameScene::settingInit(){
-    // 如果配置中没有 MapInfo 节，写入默认配置（以 QVariantList 格式写入，便于后续 .toList() 读取）
-    settings->beginGroup("MapInfo");
-    bool needInitMap = settings->childKeys().isEmpty();
-    settings->endGroup();
-    if(needInitMap){
-        qDebug() << "config.ini MapInfo missing — writing default MapInfo.";
-        QVariantList defaultRow;
-        for(int k=0;k<9;k++) defaultRow << 0;
-        settings->beginGroup("MapInfo");
-        for(int i=0;i<5;i++){
-            settings->setValue(QString("row%1").arg(i), defaultRow);
-        }
-        QVariantList mowerRow;
-        for(int i=0;i<5;i++) mowerRow << 1;
-        settings->setValue("MowerRow", mowerRow);
-        QVariantList zombieRow;
-        for(int i=0;i<5;i++) zombieRow << i;
-        settings->setValue("zombieRow", zombieRow);
-        settings->setValue("MowerPower", 99999);
-
-        settings->endGroup();
-        settings->sync();
-    }
-    settings->beginGroup("LevelInfo");
-    if(settings->childKeys().isEmpty()){
-        settings->setValue("unlockedLevel",1);//解锁关卡数
-        settings->setValue("limitLevel",GameLevelCount());//最多关卡数
-    }
-    settings->endGroup();
+    if(settings) ensureGameConfig(*settings);
 }
 void GameScene::menuInit(){
     if(!settingsMenu) return;
@@ -256,7 +227,6 @@ void GameScene::GamePre(){
     });
 
     shop->setPos(290, 0);//商店位置
-    qDebug()<<"No problem now!";
 }
 
 

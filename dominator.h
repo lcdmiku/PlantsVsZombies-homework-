@@ -2,6 +2,8 @@
 #define DOMINATOR_H
 
 #include <QObject>
+#include <functional>
+#include <QPair>
 #include"myobj.h"
 #include "dialogbox.h"
 #include"coordinate.h"
@@ -18,6 +20,9 @@ class Dominator : public MyObject
     virtual void waveEvent();//响应波次到达
     virtual void btnEvent();//响应按键event
     bool eventInit;
+    //按顺序延时执行多个剧情步骤（每步延时相对上一步累加），避免多层嵌套 singleShot
+    void scheduleSteps(const QVector<QPair<int, std::function<void()>>>& steps);
+    void showBriefDialog(int delayMs, const QString& text, int showMs = 2000);
 
 protected:
     DialogBox *dialog;

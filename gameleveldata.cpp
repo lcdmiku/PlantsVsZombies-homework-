@@ -80,33 +80,9 @@ void GameLevelData::waveTotWeightInit(){
         waveTotWeight[var] = totWei;
     }
 }
-//处理每一波dominator的行动逻辑
+//处理每一波dominator的行动逻辑（具体逻辑已迁入 Dominator 类）
 void GameLevelData::dominatorAct(GameScene *gameScene){
-    // if(!gameScene)return;
-    // int currwave = gameScene->getCurrWave();
-    // Dominator* role = gameScene->getDominator();
-
-    // switch (currwave) {
-    // case 0:{
-    //     //1
-    //     QTimer::singleShot(1000,role,[=](){
-    //         role->setDialog("有趣的小杂鱼~偏偏喜欢在有这么多恶心虫子的草坪上睡觉~");
-    //         //2
-    //         QTimer::singleShot(2000,role,[=](){
-    //             QVector<QString> btnStrs;
-    //             QVector<int> btnIds;
-    //             btnStrs.push_back("你谁啊");
-    //             btnIds.push_back(0);
-    //             role->setDialog("本小姐都不知道怎么把你叫醒~",btnStrs,btnIds);
-    //         });
-    //     });
-
-    //     break;
-    // }
-    // default:
-    //     break;
-    // }
-    //将相关逻辑放入dominator类
+    Q_UNUSED(gameScene);
 }
 
 void  GameLevelData::loadData(GameScene *gameScene)
@@ -220,5 +196,37 @@ GameLevelData *GameLevelDataFactory(const QString &eName)
 int GameLevelCount()
 {
     return 3;//与 GameLevelDataFactory 中的关卡保持一致
+}
+void ensureGameConfig(QSettings &settings)
+{
+    settings.beginGroup("MapInfo");
+    const bool needInitMap = settings.childKeys().isEmpty();
+    settings.endGroup();
+    if (needInitMap) {
+        QVariantList defaultRow;
+        for (int k = 0; k < 9; ++k) defaultRow << 0;
+        settings.beginGroup("MapInfo");
+        for (int i = 0; i < 5; ++i) {
+            settings.setValue(QString("row%1").arg(i), defaultRow);
+        }
+        QVariantList mowerRow;
+        QVariantList zombieRow;
+        for (int i = 0; i < 5; ++i) {
+            mowerRow << 1;
+            zombieRow << i;
+        }
+        settings.setValue("MowerRow", mowerRow);
+        settings.setValue("zombieRow", zombieRow);
+        settings.setValue("MowerPower", 99999);
+        settings.endGroup();
+        settings.sync();
+    }
+
+    settings.beginGroup("LevelInfo");
+    if (settings.childKeys().isEmpty()) {
+        settings.setValue("unlockedLevel", 1);
+        settings.setValue("limitLevel", GameLevelCount());
+    }
+    settings.endGroup();
 }
 
