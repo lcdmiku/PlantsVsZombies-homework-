@@ -89,6 +89,10 @@ public:
 signals:
     void branchTriggered(int id);
     void waveStart(int currWave);
+
+public slots:
+    void GamePause() override;
+    void GameContinue() override;
 };
 
 #endif // DOMINATOR_H

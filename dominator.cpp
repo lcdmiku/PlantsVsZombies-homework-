@@ -18,6 +18,14 @@ Dominator::Dominator(const QString& Path):MyObject(nullptr,Path,Type::Dominator)
     dialog->hide();
     connect(dialog,&DialogBox::branchTriggered,this,&Dominator::branchTriggered);//给外界留接口
 }
+void Dominator::GamePause(){
+    MyObject::GamePause();
+    if(dialog) dialog->pauseTiming();
+}
+void Dominator::GameContinue(){
+    MyObject::GameContinue();
+    if(dialog) dialog->resumeTiming();
+}
 //事件初始化,需要外界调用
 void Dominator::initEvent(){
     if(!eventInit)

@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>MainScene</string>
+   <string>植物大战僵尸</string>
   </property>
   <widget class="QWidget" name="centralwidget"/>
  </widget>

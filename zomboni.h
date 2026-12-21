@@ -37,8 +37,13 @@ private slots:
 
 private:
     QTimer *skillTimer;
+    bool skillTimerWasActive = false;
     int mySummonInterval; // 实例变量
     int mySelfSummonProbability; // 实例变量
+
+public slots:
+    void GamePause() override;
+    void GameContinue() override;
 };
 
 #endif // ZOMBONI_H

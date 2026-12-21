@@ -66,6 +66,7 @@ class GameScene : public QGraphicsScene
     QGraphicsPixmapItem *gameBg;
     //QTimer 控制游戏时间
     QTimer *waveTimer;
+    bool waveTimerWasActive = false;//记录暂停前 waveTimer 是否在运行
     int currWave;//记录已经是第几波
 
     //wave

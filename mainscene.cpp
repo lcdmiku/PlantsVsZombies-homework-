@@ -12,11 +12,11 @@ MainScene::MainScene(QWidget *parent)
 {
     //初始化settings
     settingInit();
-    //设置标题
-    setWindowTitle("植物大战僵尸");
     setAcceptDrops(true);
 
     ui->setupUi(this);
+    //设置标题（需在 setupUi 之后，避免被 ui 文件里的默认标题覆盖）
+    setWindowTitle("植物大战僵尸");
     //显示主场景
     setFixedSize(900,600);
 
@@ -195,7 +195,7 @@ void MainScene::settingInit(){
         settings->beginGroup("LevelInfo");
         if(settings->childKeys().isEmpty()){
             settings->setValue("unlockedLevel",1);//解锁关卡数
-            settings->setValue("limitLevel",5);//最多关卡数
+            settings->setValue("limitLevel",GameLevelCount());//最多关卡数
         }
         settings->endGroup();
         delete settings;

@@ -18,6 +18,8 @@ public:
 
     explicit DialogBox(QGraphicsObject *parent = nullptr);
     void setDialog( QString text, const QVector<QString>& btnStrs = QVector<QString>(),const QVector<int>& btnIds = QVector<int>(),QString avatarPath="");  // 设置对话内容,默认立绘为空,外部输入btnstr，内部自处理
+    void pauseTiming();
+    void resumeTiming();
 
 signals:
     void branchTriggered(int BtnId);  // 分支触发信号
@@ -64,6 +66,7 @@ private:
     void btnsGenerate(const QVector<QString>& btnStrs,const QVector<int>& btnIds);
 //记录按键已经显现的时间，超时(8s)未点击，自动发送0
     QTimer* timer;
+    bool timerWasActive = false;
     int cnt;
     void startTiming();
     void endTiming();

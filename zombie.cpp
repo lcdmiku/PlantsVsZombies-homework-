@@ -64,7 +64,39 @@ Zombie::Zombie(QString objPath,
 
 
 Zombie::~Zombie(){
+    //若僵尸在未走完死亡流程前被强制销毁（如中途退出关卡），补扣计数但不触发胜利信号
+    decrementZombieNum(false);
+}
 
+void Zombie::decrementZombieNum(bool emitSignal){
+    if(countedDead) return;
+    countedDead = true;
+    if(zombieNum > 0) zombieNum--;
+    if(emitSignal && zombieNum == 0) emit noZombie(this->pos());
+}
+
+void Zombie::GamePause(){
+    MyObject::GamePause();
+    if(zombieAttackTimer && zombieAttackTimer->isActive()){
+        attackTimerWasActive = true;
+        zombieAttackTimer->stop();
+    }
+    if(IfwinTimer && IfwinTimer->isActive()){
+        winTimerWasActive = true;
+        IfwinTimer->stop();
+    }
+}
+
+void Zombie::GameContinue(){
+    MyObject::GameContinue();
+    if(zombieAttackTimer && attackTimerWasActive && !isDead && attackedPlant){
+        attackTimerWasActive = false;
+        zombieAttackTimer->start();
+    }
+    if(IfwinTimer && winTimerWasActive && !isDead){
+        winTimerWasActive = false;
+        IfwinTimer->start();
+    }
 }
 
 void Zombie::attack(Plant *plant){
@@ -132,9 +164,7 @@ void Zombie::dealDead(enum DieType dieType){
             disconnect(Conn);
             deleteLater();
         });
-        qDebug() << "zombieNum:" << zombieNum;
-        zombieNum--;
-        if(zombieNum==0)emit noZombie(this->pos());
+        decrementZombieNum(true);
     }
     else {
         QString deadGif = ":/res/GameRes/images/ZombieDie.gif";
@@ -163,9 +193,7 @@ void Zombie::dealDead(enum DieType dieType){
         }
         // 定时结束死亡动画
         QTimer::singleShot(2000, this, [=](){
-            zombieNum--;
-            qDebug() << "zombieNum:" << zombieNum;
-            if(zombieNum==0)emit noZombie(this->pos());
+            decrementZombieNum(true);
             deleteLater();
         });
     }

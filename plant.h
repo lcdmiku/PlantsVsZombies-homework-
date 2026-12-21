@@ -33,12 +33,17 @@ protected:
 
     QGraphicsItem *m_detectArea;
     QTimer *m_detectTimer;
+    bool detectTimerWasActive = false;
     //植物行为特征
     virtual void plantAction() = 0;
 
     //供派生类访问值
     int getMaxHp(){return hp;}
     void setUneatable(){currentHp = 999999;}//部分植物无法吃掉
+
+public slots:
+    void GamePause() override;
+    void GameContinue() override;
 
 private slots:
 

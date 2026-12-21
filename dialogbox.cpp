@@ -30,7 +30,20 @@ void DialogBox::startTiming(){
 }
 void DialogBox::endTiming(){
     cnt = 0;
+    timerWasActive = false;
     if(timer->isActive())timer->stop();
+}
+void DialogBox::pauseTiming(){
+    if(timer && timer->isActive()){
+        timerWasActive = true;
+        timer->stop();
+    }
+}
+void DialogBox::resumeTiming(){
+    if(timer && timerWasActive){
+        timerWasActive = false;
+        timer->start();
+    }
 }
 //borderInit has buttonPix Init
 void DialogBox::PixInit(){

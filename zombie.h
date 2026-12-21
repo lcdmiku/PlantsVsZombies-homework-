@@ -82,6 +82,15 @@ protected:
     virtual void Action(Plant *plant) = 0;
     virtual void dealDead(enum DieType dieType);
 
+    bool countedDead = false;//防止同一僵尸重复扣减 zombieNum
+    void decrementZombieNum(bool emitSignal);//统一安全扣减 zombieNum
+    bool attackTimerWasActive = false;
+    bool winTimerWasActive = false;
+
+public slots:
+    void GamePause() override;
+    void GameContinue() override;
+
 
 private slots:
 

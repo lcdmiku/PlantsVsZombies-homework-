@@ -27,3 +27,19 @@ void Plant::DealDead(){
     isDead = true;
     this->deleteLater();
 }
+
+void Plant::GamePause(){
+    MyObject::GamePause();
+    if(m_detectTimer && m_detectTimer->isActive()){
+        detectTimerWasActive = true;
+        m_detectTimer->stop();
+    }
+}
+
+void Plant::GameContinue(){
+    MyObject::GameContinue();
+    if(m_detectTimer && detectTimerWasActive && !isDead){
+        detectTimerWasActive = false;
+        m_detectTimer->start();
+    }
+}

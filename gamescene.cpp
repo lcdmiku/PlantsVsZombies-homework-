@@ -16,18 +16,21 @@ GameScene::GameScene(QObject *parent,GameLevelData* data)
     moment(0),currWave(0),waveMoment(0),
     plantareas(),mowers(),
     plantAreaMap(5,QList<PlantArea*>(9,nullptr)),
-    bgPath(data->backgroundImage),gameBg(nullptr),
+    bgPath(data ? data->backgroundImage : QString()),gameBg(nullptr),
     bgMus(new QMediaPlayer(this)),audioOutput(new QAudioOutput(this)),
     dominator(nullptr), flagMeter(nullptr),
     soundManager(new SoundManager(this))
 {
+    //新开一局前重置全局僵尸计数，防止上一局中途退出残留
+    Zombie::zombieNum = 0;
     //检查gameleveldata是否为空,若为空，输出问题并退出
     if(!levelData){
         qDebug()<<"gameleveldata is nullptr,failed to create gamescene";
         deleteLater();
+        return;
     }
-    //archive
-    settings = new QSettings("config.ini",QSettings::IniFormat);
+    //archive（以 this 为父对象，随场景销毁自动释放）
+    settings = new QSettings("config.ini",QSettings::IniFormat,this);
     settingInit();
     //相关控件
     shop = new Shop();//商店
@@ -68,6 +71,19 @@ GameScene::GameScene(QObject *parent,GameLevelData* data)
     waveTimer = new QTimer(this);
     waveTimer->start(1000);
     waveTimer->stop();
+    //暂停/继续时同步停启波次推进定时器
+    connect(this,&GameScene::GamePause,this,[=](){
+        if(waveTimer->isActive()){
+            waveTimerWasActive = true;
+            waveTimer->stop();
+        }
+    });
+    connect(this,&GameScene::GameContinue,this,[=](){
+        if(waveTimerWasActive){
+            waveTimerWasActive = false;
+            waveTimer->start();
+        }
+    });
     //强制性下一波
     connect(this,&GameScene::nextWave,this,[=](){
         setNextWave();
@@ -130,7 +146,7 @@ void GameScene::settingInit(){
     settings->beginGroup("LevelInfo");
     if(settings->childKeys().isEmpty()){
         settings->setValue("unlockedLevel",1);//解锁关卡数
-        settings->setValue("limitLevel",5);//最多关卡数
+        settings->setValue("limitLevel",GameLevelCount());//最多关卡数
     }
     settings->endGroup();
 }
@@ -600,6 +616,7 @@ void GameScene::addItem(MyObject* item){
 }
 //析构函数
 GameScene::~GameScene(){
+    Zombie::zombieNum = 0;//退出场景时清空僵尸计数，防止影响下一局
     delete soundManager;
     disconnect();
     delete levelData;//GameScene 拥有 levelData 的所有权（dominator 作为场景图元由场景释放）
@@ -694,10 +711,10 @@ void GameScene::showPlayerWon(QPointF pos){
 
     connect(trophy, &Trophy::victoryAnimationFinished, this, &GameScene::GameOver);
 
-    //记录setting，又解锁新关卡
+    //记录setting，又解锁新关卡（不超过实际实现的关卡数）
     settings->beginGroup("LevelInfo");
-    int currUnlock = settings->value("unlockedLevel").toInt();
-    int limit = settings->value("limitLevel").toInt();
+    int currUnlock = settings->value("unlockedLevel", 1).toInt();
+    int limit = qMin(settings->value("limitLevel", GameLevelCount()).toInt(), GameLevelCount());
     if(currUnlock<limit
         && levelData->eName == QString::number(currUnlock))settings->setValue("unlockedLevel",currUnlock+1);
     settings->endGroup();

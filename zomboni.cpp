@@ -113,11 +113,27 @@ void Zomboni::dealDead(enum DieType dieType)
 
     // 统一使用 Timer 来处理死亡后的清理，确保 zombieNum 正确减少
     QTimer::singleShot(2000, this, [=](){
-        zombieNum--;
-        qDebug() << "Zomboni dead, zombieNum:" << zombieNum;
-        if(zombieNum==0)emit noZombie(this->pos());
+        decrementZombieNum(true);
         deleteLater();
     });
+}
+
+void Zomboni::GamePause()
+{
+    Zombie::GamePause();
+    if (skillTimer && skillTimer->isActive()) {
+        skillTimerWasActive = true;
+        skillTimer->stop();
+    }
+}
+
+void Zomboni::GameContinue()
+{
+    Zombie::GameContinue();
+    if (skillTimer && skillTimerWasActive && !isDead) {
+        skillTimerWasActive = false;
+        skillTimer->start();
+    }
 }
 
 QPainterPath Zomboni::shape() const
