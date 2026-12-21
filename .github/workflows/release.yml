@@ -28,8 +28,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          # 指定 ref（如 7 位短哈希 f4eb799）时需拉取完整历史，再在本地 checkout
-          fetch-depth: ${{ inputs.ref != '' && 0 || 1 }}
+          # 拉取完整历史，确保指定任意历史短哈希（如 f4eb799）都能在本地 checkout
+          fetch-depth: 0
 
       - name: Resolve version metadata
         id: meta
