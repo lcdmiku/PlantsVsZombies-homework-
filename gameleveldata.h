@@ -64,6 +64,11 @@ public:
     Dominator* dominator;//将dominator实例存在这里，再赋值给gamescene
 
     QString backgroundMusic;//背景音乐路径
+    //通关解锁植物奖励（为空则掉落金奖杯）
+    QString rewardPlantImg;
+    QString rewardPlantName;
+    QString rewardPlantDesc;
+    int rewardPlantCost = 0;
     //函数
     //在僵尸池里抽取僵尸
     QList<ZombieType> zombieExtract(int currWave);

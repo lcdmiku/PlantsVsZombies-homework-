@@ -729,15 +729,20 @@ void GameScene::showPlayerWon(QPointF pos){
     // 清除所有僵尸
     emit GamePause();
 
-    // 创建奖杯
-    Trophy *trophy = new Trophy();
+    // 创建通关掉落物（有奖励植物则掉落新植物卡牌，否则掉落金奖杯）
+    Trophy *trophy = levelData
+                         ? new Trophy(nullptr,
+                                      levelData->rewardPlantImg,
+                                      levelData->rewardPlantName,
+                                      levelData->rewardPlantDesc,
+                                      levelData->rewardPlantCost)
+                         : new Trophy();
     addItem(trophy);
 
-    // 点击奖杯后播放一个动画，然后没有了。
-
-    // 最后一个僵尸死亡的位置
-    trophy->setPos(pos);
-    trophy->setZValue(5); // 确保在最上层
+    // 限制在可见草坪范围内，避免最后一只僵尸死在边缘导致卡牌点不到
+    QPointF dropPos(qBound(260.0, pos.x(), 940.0), qBound(140.0, pos.y(), 480.0));
+    trophy->setPos(dropPos);
+    trophy->setZValue(150); // 确保在所有草坪与 HUD 上方
 
     connect(trophy, &Trophy::victoryAnimationFinished, this, &GameScene::GameOver);
 

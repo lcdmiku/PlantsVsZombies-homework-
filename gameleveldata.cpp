@@ -159,6 +159,12 @@ GameLevelData_1_1::GameLevelData_1_1()
         { ZombieType::NormalZombie, 1, { 0, 100, 100, 100 } }
     };
     waveTotWeightInit();
+
+    // 通关掉落向日葵卡牌（原版 1-1 解锁效果）
+    rewardPlantImg = ":/res/GameRes/images/SunFlower.png";
+    rewardPlantName = QString("向日葵");
+    rewardPlantDesc = QString("向日葵是你收集额外阳光必不可少的植物，请尽量多种一些吧！");
+    rewardPlantCost = 50;
 }
 
 GameLevelData_1::GameLevelData_1()
