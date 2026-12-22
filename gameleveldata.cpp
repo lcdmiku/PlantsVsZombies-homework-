@@ -246,10 +246,44 @@ GameLevelData_1_3::GameLevelData_1_3()
     rewardPlantCost = 25;
 }
 
+// 前置第 4 关（1-4）：5 路草坪全开，解锁土豆雷，前期低阳光突出 25 阳光土豆雷价值，通关解锁樱桃炸弹
+GameLevelData_1_4::GameLevelData_1_4()
+{
+    dominator = new Dominator_1_4();
+    eName = "4";
+    cName = QString("1-4 五路开荒");
+    pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine" };
+    initialSun = 50; // 原版标准开局：前期阳光紧，突出 25 阳光土豆雷稳前期的作用
+    sunProb = 7;
+    backgroundImage = ":/res/GameRes/images/interface/background1.jpg";
+    hasShovel = true;
+    mowerRow = { 1, 1, 1, 1, 1, 0 }; // 5 路全开
+    zombieRows = { 0, 1, 2, 3, 4 };
+    map = QList<QList<int>>(5, QList<int>(9, 0));
+
+    waveNum = 6; // 波 0 开场 + 波 1~5 五波，波 5 大波
+    hasBossWave = false;
+    waveTotWeight = QList<int>(waveNum, 0);
+    waveDuration = { 18, 30, 32, 34, 36, 36 };
+    waveLimits = { 0, 3, 6, 10, 14, 18 };
+    largeWaveFlag = { 5 };
+    zombieData = {
+        { ZombieType::NormalZombie, 1, { 0, 65, 60, 55, 50, 45 } },
+        { ZombieType::ConeZombie,   2, { 0, 35, 40, 45, 50, 55 } }
+    };
+    waveTotWeightInit();
+
+    // 通关掉落樱桃炸弹卡牌（原版经典语录）
+    rewardPlantImg = ":/res/GameRes/images/CherryBomb.png";
+    rewardPlantName = QString("樱桃炸弹");
+    rewardPlantDesc = QString("樱桃炸弹能够炸飞一片区域内的所有僵尸。他们的引线很短，所以，把他们种在离僵尸近一些的位置。");
+    rewardPlantCost = 200;
+}
+
 GameLevelData_1::GameLevelData_1()
 {
     dominator = new Dominator();//必须进行实例化
-    eName = "4";
+    eName = "5";
     cName = QString("考核 1");
     pName = { "Peashooter", "SnowPea", "SunFlower","WallNut","CherryBomb" ,"PotatoMine"};
 
@@ -269,7 +303,7 @@ GameLevelData_1::GameLevelData_1()
 GameLevelData_2::GameLevelData_2()
 {
     dominator = new Dominator_2();//必须进行实例化
-    eName = "5";
+    eName = "6";
     cName = QString("考核 2");
     pName = { "Peashooter", "SnowPea", "SunFlower","WallNut","CherryBomb" ,"PotatoMine","ScaredyShroom"};
 
@@ -289,7 +323,7 @@ GameLevelData_2::GameLevelData_2()
 GameLevelData_3::GameLevelData_3()
 {
     dominator = new Dominator_3();//必须进行实例化
-    eName = "6";
+    eName = "7";
     cName = QString("考核 3");
     pName = { "Peashooter", "SnowPea", "SunFlower","WallNut","CherryBomb" ,"PotatoMine","ScaredyShroom"};
 
@@ -315,10 +349,12 @@ GameLevelData *GameLevelDataFactory(const QString &eName)
     if (eName == "3")
         return new GameLevelData_1_3();
     if (eName == "4")
-        return new GameLevelData_1();
+        return new GameLevelData_1_4();
     if (eName == "5")
-        return new GameLevelData_2();
+        return new GameLevelData_1();
     if (eName == "6")
+        return new GameLevelData_2();
+    if (eName == "7")
         return new GameLevelData_3();
     return nullptr;
 }
@@ -328,9 +364,10 @@ QVector<LevelMeta> GameLevelList()
         { "1", "1-1 初遇",     ":/res/GameRes/images/interface/level_1_1.png" },
         { "2", "1-2 三路扩建", ":/res/GameRes/images/interface/level_1_2.png" },
         { "3", "1-3 路障来袭", ":/res/GameRes/images/interface/level_1_3.png" },
-        { "4", "考核 1",       ":/res/GameRes/images/interface/baolingqiu.png" },
-        { "5", "考核 2",       ":/res/GameRes/images/interface/kaotianchifan.png" },
-        { "6", "考核 3",       ":/res/GameRes/images/interface/luanzanggang.png" },
+        { "4", "1-4 五路开荒", ":/res/GameRes/images/interface/level_1_4.png" },
+        { "5", "考核 1",       ":/res/GameRes/images/interface/baolingqiu.png" },
+        { "6", "考核 2",       ":/res/GameRes/images/interface/kaotianchifan.png" },
+        { "7", "考核 3",       ":/res/GameRes/images/interface/luanzanggang.png" },
     };
 }
 int GameLevelCount()

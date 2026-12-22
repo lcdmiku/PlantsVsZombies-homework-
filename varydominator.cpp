@@ -274,6 +274,87 @@ void Dominator_1_3::btnEvent()
     });
 }
 
+Dominator_1_4::Dominator_1_4()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_1_4::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("整个院子五条路全铺好啦！不过开局只给你 50 阳光，别慌——"); }},
+                {2400, [=](){ setDialog("这关新解锁的土豆雷只要 25 阳光！前期别急着铺豌豆，提前埋颗土豆雷，连路障都能一炸带走！"); }},
+                {3400, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 1:
+            showBriefDialog(1200, "记住啦：土豆雷需要几秒钻出地面武装，要提前种在离僵尸远一点的位置，省下阳光多种向日葵！", 3800);
+            QTimer::singleShot(5200, this, [=]() { randomWalk(); });
+            break;
+        case 2:
+            scheduleSteps({
+                {1500, [=](){
+                    setDialog("本小姐在边路放了一只路障僵尸，专门给你练手土豆雷！");
+                    ZombieGenerate(ZombieType::ConeZombie, 0, 1080);
+                }},
+                {2600, [=](){
+                    setDialog("五路全开是不是有点照顾不过来？要不要本小姐顺手在上下两路帮你埋两颗土豆雷？",
+                              {"要，帮我埋两颗！", "不用，我自己来"}, {401, 402});
+                }}
+            });
+            break;
+        case 4:
+            showBriefDialog(1500, "五路阵型已经差不多了！最后一大波僵尸马上就到，稳住就能拿樱桃炸弹！", 3200);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 5:
+            showBriefDialog(1500, "一大波僵尸来啦！扛住这一波，本小姐就把能炸翻一整片的樱桃炸弹交给你！", 3500);
+            QTimer::singleShot(5200, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_1_4::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 401: { // 在上下两条边路（行 0 和行 4）免费埋 2 棵土豆雷
+            setDialog("拿去吧～等它们钻出地面就能炸翻路障，本小姐够意思吧！");
+            const QList<int> cols = { 3, 4, 2, 5 };
+            for (int r : { 0, 4 }) {
+                for (int c : cols) {
+                    if (plant(PlantType::POTATOMINE, r, c)) break;
+                }
+            }
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 402: // 拒绝则赏 50 阳光种向日葵
+            setDialog("哼，这么自信？那这 50 阳光赏你买向日葵去吧！");
+            giveSunlight(2, 25);
+            QTimer::singleShot(2400, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
 Dominator_2::Dominator_2():Dominator(":/res/GameRes/images/miku.gif")
 {
 

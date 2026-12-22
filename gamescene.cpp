@@ -132,7 +132,6 @@ void GameScene::setNextWave(){
 }
 
 void GameScene::showPrepareBanner(){
-    playSoundEffect("qrc:/res/GameRes/audio/readysetplant.mp3");
     QPixmap sheet(":/res/GameRes/images/interface/PrepareGrowPlants.png");
     if (sheet.isNull()) return;
     const int frameW = sheet.width();
@@ -143,13 +142,14 @@ void GameScene::showPrepareBanner(){
     banner->setPos(600.0 - frameW / 2.0, 300.0 - frameH / 2.0);
     addItem(banner);
 
-    QTimer::singleShot(550, this, [=]() {
+    // 节奏对齐 readysetplant.mp3：“准备”(0.6s) → “安放”(0.6s) → “植物！”(0.9s)
+    QTimer::singleShot(600, this, [=]() {
         banner->setPixmap(sheet.copy(0, frameH, frameW, frameH));
     });
-    QTimer::singleShot(1100, this, [=]() {
+    QTimer::singleShot(1200, this, [=]() {
         banner->setPixmap(sheet.copy(0, frameH * 2, frameW, frameH));
     });
-    QTimer::singleShot(1800, this, [=]() {
+    QTimer::singleShot(2100, this, [=]() {
         removeItem(banner);
         delete banner;
     });
@@ -238,6 +238,10 @@ void GameScene::GamePre(){
             moveBg();
             Animate(selectPlant).duration(AnimationType::Move,1000).move(QPointF(0,-600));
 
+            // 提前 300ms 启动开场语音，抵消 QMediaPlayer 解码启动延迟，使语音与三段字幕精准同步
+            QTimer::singleShot(900,this,[=](){
+                playSoundEffect("qrc:/res/GameRes/audio/readysetplant.mp3");
+            });
             QTimer::singleShot(1200,this,[=](){
                 GameStart();
             });

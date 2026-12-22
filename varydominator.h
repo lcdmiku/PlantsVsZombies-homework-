@@ -36,6 +36,17 @@ protected:
     void btnEvent() override;
 };
 
+// 前置第 4 关（1-4）专属 Scary 大人：5 路全开 + 25 阳光土豆雷省钱过渡教学
+class Dominator_1_4 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_1_4();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
 class Dominator_2 : public Dominator
 {
     Q_OBJECT
