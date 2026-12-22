@@ -15,12 +15,8 @@ FootballZombie::~FootballZombie(){
 }
 
 QRectF FootballZombie::boundingRect() const {
-    QRectF rawRect = Zombie::boundingRect();
-
-    rawRect.setX(-80);
-    rawRect.setRight(90);
-    rawRect.setY(-90);
-    return rawRect;
+    // 必须包含完整绘制区域，避免倒地动画超出包围盒留下残影
+    return Zombie::boundingRect();
 }
 //
 

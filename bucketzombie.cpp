@@ -14,12 +14,8 @@ BucketZombie::~BucketZombie(){
 }
 
 QRectF BucketZombie::boundingRect() const {
-    QRectF rawRect = Zombie::boundingRect();
-
-    rawRect.setX(-40);
-    // rawRect.setRight(150);
-    rawRect.setY(-100);
-    return rawRect;
+    // 必须包含完整绘制区域，避免倒地动画左侧超出包围盒留下残影
+    return Zombie::boundingRect();
 }
 //
 

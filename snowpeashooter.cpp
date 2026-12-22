@@ -28,8 +28,7 @@ void SnowPeashooter::plantAction()
             SnowPea *bullet = new SnowPea(":/res/GameRes/images/Plants/PB-10.gif", 15 * bulletPowerRate);
             connect(this, &MyObject::GameOver, bullet, &MyObject::GameOver);
             bullet->setPos(this->scenePos() + QPointF(40, -20));
-            Animate(bullet).speed(AnimationType::Move, bullet->getSpeed() * bulletSpeedRate)
-                .move(QPointF(900, 0));
+            bullet->setSpeed(bullet->getSpeed() * bulletSpeedRate);
             scene()->addItem(bullet);
         }
     });

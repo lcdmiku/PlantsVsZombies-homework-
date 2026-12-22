@@ -42,7 +42,7 @@ void ScaredyShroom::plantAction()
             connect(this, &MyObject::GameOver, bullet, &MyObject::GameOver);
             bullet->setPos(this->scenePos() + QPointF(50, 5));
             bullet->setBombGif(":/res/GameRes/images/Plants/ShroomBulletHit.gif");
-            Animate(bullet).speed(AnimationType::Move, bullet->getSpeed() * bulletSpeedRate).move(QPointF(900, 0));
+            bullet->setSpeed(bullet->getSpeed() * bulletSpeedRate);
             scene()->addItem(bullet);
         }
     });

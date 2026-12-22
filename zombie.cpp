@@ -190,21 +190,14 @@ void Zombie::dealDead(enum DieType dieType){
             break;
         }
         changeGif(deadGif);
-        secondaryDyingMovie = new QMovie(":/res/GameRes/images/ZombieHead.gif",QByteArray(),this);
-        secondaryGifItem = new QGraphicsPixmapItem(this);
-
-        if(secondaryDyingMovie->isValid()){
-            secondaryDyingMovie->setCacheMode(QMovie::CacheAll);
-            connect(secondaryDyingMovie,&QMovie::frameChanged,this,[=](){
-                secondaryGifItem->setPixmap(secondaryDyingMovie->currentPixmap());
-            });
-            secondaryGifItem->setPos(this->boundingRect().x(),this->boundingRect().y());
-
-            secondaryDyingMovie->start();
-        }
-        // 定时结束死亡动画
-        QTimer::singleShot(2000, this, [=](){
+        // 掉头动画复用共享 GifFrames 的 MyObject，避免每个死僵尸创建 QMovie(CacheAll) 且随父对象干净移除
+        MyObject *headFx = new MyObject(this, ":/res/GameRes/images/ZombieHead.gif", Type::Other);
+        headFx->setPos(0, -10);
+        headFx->setZValue(1);
+        // 定时结束死亡动画并清理残影
+        QTimer::singleShot(1800, this, [=](){
             decrementZombieNum(true);
+            if (scene()) scene()->removeItem(this);
             deleteLater();
         });
     }

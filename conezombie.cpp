@@ -14,12 +14,8 @@ ConeZombie::~ConeZombie(){
 }
 
 QRectF ConeZombie::boundingRect() const {
-    QRectF rawRect = Zombie::boundingRect();
-
-    rawRect.setX(-10);
-    rawRect.setRight(90);
-    rawRect.setY(-75);
-    return rawRect;
+    // 必须包含完整绘制区域，避免倒地动画 (ZombieDie.gif) 左侧超出包围盒留下残影
+    return Zombie::boundingRect();
 }
 //
 // 碰撞区域（仅躯干部分）

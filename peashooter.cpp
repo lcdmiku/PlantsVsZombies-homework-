@@ -29,7 +29,7 @@ void Peashooter::plantAction()
             connect(this, &MyObject::GameOver, bullet, &MyObject::GameOver);
             bullet->setPos(this->scenePos() + QPointF(40, -20));
             bullet->setBombGif(":/res/GameRes/images/Plants/PeaBulletHit.gif");
-            Animate(bullet).speed(AnimationType::Move, bullet->getSpeed() * bulletSpeedRate).move(QPointF(900, 0));
+            bullet->setSpeed(bullet->getSpeed() * bulletSpeedRate);
             scene()->addItem(bullet);
         }
     });

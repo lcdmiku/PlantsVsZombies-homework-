@@ -18,7 +18,7 @@ public:
 
     int getHz(){return Hz;}
     double getSpeed(){return speed;}
-    void setSpeed(double speed){speed = speed;}
+    void setSpeed(double s){this->speed = s;}
     void setBombGif(QString path){bomb = path;}
     ~Bullet();
     static int bulletNum;
