@@ -583,6 +583,7 @@ void GameScene::ZombieGenerate(ZombieType zombieType,int row,int x){
 
         zombie->setZValue(row);
         addItem(zombie);
+        activeZombies.append(zombie);
         //僵尸行走
         Animate(zombie).speed(AnimationType::Move,zombie->getSpeed()).move(QPointF(-1800,0));
         //处理僵尸胜利的情况：当僵尸触发胜利时，标记为关卡失败并结束游戏
@@ -777,19 +778,80 @@ void GameScene::showPlayerWon(QPointF pos){
 
 
 
-//得到僵尸
+//得到僵尸（直接从轻量列表读取并惰性清理已死/销毁项，不再遍历整个场景）
 QList<Zombie*> GameScene::getZombies(){
-    QList<Zombie*> res = filterGameScene<Zombie>([=](Zombie* ){
-        return true;
-    });
+    QList<Zombie*> res;
+    for (int i = activeZombies.size() - 1; i >= 0; --i) {
+        Zombie *z = activeZombies[i].data();
+        if (!z || z->IsDead()) {
+            activeZombies.removeAt(i);
+        } else {
+            res.push_back(z);
+        }
+    }
     return res;
 }
 QList<Zombie*> GameScene::getZombiesRow(int r){
-    QList<Zombie*> res = filterGameScene<Zombie>([=](Zombie * zombie){
-        return Coordinate().getRow(zombie->y()) == r;
-    });
-
+    QList<Zombie*> res;
+    for (int i = activeZombies.size() - 1; i >= 0; --i) {
+        Zombie *z = activeZombies[i].data();
+        if (!z || z->IsDead()) {
+            activeZombies.removeAt(i);
+        } else if (Coordinate().getRow(z->y()) == r) {
+            res.push_back(z);
+        }
+    }
     return res;
+}
+bool GameScene::hasZombieInRange(qreal myX, qreal myY, qreal rangeX, qreal rowTol){
+    for (int i = activeZombies.size() - 1; i >= 0; --i) {
+        Zombie *z = activeZombies[i].data();
+        if (!z || z->IsDead()) {
+            activeZombies.removeAt(i);
+            continue;
+        }
+        const qreal dx = z->x() - myX;
+        if (dx >= -20.0 && dx <= rangeX && qAbs(z->y() - myY) <= rowTol) {
+            return true;
+        }
+    }
+    return false;
+}
+Zombie* GameScene::findHitZombie(const QPointF &bulletPos, qreal hitX, qreal hitY){
+    Zombie *closest = nullptr;
+    qreal bestDx = 1e9;
+    for (int i = activeZombies.size() - 1; i >= 0; --i) {
+        Zombie *z = activeZombies[i].data();
+        if (!z || z->IsDead()) {
+            activeZombies.removeAt(i);
+            continue;
+        }
+        const qreal dx = qAbs(z->x() - bulletPos.x());
+        if (dx <= hitX && qAbs(z->y() - bulletPos.y()) <= hitY && dx < bestDx) {
+            bestDx = dx;
+            closest = z;
+        }
+    }
+    return closest;
+}
+int GameScene::checkScaredyRow(qreal myX, qreal myY){
+    int flag = 0; // 0: 无僵尸, 1: 远处有僵尸可射击, 2: 近处有僵尸躲起来
+    for (int i = activeZombies.size() - 1; i >= 0; --i) {
+        Zombie *z = activeZombies[i].data();
+        if (!z || z->IsDead()) {
+            activeZombies.removeAt(i);
+            continue;
+        }
+        const qreal dx = z->x() - myX;
+        if (dx >= -20.0 && dx <= 720.0 && qAbs(z->y() - myY) <= 55.0) {
+            if (qAbs(dx) > 220.0 && flag != 2) {
+                flag = 1;
+            } else {
+                flag = 2;
+            }
+        }
+    }
+    return flag;
 }
 
 

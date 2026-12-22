@@ -102,11 +102,10 @@ void MainScene::startLevel(int level){
     stackedWidget->addWidget(view);
 
     view->setFixedSize(902, 602);
-    view->setRenderHint(QPainter::Antialiasing);
     view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    //背景是场景里的图元而非 drawBackground，CacheBackground 无效，故不再设置
-    view->setViewportUpdateMode(QGraphicsView::BoundingRectViewportUpdate);
+    // 精灵贴图无需全局抗锯齿；使用 MinimalViewportUpdate 仅重绘脏区域，避免两处动画触发全屏重绘
+    view->setViewportUpdateMode(QGraphicsView::MinimalViewportUpdate);
 
     // 使用 QueuedConnection 确保在事件循环的下一次迭代中处理，避免在信号发射栈中进行销毁操作
     connect(scene, &GameScene::GameOver, this, [=](){

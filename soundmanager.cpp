@@ -5,9 +5,11 @@
 SoundManager::SoundManager(GameScene *gamescene)
     : QObject(nullptr), gamescene(gamescene)
 {
+    clock.start();
     qputenv("QT_MEDIA_DEBUG", "0");
     qputenv("QT_SOUND_EFFECT_DEBUG", "0");
     // 预加载战斗中高频短音效（QSoundEffect 仅支持 wav）
+    initSound("qrc:/res/GameRes/audio/splat3.wav");
     initSound("qrc:/res/GameRes/audio/lawnmower.wav");
     initSound("qrc:/res/GameRes/audio/plant1.wav");
     initSound("qrc:/res/GameRes/audio/points.wav");
@@ -79,6 +81,13 @@ void SoundManager::cacheSoundPlay(const QString &soundPath)
     if (!gamescene || soundPath.isEmpty()) return;
 
     QMutexLocker locker(&cacheMutex);
+    // 节流：同类高频音效（如大量豌豆同时命中）60ms 内只播一次，防止卡死音频线程
+    const qint64 now = clock.elapsed();
+    if (lastPlayTime.contains(soundPath) && now - lastPlayTime[soundPath] < MIN_SFX_INTERVAL_MS) {
+        return;
+    }
+    lastPlayTime[soundPath] = now;
+
     if (!soundEffects.contains(soundPath)) {
         initSound(soundPath);
     }
@@ -90,11 +99,9 @@ void SoundManager::cacheSoundPlay(const QString &soundPath)
 
     auto safePlay = [=]() {
         if (!sound) return;
+        // 绝不为 wav 回退到重型的 QMediaPlayer：尚未 Ready 时直接跳过，避免瞬间创建大量音频线程导致崩溃
         if (sound->status() == QSoundEffect::Ready) {
             sound->play();
-        } else {
-            // 首次尚未加载完成时退回媒体播放，保证不丢声音
-            mediaSoundPlay(soundPath);
         }
     };
     if (QThread::currentThread() != this->thread()) {
@@ -106,6 +113,8 @@ void SoundManager::cacheSoundPlay(const QString &soundPath)
 
 void SoundManager::mediaSoundPlay(const QString &soundPath)
 {
+    if (!gamescene || activeMediaPlayers >= MAX_MEDIA_PLAYERS) return;
+    activeMediaPlayers++;
     QMediaPlayer *player = new QMediaPlayer(gamescene);
     QAudioOutput *audioOutput = new QAudioOutput(gamescene);
     audioOutput->setVolume(volume);
@@ -113,8 +122,9 @@ void SoundManager::mediaSoundPlay(const QString &soundPath)
     player->setSource(soundPath);
     player->play();
 
-    connect(player, &QMediaPlayer::playbackStateChanged, player, [=]() {
+    connect(player, &QMediaPlayer::playbackStateChanged, this, [=]() {
         if (player->playbackState() == QMediaPlayer::StoppedState) {
+            if (activeMediaPlayers > 0) activeMediaPlayers--;
             player->deleteLater();
             audioOutput->deleteLater();
         }

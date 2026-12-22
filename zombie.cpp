@@ -21,8 +21,9 @@ Zombie::Zombie(QString objPath,
     //
     hitEffect = new QGraphicsColorizeEffect(this);
     hitEffect->setColor(Qt::red);  // 设置为红色
-    // 初始强度为0（无效果）
     hitEffect->setStrength(0.0);
+    // 默认关闭滤镜，避免每个僵尸每帧都走昂贵的 CPU 离屏像素着色
+    hitEffect->setEnabled(false);
     setGraphicsEffect(hitEffect);
 
 
@@ -147,15 +148,23 @@ void Zombie::beHeated(int power,enum DieType dieType){
         dealDead(dieType);
     }
     else if(!isDead){
+        hitEffect->setColor(slowEffect ? Qt::blue : Qt::red);
         hitEffect->setStrength(0.7);
+        hitEffect->setEnabled(true);
         QTimer::singleShot(100,this,[=](){
-            if(!slowEffect)
-            hitEffect->setStrength(0.0);
+            if(!slowEffect){
+                hitEffect->setStrength(0.0);
+                hitEffect->setEnabled(false);
+            } else {
+                hitEffect->setColor(Qt::blue);
+                hitEffect->setStrength(0.45);
+            }
         });
     }
 }
 
 void Zombie::dealDead(enum DieType dieType){
+    hitEffect->setEnabled(false);
     if(dieType == DieType::CherryBOMB)
     {
         changeGif(":/res/GameRes/images/Burn.gif");
@@ -164,6 +173,8 @@ void Zombie::dealDead(enum DieType dieType){
             disconnect(Conn);
             deleteLater();
         });
+        // 兜底定时删除，防止 Burn.gif 循环播放导致死亡对象永远残留
+        QTimer::singleShot(2500, this, &QObject::deleteLater);
         decrementZombieNum(true);
     }
     else {
@@ -209,6 +220,8 @@ void Zombie::setSpeed(double rate,int duration){
     if(movable)Animate(this).speed(AnimationType::Move,CurrentSpeedRate * speed).move(QPointF(-900,0));
     slowEffect++;
     hitEffect->setColor(Qt::blue);
+    hitEffect->setStrength(0.45);
+    hitEffect->setEnabled(true);
     QTimer::singleShot(duration,this,[=](){
         slowEffect--;
         if(!slowEffect)
@@ -217,6 +230,7 @@ void Zombie::setSpeed(double rate,int duration){
             if(movable)Animate(this).speed(AnimationType::Move,CurrentSpeedRate * speed).move(QPointF(-900,0));
             hitEffect->setStrength(0.0);
             hitEffect->setColor(Qt::red);
+            hitEffect->setEnabled(false);
         }
     });
 

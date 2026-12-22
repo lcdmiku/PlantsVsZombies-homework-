@@ -276,34 +276,25 @@ Animate& Animate::stop(enum AnimationType animType){
     return *this;
 }
 Animate& Animate::resume(enum AnimationType animType){
-    //停止动画
+    // 仅恢复处于 Paused 状态的对应动画（绝不误启动原本 Stopped 的动画）
     switch (animType) {
     case AnimationType::Move:
-        // resumed
-
-        if(anim_s->state() == QAbstractAnimation::Paused)
-        {
-            anim_s->resume();
-        }
-        if(anim_s->state()==QAbstractAnimation::Stopped)
-            anim_s->start();
+        if(anim_m->state() == QAbstractAnimation::Paused)
+            anim_m->resume();
         break;
     case AnimationType::Scale:
         if(anim_s->state() == QAbstractAnimation::Paused)
             anim_s->resume();
-        if(anim_s->state()==QAbstractAnimation::Stopped)
-            anim_s->start();
         break;
     case AnimationType::Opacity:
         if(anim_o->state() == QAbstractAnimation::Paused)
             anim_o->resume();
-        if(anim_o->state()==QAbstractAnimation::Stopped)
-            anim_o->start();
         break;
     case AnimationType::All:
         this->resume(AnimationType::Move);
         this->resume(AnimationType::Scale);
         this->resume(AnimationType::Opacity);
+        break;
     default:
         break;
     }

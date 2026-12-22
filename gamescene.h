@@ -55,6 +55,8 @@ class GameScene : public QGraphicsScene
     QMap<int,Mower*> mowers;
     //依靠行将控件分组
     QList<QList<PlantArea*>> plantAreaMap;//位置存储各个种植地
+    // 存活僵尸轻量列表，替代高频 collidingItems() 全场景 O(N^2) 扫描
+    QList<QPointer<Zombie>> activeZombies;
 
     //音效
     QMediaPlayer *bgMus;//背景音播放器
@@ -107,6 +109,10 @@ public:
     //得到僵尸集合
     QList<Zombie*> getZombies();
     QList<Zombie*> getZombiesRow(int r);
+    // 高性能僵尸检索（供射手索敌与子弹命中，避免 O(N^2) collidingItems）
+    bool hasZombieInRange(qreal myX, qreal myY, qreal rangeX = 720.0, qreal rowTol = 55.0);
+    Zombie* findHitZombie(const QPointF &bulletPos, qreal hitX = 36.0, qreal hitY = 55.0);
+    int checkScaredyRow(qreal myX, qreal myY);
     //得到商店
     Shop* getShop(){return shop;}
     //得到铲子

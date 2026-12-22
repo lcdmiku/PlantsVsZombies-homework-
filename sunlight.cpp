@@ -1,105 +1,95 @@
 #include "sunlight.h"
-#include"gamescene.h"
-
+#include "gamescene.h"
+#include <QCursor>
 
 SunLight::SunLight()
-    : QGraphicsObject(nullptr),movie(nullptr),sunlightTroughPos(290,0),sunlightValue(0), // 初始化两个基类
-    clickable(true)
+    : QGraphicsObject(nullptr), sunlightTroughPos(290, 0), clickable(true)
 {
-    //
-    timer = new QTimer();
-    connect(timer,&QTimer::timeout,this,&QObject::deleteLater);
-    timer->start(20000);//1 min
-    //
-    movie = new QMovie(":/res/GameRes/images/Sun.gif",QByteArray(),this);
-    if(movie->isValid()){
-        movie->setCacheMode(QMovie::CacheAll);
-        connect(movie,&QMovie::frameChanged,this,&SunLight::frameChanged);
-
-        //big or small sunlight
-        int gen = QRandomGenerator::global()->bounded(1,3);
-        sunlightValue = gen * 50;
-        movie->setScaledSize(QSize(50*(0.5*gen+0.5),50*(0.5*gen+0.5)));
-
-        movie->start();
-    }
-    // connect(this,&SunLight::sunlightCollected,scene()->parent(),)
-    // 构造函数实现
+    int gen = QRandomGenerator::global()->bounded(1, 3);
+    sunlightValue = gen * 50;
+    int side = qRound(50 * (0.5 * gen + 0.5));
+    initSharedFrames(QSize(side, side));
 }
+
 SunLight::SunLight(int sunlightVal)
-    : QGraphicsObject(nullptr),movie(nullptr),sunlightTroughPos(290,0),sunlightValue(sunlightVal) // 初始化两个基类
+    : QGraphicsObject(nullptr), sunlightValue(sunlightVal), sunlightTroughPos(290, 0), clickable(true)
 {
-    //
-    timer = new QTimer();
-    connect(timer,&QTimer::timeout,this,&QObject::deleteLater);
-    timer->start(20000);//1 min
-    //
-    movie = new QMovie(":/res/GameRes/images/Sun.gif",QByteArray(),this);
-    if(movie->isValid()){
-        movie->setCacheMode(QMovie::CacheAll);
-        connect(movie,&QMovie::frameChanged,this,&SunLight::frameChanged);
-
-        int gen = abs(sunlightValue) / 50;
-        movie->setScaledSize(QSize(50*(0.5*gen+0.5),50*(0.5*gen+0.5)));
-
-        movie->start();
-    }
-}
-QRectF SunLight::boundingRect() const{
-    if(movie && movie->state() == QMovie::Running){
-        return QRectF(0,0,movie->currentPixmap().width(),movie->currentPixmap().height());
-    }
-    else return QRectF(0,0,50,50);
+    initSharedFrames(QSize(50, 50));
 }
 
-void SunLight::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) {
+void SunLight::initSharedFrames(const QSize &size)
+{
+    drawSize = size;
+    setCursor(Qt::PointingHandCursor);
+
+    timer = new QTimer(this);
+    timer->setSingleShot(true);
+    connect(timer, &QTimer::timeout, this, &QObject::deleteLater);
+    timer->start(20000);
+
+    // 共享全局 Sun.gif 解码帧，不再为每颗阳光单独创建 QMovie(CacheAll)
+    frames = GifFrames::get(":/res/GameRes/images/Sun.gif");
+    if (frames && frames->frames.size() > 1) {
+        frameTimer = new QTimer(this);
+        connect(frameTimer, &QTimer::timeout, this, [this]() {
+            if (!frames || frames->frames.isEmpty()) return;
+            frameIdx = (frameIdx + 1) % frames->frames.size();
+            update();
+        });
+        frameTimer->start(frames->delays[0]);
+    }
+}
+
+QRectF SunLight::boundingRect() const
+{
+    return QRectF(0, 0, drawSize.width(), drawSize.height());
+}
+
+void SunLight::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget)
+{
     Q_UNUSED(option);
     Q_UNUSED(widget);
-    if(movie && movie->state() == QMovie::Running){
-        painter->drawPixmap(0,0,movie->currentPixmap());
+    if (frames && !frames->frames.isEmpty()) {
+        painter->drawPixmap(QRect(0, 0, drawSize.width(), drawSize.height()), frames->frames[frameIdx]);
     }
-    else painter->drawPixmap(0,0,QPixmap(50,50));
 }
 
-void SunLight::frameChanged(int frameNumber){
-    Q_UNUSED(frameNumber);
-    update(); // 通知场景重绘此图形项
-}
-//共外界使用，使用后生成的阳光被收集
-void SunLight::beCollected(){
+void SunLight::beCollected()
+{
+    if (isCollected) return; // 防止双击重复触发动画与重复加阳光
     isCollected = true;
+    clickable = false;
+    if (timer) timer->stop();
 
-    QPropertyAnimation *animation = new QPropertyAnimation(this,"pos");
-    animation->setDuration(1000);
+    QPropertyAnimation *animation = new QPropertyAnimation(this, "pos", this);
+    animation->setDuration(700);
     animation->setStartValue(pos());
     animation->setEndValue(sunlightTroughPos);
 
-    //传递消息给shop
     emit sunlightCollected(sunlightValue);
-    //结束后delete sunlight
-    connect(animation,&QPropertyAnimation::finished,this,&QObject::deleteLater);
-
+    connect(animation, &QPropertyAnimation::finished, this, &QObject::deleteLater);
     animation->start(QAbstractAnimation::DeleteWhenStopped);
 
-    GameScene* gamescene = dynamic_cast<GameScene*>(this->scene());
-    if(gamescene){
-        gamescene->playSoundEffect("qrc:/res/GameRes/audio/points.wav");//添加音效
+    GameScene *gamescene = dynamic_cast<GameScene*>(this->scene());
+    if (gamescene) {
+        gamescene->playSoundEffect("qrc:/res/GameRes/audio/points.wav");
     }
 }
 
-void SunLight::mousePressEvent(QGraphicsSceneMouseEvent *event) {
-    if(clickable)
-    {
+void SunLight::mousePressEvent(QGraphicsSceneMouseEvent *event)
+{
+    Q_UNUSED(event);
+    if (clickable && !isCollected) {
         beCollected();
     }
-
 }
-void SunLight::mouseReleaseEvent(QGraphicsSceneMouseEvent *event) {}
-void SunLight::hoverEnterEvent(QGraphicsSceneHoverEvent *event){}
-void SunLight::hoverLeaveEvent(QGraphicsSceneHoverEvent *event) {}
 
-SunLight::~SunLight(){
+void SunLight::mouseReleaseEvent(QGraphicsSceneMouseEvent *event) { Q_UNUSED(event); }
+void SunLight::hoverEnterEvent(QGraphicsSceneHoverEvent *event) { Q_UNUSED(event); }
+void SunLight::hoverLeaveEvent(QGraphicsSceneHoverEvent *event) { Q_UNUSED(event); }
+
+SunLight::~SunLight()
+{
     disconnect(this);
-    if(scene())scene()->removeItem(this);//
-    delete timer;
+    if (scene()) scene()->removeItem(this);
 }
