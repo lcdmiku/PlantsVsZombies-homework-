@@ -280,10 +280,45 @@ GameLevelData_1_4::GameLevelData_1_4()
     rewardPlantCost = 200;
 }
 
+// 前置第 5 关（1-5）：5 路草坪，解锁樱桃炸弹，引入铁桶僵尸，双大波突出樱桃炸弹清场价值，通关解锁寒冰射手
+GameLevelData_1_5::GameLevelData_1_5()
+{
+    dominator = new Dominator_1_5();
+    eName = "5";
+    cName = QString("1-5 铁桶狂潮");
+    pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb" };
+    initialSun = 50;
+    sunProb = 7;
+    backgroundImage = ":/res/GameRes/images/interface/background1.jpg";
+    hasShovel = true;
+    mowerRow = { 1, 1, 1, 1, 1, 0 };
+    zombieRows = { 0, 1, 2, 3, 4 };
+    map = QList<QList<int>>(5, QList<int>(9, 0));
+
+    waveNum = 6; // 波 0 开场 + 波 1~5 五波，波 3 / 波 5 双大波
+    hasBossWave = false;
+    waveTotWeight = QList<int>(waveNum, 0);
+    waveDuration = { 18, 30, 34, 36, 36, 38 };
+    waveLimits = { 0, 4, 8, 14, 16, 22 };
+    largeWaveFlag = { 3, 5 };
+    zombieData = {
+        { ZombieType::NormalZombie, 1, { 0, 60, 45, 35, 35, 30 } },
+        { ZombieType::ConeZombie,   2, { 0, 40, 35, 35, 35, 35 } },
+        { ZombieType::BucketZombie, 3, { 0,  0, 20, 30, 30, 35 } }
+    };
+    waveTotWeightInit();
+
+    // 通关掉落寒冰射手卡牌（原版经典语录）
+    rewardPlantImg = ":/res/GameRes/images/SnowPea.png";
+    rewardPlantName = QString("寒冰射手");
+    rewardPlantDesc = QString("寒冰射手会发射寒冰豌豆来攻击敌人，并具有减速效果。");
+    rewardPlantCost = 175;
+}
+
 GameLevelData_1::GameLevelData_1()
 {
     dominator = new Dominator();//必须进行实例化
-    eName = "5";
+    eName = "6";
     cName = QString("考核 1");
     pName = { "Peashooter", "SnowPea", "SunFlower","WallNut","CherryBomb" ,"PotatoMine"};
 
@@ -303,7 +338,7 @@ GameLevelData_1::GameLevelData_1()
 GameLevelData_2::GameLevelData_2()
 {
     dominator = new Dominator_2();//必须进行实例化
-    eName = "6";
+    eName = "7";
     cName = QString("考核 2");
     pName = { "Peashooter", "SnowPea", "SunFlower","WallNut","CherryBomb" ,"PotatoMine","ScaredyShroom"};
 
@@ -323,7 +358,7 @@ GameLevelData_2::GameLevelData_2()
 GameLevelData_3::GameLevelData_3()
 {
     dominator = new Dominator_3();//必须进行实例化
-    eName = "7";
+    eName = "8";
     cName = QString("考核 3");
     pName = { "Peashooter", "SnowPea", "SunFlower","WallNut","CherryBomb" ,"PotatoMine","ScaredyShroom"};
 
@@ -351,10 +386,12 @@ GameLevelData *GameLevelDataFactory(const QString &eName)
     if (eName == "4")
         return new GameLevelData_1_4();
     if (eName == "5")
-        return new GameLevelData_1();
+        return new GameLevelData_1_5();
     if (eName == "6")
-        return new GameLevelData_2();
+        return new GameLevelData_1();
     if (eName == "7")
+        return new GameLevelData_2();
+    if (eName == "8")
         return new GameLevelData_3();
     return nullptr;
 }
@@ -365,9 +402,10 @@ QVector<LevelMeta> GameLevelList()
         { "2", "1-2 三路扩建", ":/res/GameRes/images/interface/level_1_2.png" },
         { "3", "1-3 路障来袭", ":/res/GameRes/images/interface/level_1_3.png" },
         { "4", "1-4 五路开荒", ":/res/GameRes/images/interface/level_1_4.png" },
-        { "5", "考核 1",       ":/res/GameRes/images/interface/baolingqiu.png" },
-        { "6", "考核 2",       ":/res/GameRes/images/interface/kaotianchifan.png" },
-        { "7", "考核 3",       ":/res/GameRes/images/interface/luanzanggang.png" },
+        { "5", "1-5 铁桶狂潮", ":/res/GameRes/images/interface/level_1_5.png" },
+        { "6", "考核 1",       ":/res/GameRes/images/interface/baolingqiu.png" },
+        { "7", "考核 2",       ":/res/GameRes/images/interface/kaotianchifan.png" },
+        { "8", "考核 3",       ":/res/GameRes/images/interface/luanzanggang.png" },
     };
 }
 int GameLevelCount()

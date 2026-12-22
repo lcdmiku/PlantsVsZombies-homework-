@@ -47,6 +47,17 @@ protected:
     void btnEvent() override;
 };
 
+// 前置第 5 关（1-5）专属 Scary 大人：铁桶僵尸登场 + 樱桃炸弹救场教学
+class Dominator_1_5 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_1_5();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
 class Dominator_2 : public Dominator
 {
     Q_OBJECT

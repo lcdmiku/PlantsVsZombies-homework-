@@ -355,6 +355,79 @@ void Dominator_1_4::btnEvent()
     });
 }
 
+Dominator_1_5::Dominator_1_5()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_1_5::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("这次把压箱底的樱桃炸弹也交给你啦！待会会有戴铁桶的硬骨头僵尸，豌豆打半天都不掉漆～"); }},
+                {2800, [=](){ setDialog("看到铁桶僵尸扎堆的时候，直接在他们中间放一颗樱桃炸弹，一秒清场超解压！"); }},
+                {3200, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 2:
+            stealSunlight(25);
+            showBriefDialog(1200, "顺手收 25 阳光‘场地维护费’～铁桶僵尸要上场了，手里记得留点阳光应急！", 3500);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 3:
+            scheduleSteps({
+                {1500, [=](){ setDialog("第一大波铁桶僵尸来啦！才不是怕你扛不住，只是怕把院子踩脏！"); }},
+                {2400, [=](){
+                    setDialog("本小姐破例给你一次紧急支援，二选一：",
+                              {"给我 200 阳光买樱桃炸弹！", "给全场植物加攻速！"}, {501, 502});
+                }}
+            });
+            break;
+        case 5:
+            showBriefDialog(1500, "最后一大波来啦！守住这一波，本小姐就把能冻住僵尸的寒冰射手交给你！", 3500);
+            QTimer::singleShot(5200, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_1_5::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 501: // 送 200 阳光正好买一颗樱桃炸弹救急
+            setDialog("拿去吧！挑铁桶最扎堆的地方放樱桃炸弹，送他们一起上天～");
+            giveSunlight(8, 25);
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        case 502: // 全场已有植物攻速提升 30%
+            setDialog("火力压制派嘛～哼，本小姐给你的植物全部提速 30%！");
+            for (int r = 0; r < 5; ++r) {
+                for (int c = 0; c < 9; ++c) {
+                    setPlantSpeedRate(1.3, r, c);
+                }
+            }
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
 Dominator_2::Dominator_2():Dominator(":/res/GameRes/images/miku.gif")
 {
 

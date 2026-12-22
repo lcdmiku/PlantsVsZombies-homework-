@@ -47,8 +47,8 @@ void CherryBomb::plantAction(){
             }
         }
         disconnect(FirstConn);
-        //
         isDead = true;
+        playSoundEffect("qrc:/res/GameRes/audio/ignite2.wav");
         changeGif(":/res/GameRes/images/Boom.gif");
         QTimer::singleShot(1200,this,[=](){
             emit Plant::dead();

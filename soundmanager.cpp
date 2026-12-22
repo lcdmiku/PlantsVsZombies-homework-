@@ -18,6 +18,10 @@ SoundManager::SoundManager(GameScene *gamescene)
     initSound("qrc:/res/GameRes/audio/shieldhit2.wav");
     initSound("qrc:/res/GameRes/audio/siren.wav");
     initSound("qrc:/res/GameRes/audio/awooga.wav");
+    initSound("qrc:/res/GameRes/audio/ignite.wav");
+    initSound("qrc:/res/GameRes/audio/ignite2.wav");
+    initSound("qrc:/res/GameRes/audio/tap.wav");
+    initSound("qrc:/res/GameRes/audio/bleep.wav");
 }
 
 SoundManager::~SoundManager()

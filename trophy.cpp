@@ -153,14 +153,15 @@ void Trophy::showAwardScreen()
     nameItem->setPos((900.0 - nameItem->boundingRect().width()) / 2.0,
                      323.0 - nameItem->boundingRect().height() / 2.0);
 
-    // 羊皮纸介绍框 (y=356..470, 宽约 380px)：原版介绍语录，水平与垂直居中
+    // 羊皮纸介绍框实际区域：缩放到 900x600 后为 x=289..608 (宽 319px), y=350..469 (高 119px)
+    // 文本区宽度留足左右边距 (280px)，确保任何长度的原版语录都不会超出羊皮纸边框
     auto *descItem = new QGraphicsTextItem(bgItem);
     descItem->setHtml(QString(
         "<div align='center' style='color:#3b2006; font-family:\"Microsoft YaHei\"; "
-        "font-size:15px; font-weight:bold; line-height:155%%;'>%1</div>").arg(rewardDesc));
-    descItem->setTextWidth(380);
+        "font-size:13px; font-weight:bold; line-height:145%%;'>%1</div>").arg(rewardDesc));
+    descItem->setTextWidth(280);
     const qreal descH = descItem->boundingRect().height();
-    descItem->setPos((900.0 - 380.0) / 2.0, 413.0 - descH / 2.0);
+    descItem->setPos(289.0 + (319.0 - 280.0) / 2.0, 410.0 - descH / 2.0);
 
     // 底部“继续”按钮
     QPushButton *nextBtn = new QPushButton("继续");

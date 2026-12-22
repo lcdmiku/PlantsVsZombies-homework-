@@ -266,6 +266,7 @@ void GameScene::GamePre(){
         cardDelete_proxy->setZValue(50);
 
         connect(cardDeleteBtn,&QPushButton::clicked,this,[=](){
+            playSoundEffect("qrc:/res/GameRes/audio/bleep.wav");
             if(shop)shop->clearCards();
             selectPlant->reSet();
         });
@@ -280,12 +281,17 @@ void GameScene::GamePre(){
     if(shop) shop->setPickingMode(true);
     connect(selectPlant,&SelectPlant::cardPress,shop,[=](Card *card){
         if(shop->getCards().size() < 6){
+            playSoundEffect("qrc:/res/GameRes/audio/tap.wav");
             shop->addCard(card->getPlantPath());
         } else {
+            playSoundEffect("qrc:/res/GameRes/audio/bleep.wav");
             card->setSelectable();//卡槽已满，恢复可选
         }
     });
-    connect(shop,&Shop::cardRemoved,selectPlant,&SelectPlant::restoreCard);
+    connect(shop,&Shop::cardRemoved,selectPlant,[=](const QString &plantPath){
+        playSoundEffect("qrc:/res/GameRes/audio/tap.wav");
+        selectPlant->restoreCard(plantPath);
+    });
 
     shop->setPos(290, 0);//商店位置
 }

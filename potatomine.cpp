@@ -36,6 +36,7 @@ PotatoMine::PotatoMine(QGraphicsObject *parent)
         setUneatable();
         m_detectTimer->start(500);//潜伏结束后开始索敌
         hide = false;
+        playSoundEffect("qrc:/res/GameRes/audio/dirt_rise.mp3");
     });
     PotatoMine::plantAction();
 }
@@ -61,7 +62,7 @@ void PotatoMine::plantAction(){
     QMetaObject::Connection FirstConn;
     FirstConn = connect(this,&Plant::findZombie,this,[=](){
         disconnect(FirstConn);
-        //
+        playSoundEffect("qrc:/res/GameRes/audio/ignite.wav");
         changeGif(":/res/GameRes/images/PotatoMineBomb.gif");
         QTimer::singleShot(1200,this,[=](){
             emit Plant::dead();
