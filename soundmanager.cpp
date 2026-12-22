@@ -16,6 +16,8 @@ SoundManager::SoundManager(GameScene *gamescene)
     initSound("qrc:/res/GameRes/audio/shovel.wav");
     initSound("qrc:/res/GameRes/audio/shieldhit.wav");
     initSound("qrc:/res/GameRes/audio/shieldhit2.wav");
+    initSound("qrc:/res/GameRes/audio/siren.wav");
+    initSound("qrc:/res/GameRes/audio/awooga.wav");
 }
 
 SoundManager::~SoundManager()

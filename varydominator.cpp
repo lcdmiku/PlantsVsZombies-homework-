@@ -91,6 +91,110 @@ void Dominator_1_1::btnEvent()
     });
 }
 
+Dominator_1_2::Dominator_1_2()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_1_2::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        if (sunlightTax > 0 && currwave > 0) {
+            stealSunlight(sunlightTax);
+        }
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("看你上次勉强守住了，本小姐大发慈悲把草坪扩成了三条！"); }},
+                {2400, [=](){ setDialog("向日葵也批准给你用了——赶紧种在最左边产阳光，别总指望天上掉馅饼！"); }},
+                {2600, [=](){
+                    setDialog("三条路可比一条路累多了，要不要跟本小姐借 100 阳光当启动资金？",
+                              {"借 100 阳光！", "不用，我自己种向日葵"}, {201, 202});
+                }}
+            });
+            break;
+        case 1:
+            showBriefDialog(1200, "记住啦：向日葵种后排产阳光，豌豆射手放前面输出，这叫阵型懂不懂！", 3500);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 2:
+            scheduleSteps({
+                {1500, [=](){ setDialog(sunlightTax > 0 ? "顺手扣了点利息～三路一起出怪，手忙脚乱了吧？" : "三路一起出怪，手忙脚乱了吧？"); }},
+                {2400, [=](){
+                    setDialog("看在你这么努力的份上，本小姐给你一次援助机会：",
+                              {"帮我种两棵向日葵", "帮我清掉两只僵尸"}, {203, 204});
+                }}
+            });
+            break;
+        case 3:
+            showBriefDialog(1500, "不错嘛，不过最后一大波僵尸马上要到了，快把三路火力补齐！", 3200);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 4:
+            showBriefDialog(1500, "一大波僵尸来啦！扛住这一波，本小姐就把坚果墙也借给你用！", 3500);
+            QTimer::singleShot(5200, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_1_2::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 201: // 借 100 阳光，每波收 25 利息
+            setDialog("哼，记账上了！拿去 100 阳光，后面每波本小姐要收 25 阳光利息哦～");
+            giveSunlight(4, 25);
+            sunlightTax = 25;
+            QTimer::singleShot(2600, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        case 202: // 拒绝借款
+            setDialog("哟，还挺有骨气！那本小姐就看看你能种出几棵向日葵～");
+            QTimer::singleShot(2400, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        case 203: { // 在后排（第 0/1 列，行 1~3）免费种 2 棵向日葵
+            setDialog("切，真拿你没办法……本小姐亲自帮你种两棵向日葵，只此一次！");
+            int planted = 0;
+            for (int c = 0; c < 3 && planted < 2; ++c) {
+                for (int r = 1; r <= 3 && planted < 2; ++r) {
+                    if (plant(PlantType::SUNLIGHT, r, c)) planted++;
+                }
+            }
+            if (planted < 2) giveSunlight(4 - planted * 2, 25);
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 204: { // 清除场上最多 2 只僵尸（若场上暂时没怪则送 75 阳光）
+            setDialog("哼，看本小姐出手！臭僵尸给我滚出去！");
+            QList<Zombie*> zs = gamescene->getZombies();
+            int cleared = 0;
+            for (Zombie *z : zs) {
+                if (z && !z->IsDead()) {
+                    z->beHeated(99999, DieType::Normal);
+                    if (++cleared >= 2) break;
+                }
+            }
+            if (cleared == 0) giveSunlight(3, 25);
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
 Dominator_2::Dominator_2():Dominator(":/res/GameRes/images/miku.gif")
 {
 

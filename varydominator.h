@@ -14,6 +14,17 @@ protected:
     void btnEvent() override;
 };
 
+// 前置第 2 关（1-2）专属 Scary 大人：三路扩建 + 向日葵经济教学
+class Dominator_1_2 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_1_2();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
 class Dominator_2 : public Dominator
 {
     Q_OBJECT

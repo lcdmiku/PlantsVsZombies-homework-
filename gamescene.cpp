@@ -112,12 +112,16 @@ void GameScene::setNextWave(){
     waveMoment = 0;
     currWave++;
     emit waveStart(currWave);//发送当前波开始的信号
-    // 触发原版波次横幅提示
+    // 触发原版波次横幅提示与警报音效
     if (levelData) {
         if (currWave == levelData->waveNum - 1) {
+            playSoundEffect("qrc:/res/GameRes/audio/siren.wav");
             showWaveBanner(":/res/GameRes/images/interface/FinalWave.gif", 2600);
         } else if (levelData->largeWaveFlag.contains(currWave)) {
+            playSoundEffect("qrc:/res/GameRes/audio/siren.wav");
             showWaveBanner(":/res/GameRes/images/interface/LargeWave.gif", 2400);
+        } else if (currWave == 1) {
+            playSoundEffect("qrc:/res/GameRes/audio/awooga.wav");
         }
     }
     //当全部结束，标志胜利
@@ -128,6 +132,7 @@ void GameScene::setNextWave(){
 }
 
 void GameScene::showPrepareBanner(){
+    playSoundEffect("qrc:/res/GameRes/audio/readysetplant.mp3");
     QPixmap sheet(":/res/GameRes/images/interface/PrepareGrowPlants.png");
     if (sheet.isNull()) return;
     const int frameW = sheet.width();
