@@ -202,6 +202,9 @@ void Zombie::dealDead(enum DieType dieType){
 
 
 void Zombie::setSpeed(double rate,int duration){
+    if(slowEffect == 0 && rate < 1.0){
+        playSoundEffect("qrc:/res/GameRes/audio/frozen.wav");
+    }
     CurrentSpeedRate = rate;
     if(movable)Animate(this).speed(AnimationType::Move,CurrentSpeedRate * speed).move(QPointF(-900,0));
     slowEffect++;

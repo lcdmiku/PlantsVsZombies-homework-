@@ -22,6 +22,7 @@ SoundManager::SoundManager(GameScene *gamescene)
     initSound("qrc:/res/GameRes/audio/ignite2.wav");
     initSound("qrc:/res/GameRes/audio/tap.wav");
     initSound("qrc:/res/GameRes/audio/bleep.wav");
+    initSound("qrc:/res/GameRes/audio/frozen.wav");
 }
 
 SoundManager::~SoundManager()

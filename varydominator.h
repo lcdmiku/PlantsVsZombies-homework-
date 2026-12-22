@@ -58,6 +58,17 @@ protected:
     void btnEvent() override;
 };
 
+// 前置第 6 关（1-6）专属 Scary 大人：寒冰射手减速对抗铁栅门与橄榄球僵尸，考前最终热身
+class Dominator_1_6 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_1_6();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
 class Dominator_2 : public Dominator
 {
     Q_OBJECT

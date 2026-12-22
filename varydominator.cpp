@@ -428,6 +428,85 @@ void Dominator_1_5::btnEvent()
     });
 }
 
+Dominator_1_6::Dominator_1_6()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_1_6::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("六张植物卡终于凑齐啦！这关是正式保镖考核前的最后一次热身——"); }},
+                {2600, [=](){ setDialog("待会有举着铁门的僵尸，还有跑得飞快的橄榄球僵尸，快用新解锁的寒冰射手把他们冻成慢动作！"); }},
+                {3400, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 2:
+            showBriefDialog(1200, "铁栅门僵尸来啦！把寒冰射手放在主力输出路，冰冻减速能多争取一倍输出时间！", 3500);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 3:
+            scheduleSteps({
+                {1500, [=](){ setDialog("第一大波来了，跑得飞快的橄榄球僵尸也在里面！要不要本小姐帮你给他们降降温？"); }},
+                {2400, [=](){
+                    setDialog("二选一，本小姐大发慈悲：",
+                              {"帮我种一棵寒冰射手！", "开启护眼减速模式！"}, {601, 602});
+                }}
+            });
+            break;
+        case 5:
+            showBriefDialog(1500, "最后一大波冲锋！扛住这关，下一关就是本小姐真正的最终考核（还有神秘大块头 Boss 哦）～", 3800);
+            QTimer::singleShot(5500, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_1_6::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 601: { // 在中路（优先行 2，其次行 1/3）免费种 1 棵寒冰射手
+            setDialog("拿去吧！只此一次哦，看本小姐亲手种的寒冰射手多给力！");
+            bool planted = false;
+            for (int r : { 2, 1, 3, 0, 4 }) {
+                for (int c : { 1, 2, 3, 0 }) {
+                    if (plant(PlantType::SNOWPEASHOOTER, r, c)) {
+                        planted = true;
+                        break;
+                    }
+                }
+                if (planted) break;
+            }
+            if (!planted) giveSunlight(7, 25);
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 602: // 开启护眼模式（全场僵尸减速 20%）
+            setDialog("真懂本小姐的心思～护眼模式开启，全场僵尸统统减速 20%！");
+            ProtectEyes();
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
 Dominator_2::Dominator_2():Dominator(":/res/GameRes/images/miku.gif")
 {
 
