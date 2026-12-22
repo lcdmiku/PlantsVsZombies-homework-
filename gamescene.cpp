@@ -303,8 +303,10 @@ void GameScene::sunlightGenerate(int prob){
 }
 //进行游戏阶段
 void GameScene::GameStart(){
+    //应用本关初始阳光
+    if(shop && levelData) shop->setSun(levelData->initialSun);
     //背景音
-    playBGM(levelData->backgroundMusic);//太吵了,先注释掉
+    playBGM(levelData->backgroundMusic);
     //dominator
     DominatorAct();
     //shovel
@@ -591,25 +593,30 @@ void GameScene::ZombieGenerate(ZombieType zombieType,int row,int x){
 void GameScene::ZombieGenerate(int currwave){
 
     if(currwave == 0)return;
-    // 第6波只生成一个冰车僵尸
-    if(currwave == 6) {
-        qDebug() << "yes, I'm generating zomboni!";
-        int row = QRandomGenerator::global()->bounded(0,5);
-        ZombieGenerate(ZombieType::Zomboni, row, this->width()+200);
-        return; // 直接返回，不生成其他僵尸
+    const QList<int>& rows = (levelData && !levelData->zombieRows.isEmpty())
+                                 ? levelData->zombieRows
+                                 : QList<int>{0, 1, 2, 3, 4};
+    auto pickRow = [&rows]() {
+        return rows[QRandomGenerator::global()->bounded(0, rows.size())];
+    };
+
+    // Boss 波只生成一个冰车僵尸（由 levelData 配置决定是否启用）
+    if(levelData && levelData->hasBossWave && currwave == levelData->bossWaveIndex) {
+        ZombieGenerate(ZombieType::Zomboni, pickRow(), this->width()+200);
+        return;
     }
 
-
     QList<ZombieType> zombies = levelData->zombieExtract(currwave);
+    int maxDelay = (currwave < levelData->waveDuration.size())
+                       ? qMax(7, levelData->waveDuration[currwave] - 4)
+                       : 12;
     for (int i = 0; i < zombies.size(); ++i)
     {
-        int row = QRandomGenerator::global()->bounded(0,5);//随机投发到row行
-        //随机出现时间/s,每波开始后至少6s后再刷新僵尸
-        int showTime = QRandomGenerator::global()->bounded(6,levelData->waveDuration[currwave]);
-        //将僵尸生存时间分开
+        int row = pickRow();
+        int showTime = QRandomGenerator::global()->bounded(4, maxDelay);
         QTimer::singleShot(showTime*1000,this,[=](){
             ZombieGenerate(zombies[i],row,this->width()+130);
-        }) ;
+        });
     }
 }
 //给selectpanel加载卡片

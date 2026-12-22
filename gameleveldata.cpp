@@ -5,13 +5,17 @@
 #include"varydominator.h"
 
 GameLevelData::GameLevelData():
+    initialSun(500),
     sunProb(5),
     backgroundImage(":/res/GameRes/images/Background.jpg"),
     backgroundMusic("qrc:/res/GameRes/audio/UraniwaNi.mp3"),//必须是url
     mowerRow({ 1, 1, 1, 1, 1, 1 }),
+    zombieRows({ 0, 1, 2, 3, 4 }),
     hasShovel(true),
     maxSelectedCards(8),
     waveNum(7),
+    hasBossWave(true),
+    bossWaveIndex(6),
     waveTotWeight(waveNum,0),
 
     waveDuration({25,60,60,60,60,60,60}),
@@ -123,11 +127,45 @@ void GameLevelData::setZomboniSpeedRate(double rate)
 }
 
 
+// 前置第 1 关（1-1）：1 路草坪，仅豌豆射手，高天降阳光，Scary 大人嘴硬心软新手引导
+GameLevelData_1_1::GameLevelData_1_1()
+{
+    dominator = new Dominator_1_1();
+    eName = "1";
+    cName = QString("1-1 初遇");
+    pName = { "Peashooter" };
+    initialSun = 150;
+    sunProb = 18; // 无向日葵，调高天降阳光概率
+    backgroundImage = ":/res/GameRes/images/interface/background1unsodded1.jpg";
+    hasShovel = false;
+    mowerRow = { 0, 0, 1, 0, 0, 0 }; // 仅中间第 2 行有草坪与小推车
+    zombieRows = { 2 };
+    // 仅第 2 行可种植，其余 4 行为未铺草坪的泥地
+    map = {
+        QList<int>(9, 1),
+        QList<int>(9, 1),
+        QList<int>(9, 0),
+        QList<int>(9, 1),
+        QList<int>(9, 1)
+    };
+
+    waveNum = 4; // 波 0 开场教学 + 波 1/2/3 三波普通僵尸
+    hasBossWave = false;
+    waveTotWeight = QList<int>(waveNum, 0);
+    waveDuration = { 16, 28, 32, 30 };
+    waveLimits = { 0, 2, 3, 5 };
+    largeWaveFlag = { 3 };
+    zombieData = {
+        { ZombieType::NormalZombie, 1, { 0, 100, 100, 100 } }
+    };
+    waveTotWeightInit();
+}
+
 GameLevelData_1::GameLevelData_1()
 {
     dominator = new Dominator();//必须进行实例化
-    eName = "1";
-    cName = QString("Level 1-1");
+    eName = "2";
+    cName = QString("考核 1");
     pName = { "Peashooter", "SnowPea", "SunFlower","WallNut","CherryBomb" ,"PotatoMine"};
 
 
@@ -146,8 +184,8 @@ GameLevelData_1::GameLevelData_1()
 GameLevelData_2::GameLevelData_2()
 {
     dominator = new Dominator_2();//必须进行实例化
-    eName = "2";
-    cName = QString("Level 2-2");
+    eName = "3";
+    cName = QString("考核 2");
     pName = { "Peashooter", "SnowPea", "SunFlower","WallNut","CherryBomb" ,"PotatoMine","ScaredyShroom"};
 
 
@@ -166,8 +204,8 @@ GameLevelData_2::GameLevelData_2()
 GameLevelData_3::GameLevelData_3()
 {
     dominator = new Dominator_3();//必须进行实例化
-    eName = "3";
-    cName = QString("Level 3-3");
+    eName = "4";
+    cName = QString("考核 3");
     pName = { "Peashooter", "SnowPea", "SunFlower","WallNut","CherryBomb" ,"PotatoMine","ScaredyShroom"};
 
 
@@ -186,16 +224,27 @@ GameLevelData_3::GameLevelData_3()
 GameLevelData *GameLevelDataFactory(const QString &eName)
 {
     if (eName == "1")
+        return new GameLevelData_1_1();
+    if (eName == "2")
         return new GameLevelData_1();
-    if(eName == "2")
+    if (eName == "3")
         return new GameLevelData_2();
-    if(eName == "3")
+    if (eName == "4")
         return new GameLevelData_3();
     return nullptr;
 }
+QVector<LevelMeta> GameLevelList()
+{
+    return {
+        { "1", "1-1 初遇",  ":/res/GameRes/images/interface/level_1_1.png" },
+        { "2", "考核 1",    ":/res/GameRes/images/interface/baolingqiu.png" },
+        { "3", "考核 2",    ":/res/GameRes/images/interface/kaotianchifan.png" },
+        { "4", "考核 3",    ":/res/GameRes/images/interface/luanzanggang.png" },
+    };
+}
 int GameLevelCount()
 {
-    return 3;//与 GameLevelDataFactory 中的关卡保持一致
+    return GameLevelList().size();
 }
 void ensureGameConfig(QSettings &settings)
 {
@@ -223,7 +272,11 @@ void ensureGameConfig(QSettings &settings)
     }
 
     settings.beginGroup("LevelInfo");
-    if (settings.childKeys().isEmpty()) {
+    if (kDevUnlockAllLevels) {
+        // 开发期默认全部关卡已通关解锁
+        settings.setValue("unlockedLevel", GameLevelCount());
+        settings.setValue("limitLevel", GameLevelCount());
+    } else if (settings.childKeys().isEmpty()) {
         settings.setValue("unlockedLevel", 1);
         settings.setValue("limitLevel", GameLevelCount());
     }

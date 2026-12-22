@@ -17,14 +17,15 @@ class Dominator : public MyObject
     qreal speedRate;//当前配速与speed的比值，默认为1
 
     //用于创建不同关卡的dominator行为逻辑,只在初始化时使用
+    bool eventInit;
+
+protected:
     virtual void waveEvent();//响应波次到达
     virtual void btnEvent();//响应按键event
-    bool eventInit;
     //按顺序延时执行多个剧情步骤（每步延时相对上一步累加），避免多层嵌套 singleShot
     void scheduleSteps(const QVector<QPair<int, std::function<void()>>>& steps);
     void showBriefDialog(int delayMs, const QString& text, int showMs = 2000);
 
-protected:
     DialogBox *dialog;
     QGraphicsPixmapItem *attachment;//附带图片
     Coordinate coordinate;

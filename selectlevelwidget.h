@@ -24,7 +24,7 @@ signals:
     void backRequested();        //返回开始界面
 
 private:
-    void createLevelSlot(int level, int x, int y);
+    void createLevelSlot(int level, const QString &title, const QString &iconPath, int x, int y);
     int unlockedLevel() const;
 };
 

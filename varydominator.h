@@ -3,6 +3,17 @@
 
 #include "dominator.h"
 
+// 前置第 1 关（1-1）专属 Scary 大人：嘴硬心软新手引导
+class Dominator_1_1 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_1_1();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
 class Dominator_2 : public Dominator
 {
     Q_OBJECT

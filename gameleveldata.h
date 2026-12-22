@@ -25,8 +25,10 @@ public:
     QString eName, cName;//关卡序号及名称
 
     QList<QString> pName;//可供选择的植物
+    int initialSun;//开局初始阳光（默认 500，前置教学关可单独调整）
     int sunProb;//阳光生成可能性，0-100
     QList<int> mowerRow;//各行小推车情况
+    QList<int> zombieRows;//允许刷新僵尸的行索引（如 1 路草坪仅 {2}，3 路 {1,2,3}，5 路 {0..4}）
     QString backgroundImage;//背景图片路径
     bool hasShovel;//是否有shovel
     int maxSelectedCards;//最大可选择卡片数
@@ -35,6 +37,8 @@ public:
 
 
     int waveNum;//波数
+    bool hasBossWave;//是否包含冰车 Boss 波
+    int bossWaveIndex;//Boss 波序号（默认 6）
     QList<int> waveDuration;//每一波持续时间/s
     QList<int> largeWaveFlag;//“即将有大批僵尸进攻”（幻听），表示比较大的wave的序号
     QList<int> waveTotWeight;//该波总权重
@@ -70,6 +74,11 @@ public:
     virtual void endGame(GameScene *gameScene);
 };
 
+class GameLevelData_1_1: public GameLevelData
+{
+public:
+    GameLevelData_1_1();
+};
 class GameLevelData_1: public GameLevelData
 {
 
@@ -88,7 +97,20 @@ class GameLevelData_3: public GameLevelData
 public:
     GameLevelData_3();
 };
+
+// 选关界面展示用的关卡元信息
+struct LevelMeta
+{
+    QString id;       // 传入 GameLevelDataFactory 的关卡 ID
+    QString title;    // 选关卡片标题
+    QString iconPath; // 选关卡片图标路径 (82x60)
+};
+
+// 开发阶段开关：设为 true 时所有已实现关卡默认全部解锁，便于逐关开发试玩
+constexpr bool kDevUnlockAllLevels = true;
+
 GameLevelData * GameLevelDataFactory(const QString &eName);
+QVector<LevelMeta> GameLevelList();
 int GameLevelCount();//已实现的关卡数量
 void ensureGameConfig(QSettings &settings);//确保 config.ini 包含默认配置
 

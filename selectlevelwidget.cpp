@@ -53,7 +53,8 @@ SelectLevelWidget::SelectLevelWidget(QWidget *parent)
 
     //按网格居中排布所有已实现关卡，每行最多 5 个
     const QSize btnSize = QPixmap(kChallengeImg).size();
-    const int total = GameLevelCount();
+    const QVector<LevelMeta> levels = GameLevelList();
+    const int total = levels.size();
     const int perRow = 5;
     const int gapX = 40, gapY = 50;
     const int rows = (total + perRow - 1) / perRow;
@@ -65,18 +66,19 @@ SelectLevelWidget::SelectLevelWidget(QWidget *parent)
         const int rowW = inRow * btnSize.width() + (inRow - 1) * gapX;
         const int x = (width() - rowW) / 2 + (i % perRow) * (btnSize.width() + gapX);
         const int y = startY + row * (btnSize.height() + gapY);
-        createLevelSlot(i + 1, x, y);
+        createLevelSlot(i + 1, levels[i].title, levels[i].iconPath, x, y);
     }
     refreshLevels();
 }
 
 int SelectLevelWidget::unlockedLevel() const
 {
+    if (kDevUnlockAllLevels) return GameLevelCount();
     QSettings setting("config.ini", QSettings::IniFormat);
     return qMax(1, setting.value("LevelInfo/unlockedLevel", 1).toInt());
 }
 
-void SelectLevelWidget::createLevelSlot(int level, int x, int y)
+void SelectLevelWidget::createLevelSlot(int level, const QString &title, const QString &iconPath, int x, int y)
 {
     QPushButton *btn = new QPushButton(this);
     btn->resize(QPixmap(kChallengeImg).size());
@@ -85,15 +87,17 @@ void SelectLevelWidget::createLevelSlot(int level, int x, int y)
     btn->setStyleSheet(QString("QPushButton{border-image: url(%1); border:none;}"
                                "QPushButton:pressed{margin-top: 2px; margin-left: 2px;}").arg(kChallengeImg));
 
-    // 在按钮上放置图标
+    // 在按钮上放置关卡专属图标（统一缩放到 82x60 适配画框）
     QLabel *iconLabel = new QLabel(btn);
-    QPixmap iconPix(kIconImg);
+    QPixmap iconPix(iconPath);
+    if (iconPix.isNull()) iconPix.load(kIconImg);
+    iconPix = iconPix.scaled(82, 60, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
     iconLabel->setPixmap(iconPix);
     iconLabel->setAttribute(Qt::WA_TransparentForMouseEvents); // 让点击事件穿透到按钮
     iconLabel->move((btn->width() - iconPix.width()) / 2, (btn->height() - iconPix.height()) / 10 + 1);
 
     // 关卡名称
-    QLabel *nameLabel = new QLabel(QString("第 %1 关").arg(level), this);
+    QLabel *nameLabel = new QLabel(title, this);
     nameLabel->setStyleSheet("QLabel{color:#fff6d0; font: bold 16px 'Microsoft YaHei';}");
     nameLabel->adjustSize();
     nameLabel->move(x + (btn->width() - nameLabel->width()) / 2, y + btn->height() - 35);
