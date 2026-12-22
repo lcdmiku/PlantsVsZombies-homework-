@@ -160,10 +160,10 @@ GameLevelData_1_1::GameLevelData_1_1()
     };
     waveTotWeightInit();
 
-    // 通关掉落向日葵卡牌（原版 1-1 解锁效果）
+    // 通关掉落向日葵卡牌（原版 1-1 解锁语录）
     rewardPlantImg = ":/res/GameRes/images/SunFlower.png";
     rewardPlantName = QString("向日葵");
-    rewardPlantDesc = QString("向日葵是你收集额外阳光必不可少的植物，请尽量多种一些吧！");
+    rewardPlantDesc = QString("向日葵是你收集额外阳光必不可少的植物。为什么不多种一些呢？");
     rewardPlantCost = 50;
 }
 
@@ -199,17 +199,57 @@ GameLevelData_1_2::GameLevelData_1_2()
     };
     waveTotWeightInit();
 
-    // 通关掉落坚果墙卡牌
+    // 通关掉落坚果墙卡牌（原版 1-2 解锁语录）
     rewardPlantImg = ":/res/GameRes/images/WallNut.png";
     rewardPlantName = QString("坚果墙");
-    rewardPlantDesc = QString("坚果墙拥有坚硬的外壳，可以放在前排帮你挡住僵尸的进攻！");
+    rewardPlantDesc = QString("坚果墙拥有足以让你用来保护其他植物的坚硬外壳。");
     rewardPlantCost = 75;
+}
+
+// 前置第 3 关（1-3）：3 路草坪，解锁坚果墙与铲子，引入路障僵尸，通关解锁土豆雷
+GameLevelData_1_3::GameLevelData_1_3()
+{
+    dominator = new Dominator_1_3();
+    eName = "3";
+    cName = QString("1-3 路障来袭");
+    pName = { "Peashooter", "SunFlower", "WallNut" };
+    initialSun = 100;
+    sunProb = 8;
+    backgroundImage = ":/res/GameRes/images/interface/background1unsodded2.jpg";
+    hasShovel = true; // 首次开放铲子
+    mowerRow = { 0, 1, 1, 1, 0, 0 };
+    zombieRows = { 1, 2, 3 };
+    map = {
+        QList<int>(9, 1),
+        QList<int>(9, 0),
+        QList<int>(9, 0),
+        QList<int>(9, 0),
+        QList<int>(9, 1)
+    };
+
+    waveNum = 5;
+    hasBossWave = false;
+    waveTotWeight = QList<int>(waveNum, 0);
+    waveDuration = { 18, 30, 34, 36, 36 };
+    waveLimits = { 0, 4, 7, 10, 14 };
+    largeWaveFlag = { 4 };
+    zombieData = {
+        { ZombieType::NormalZombie, 1, { 0, 75, 60, 55, 50 } },
+        { ZombieType::ConeZombie,   2, { 0, 25, 40, 45, 50 } }
+    };
+    waveTotWeightInit();
+
+    // 通关掉落土豆雷卡牌（原版 1-3 解锁语录）
+    rewardPlantImg = ":/res/GameRes/images/PotatoMine.png";
+    rewardPlantName = QString("土豆雷");
+    rewardPlantDesc = QString("土豆雷具有强大的威力，但是他们需要点时间来武装自己。你应把他们种在僵尸前进的路上，当他们一被接触就会发生爆炸。");
+    rewardPlantCost = 25;
 }
 
 GameLevelData_1::GameLevelData_1()
 {
     dominator = new Dominator();//必须进行实例化
-    eName = "3";
+    eName = "4";
     cName = QString("考核 1");
     pName = { "Peashooter", "SnowPea", "SunFlower","WallNut","CherryBomb" ,"PotatoMine"};
 
@@ -229,7 +269,7 @@ GameLevelData_1::GameLevelData_1()
 GameLevelData_2::GameLevelData_2()
 {
     dominator = new Dominator_2();//必须进行实例化
-    eName = "4";
+    eName = "5";
     cName = QString("考核 2");
     pName = { "Peashooter", "SnowPea", "SunFlower","WallNut","CherryBomb" ,"PotatoMine","ScaredyShroom"};
 
@@ -249,7 +289,7 @@ GameLevelData_2::GameLevelData_2()
 GameLevelData_3::GameLevelData_3()
 {
     dominator = new Dominator_3();//必须进行实例化
-    eName = "5";
+    eName = "6";
     cName = QString("考核 3");
     pName = { "Peashooter", "SnowPea", "SunFlower","WallNut","CherryBomb" ,"PotatoMine","ScaredyShroom"};
 
@@ -273,10 +313,12 @@ GameLevelData *GameLevelDataFactory(const QString &eName)
     if (eName == "2")
         return new GameLevelData_1_2();
     if (eName == "3")
-        return new GameLevelData_1();
+        return new GameLevelData_1_3();
     if (eName == "4")
-        return new GameLevelData_2();
+        return new GameLevelData_1();
     if (eName == "5")
+        return new GameLevelData_2();
+    if (eName == "6")
         return new GameLevelData_3();
     return nullptr;
 }
@@ -285,9 +327,10 @@ QVector<LevelMeta> GameLevelList()
     return {
         { "1", "1-1 初遇",     ":/res/GameRes/images/interface/level_1_1.png" },
         { "2", "1-2 三路扩建", ":/res/GameRes/images/interface/level_1_2.png" },
-        { "3", "考核 1",       ":/res/GameRes/images/interface/baolingqiu.png" },
-        { "4", "考核 2",       ":/res/GameRes/images/interface/kaotianchifan.png" },
-        { "5", "考核 3",       ":/res/GameRes/images/interface/luanzanggang.png" },
+        { "3", "1-3 路障来袭", ":/res/GameRes/images/interface/level_1_3.png" },
+        { "4", "考核 1",       ":/res/GameRes/images/interface/baolingqiu.png" },
+        { "5", "考核 2",       ":/res/GameRes/images/interface/kaotianchifan.png" },
+        { "6", "考核 3",       ":/res/GameRes/images/interface/luanzanggang.png" },
     };
 }
 int GameLevelCount()

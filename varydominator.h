@@ -25,6 +25,17 @@ protected:
     void btnEvent() override;
 };
 
+// 前置第 3 关（1-3）专属 Scary 大人：坚果墙 + 铲子 + 路障僵尸教学
+class Dominator_1_3 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_1_3();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
 class Dominator_2 : public Dominator
 {
     Q_OBJECT

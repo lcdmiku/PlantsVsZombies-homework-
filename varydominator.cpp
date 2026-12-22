@@ -195,6 +195,85 @@ void Dominator_1_2::btnEvent()
     });
 }
 
+Dominator_1_3::Dominator_1_3()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_1_3::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("这次把坚果墙和右上角的铲子都给你配齐了——种歪了记得自己挖掉，别让本小姐强迫症犯了！"); }},
+                {2800, [=](){ setDialog("哦对了，待会有戴着橙色路障帽的臭僵尸，脑袋硬得很，拿坚果墙顶在前面挡住它！"); }},
+                {3200, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 1:
+            showBriefDialog(1200, "路障僵尸血厚得多，单靠一棵豌豆打得慢，前排记得摆坚果墙！", 3500);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 2:
+            scheduleSteps({
+                {1500, [=](){ setDialog("啧，看你前排摇摇欲坠的，本小姐真替你捏把汗呢～"); }},
+                {2400, [=](){
+                    setDialog("要不要本小姐亲自帮你摆一排坚果墙？不过要收 25 阳光跑腿费哦！",
+                              {"要！付 25 阳光", "不用，我自己摆"}, {301, 302});
+                }}
+            });
+            break;
+        case 3:
+            showBriefDialog(1500, "表现还行嘛！最后一大波路障僵尸马上要冲过来了，快加固前排！", 3200);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 4:
+            showBriefDialog(1500, "一大波僵尸来啦！扛住这一波，本小姐就把超厉害的土豆雷交给你！", 3500);
+            QTimer::singleShot(5200, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_1_3::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 301: { // 付 25 阳光，在 1~3 行前排（第 4/5/3 列空位）免费种 3 棵坚果墙
+            setDialog("算你大方！本小姐这就亲自给你筑起坚果防线～");
+            stealSunlight(25);
+            const QList<int> cols = { 4, 5, 3, 6 };
+            for (int r = 1; r <= 3; ++r) {
+                for (int c : cols) {
+                    if (plant(PlantType::WALLNUT, r, c)) break;
+                }
+            }
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 302: // 拒绝但 Scary 大人傲娇送 25 阳光
+            setDialog("切，小气鬼！那这 25 阳光本小姐赏你了，待会别哭着求我！");
+            giveSunlight(1, 25);
+            QTimer::singleShot(2400, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
 Dominator_2::Dominator_2():Dominator(":/res/GameRes/images/miku.gif")
 {
 

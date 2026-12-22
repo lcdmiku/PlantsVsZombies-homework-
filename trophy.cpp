@@ -94,10 +94,10 @@ void Trophy::mousePressEvent(QGraphicsSceneMouseEvent *event)
         setCursor(Qt::ArrowCursor);
 
         if (isCardReward) {
-            // 原版风格：卡牌飞向屏幕中央上方并放大，随后展开“你获得了新植物！”结算界面
+            // 原版风格：卡牌飞向绿草展示框正中 (y=200) 并放大，随后展开结算页
             setZValue(260);
-            Animate(this).duration(AnimationType::Move, 1500).move(QPointF(600, 215), false);
-            Animate(this).duration(AnimationType::Scale, 1500).scale(1.15).finish(AnimationType::Scale, [=]() {
+            Animate(this).duration(AnimationType::Move, 1500).move(QPointF(600, 200), false);
+            Animate(this).duration(AnimationType::Scale, 1500).scale(1.12).finish(AnimationType::Scale, [=]() {
                 showAwardScreen();
             });
         } else {
@@ -129,29 +129,38 @@ void Trophy::showAwardScreen()
     bgItem->setZValue(250);
     sc->addItem(bgItem);
 
-    // 顶部标题：“你获得了新植物！”
+    // 顶部木质横幅区 (y=20..75)：标题“你获得了新植物！”
     auto *title = new QGraphicsSimpleTextItem("你获得了新植物！", bgItem);
-    title->setFont(QFont("Microsoft YaHei", 26, QFont::Bold));
+    title->setFont(QFont("Microsoft YaHei", 24, QFont::Bold));
     title->setBrush(QColor(255, 224, 96));
     auto *titleShadow = new QGraphicsDropShadowEffect();
     titleShadow->setOffset(2, 2);
-    titleShadow->setBlurRadius(8);
+    titleShadow->setBlurRadius(6);
     titleShadow->setColor(QColor(0, 0, 0, 230));
     title->setGraphicsEffect(titleShadow);
-    title->setPos((900.0 - title->boundingRect().width()) / 2.0, 28);
+    title->setPos((900.0 - title->boundingRect().width()) / 2.0,
+                  46.0 - title->boundingRect().height() / 2.0);
 
-    // 植物名称
+    // 中部棕色木栏 (y=300..346)：植物名称，垂直居中
     auto *nameItem = new QGraphicsSimpleTextItem(rewardName, bgItem);
-    nameItem->setFont(QFont("Microsoft YaHei", 22, QFont::Bold));
-    nameItem->setBrush(QColor(255, 232, 128));
-    nameItem->setPos((900.0 - nameItem->boundingRect().width()) / 2.0, 326);
+    nameItem->setFont(QFont("Microsoft YaHei", 20, QFont::Bold));
+    nameItem->setBrush(QColor(255, 232, 110));
+    auto *nameShadow = new QGraphicsDropShadowEffect();
+    nameShadow->setOffset(1, 2);
+    nameShadow->setBlurRadius(4);
+    nameShadow->setColor(QColor(0, 0, 0, 220));
+    nameItem->setGraphicsEffect(nameShadow);
+    nameItem->setPos((900.0 - nameItem->boundingRect().width()) / 2.0,
+                     323.0 - nameItem->boundingRect().height() / 2.0);
 
-    // 植物介绍（自动换行居中）
+    // 羊皮纸介绍框 (y=356..470, 宽约 380px)：原版介绍语录，水平与垂直居中
     auto *descItem = new QGraphicsTextItem(bgItem);
-    descItem->setHtml(QString("<div align='center' style='color:#2e1a05; font-family:Microsoft YaHei; font-size:15px; font-weight:bold;'>%1</div>")
-                          .arg(rewardDesc));
-    descItem->setTextWidth(460);
-    descItem->setPos((900.0 - 460.0) / 2.0, 376);
+    descItem->setHtml(QString(
+        "<div align='center' style='color:#3b2006; font-family:\"Microsoft YaHei\"; "
+        "font-size:15px; font-weight:bold; line-height:155%%;'>%1</div>").arg(rewardDesc));
+    descItem->setTextWidth(380);
+    const qreal descH = descItem->boundingRect().height();
+    descItem->setPos((900.0 - 380.0) / 2.0, 413.0 - descH / 2.0);
 
     // 底部“继续”按钮
     QPushButton *nextBtn = new QPushButton("继续");
@@ -161,9 +170,9 @@ void Trophy::showAwardScreen()
         "color:#3a1d00;border:3px solid #5c3306;border-radius:10px;font:bold 18px 'Microsoft YaHei';}"
         "QPushButton:hover{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #ffd86b,stop:1 #db8e1f);}"
         "QPushButton:pressed{background:#a8640c;color:#fff;}");
-    nextBtn->resize(170, 46);
+    nextBtn->resize(176, 44);
     QGraphicsProxyWidget *proxy = sc->addWidget(nextBtn);
-    proxy->setPos(150 + (900 - 170) / 2.0, 505);
+    proxy->setPos(150 + (900 - 176) / 2.0, 512);
     proxy->setZValue(260);
 
     connect(nextBtn, &QPushButton::clicked, this, [this]() {
