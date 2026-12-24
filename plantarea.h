@@ -18,6 +18,7 @@
 #include"snowpeashooter.h"
 #include"chomper.h"
 #include"repeater.h"
+#include"puffshroom.h"
 #include<QGraphicsSceneDragDropEvent>
 #include<QGraphicsSceneMouseEvent>
 

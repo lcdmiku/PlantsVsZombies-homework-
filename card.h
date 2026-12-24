@@ -20,6 +20,7 @@ enum class PlantType{
     ScaredyShroom,
     CHOMPER,
     REPEATER,
+    PUFFSHROOM,
     None//None可以用来计数
 };
 

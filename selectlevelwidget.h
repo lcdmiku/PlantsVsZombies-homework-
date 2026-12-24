@@ -10,21 +10,29 @@ class SelectLevelWidget : public QWidget
 {
     Q_OBJECT
     struct LevelSlot {
+        int levelNum;
+        int chapter;
         QPushButton *btn;
         QLabel *nameLabel;
         QLabel *lockLabel;
+        QLabel *clearedBadge;
     };
     QList<LevelSlot> slots_;
+    QList<QPushButton*> tabButtons_;
+    QLabel *chapterDescLabel = nullptr;
+    int currentChapter = 0;
+
 public:
     explicit SelectLevelWidget(QWidget *parent = nullptr);
-    //根据存档刷新各关卡解锁状态（通关后调用）
     void refreshLevels();
+
 signals:
-    void levelSelected(int num); //发送选择关卡信号
-    void backRequested();        //返回开始界面
+    void levelSelected(int num);
+    void backRequested();
 
 private:
-    void createLevelSlot(int level, const QString &title, const QString &iconPath, int x, int y);
+    void switchChapter(int chapter);
+    void createLevelSlot(int level, int chapter, const QString &title, const QString &iconPath, int x, int y);
     int unlockedLevel() const;
 };
 

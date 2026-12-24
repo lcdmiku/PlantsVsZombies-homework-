@@ -667,6 +667,80 @@ void Dominator_1_8::btnEvent()
     });
 }
 
+Dominator_2_1::Dominator_2_1()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_2_1::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("天黑啦！晚上天上可不会掉阳光哦，别傻傻等着天上掉馅饼！"); }},
+                {2600, [=](){ setDialog("好在 0 阳光的小喷菇不要钱！虽然射程只有三格，但前期用来免费挡僵尸、省阳光种向日葵超好用！"); }},
+                {3400, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 1:
+            showBriefDialog(1200, "小喷菇射程短，记得种在稍微靠前的位置，后排抓紧种向日葵攒阳光！", 3500);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 2:
+            scheduleSteps({
+                {1500, [=](){ setDialog("摸黑打僵尸是不是有点缺阳光？本小姐破例给你一点夜间援助："); }},
+                {2400, [=](){
+                    setDialog("二选一，别说本小姐不管你：",
+                              {"帮我摆三棵小喷菇！", "送我 50 阳光种向日葵！"}, {2101, 2102});
+                }}
+            });
+            break;
+        case 4:
+            showBriefDialog(1500, "黑夜第一关最后一大波！守住这一波，本小姐就把夜晚专属的阳光菇交给你！", 3500);
+            QTimer::singleShot(5200, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_2_1::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 2101: { // 在中 3 路前排（第 4/5/3 列）免费种 3 棵小喷菇
+            setDialog("拿去吧！免费蘑菇阵摆好啦，省下的阳光赶紧去种向日葵～");
+            const QList<int> cols = { 4, 5, 3, 2 };
+            for (int r = 1; r <= 3; ++r) {
+                for (int c : cols) {
+                    if (plant(PlantType::PUFFSHROOM, r, c)) break;
+                }
+            }
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 2102: // 送 50 阳光正好种一棵向日葵
+            setDialog("哼，拿去 50 阳光，赶紧把向日葵铺起来！");
+            giveSunlight(2, 25);
+            QTimer::singleShot(2400, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
 Dominator_2::Dominator_2():Dominator(":/res/GameRes/images/miku.gif")
 {
 

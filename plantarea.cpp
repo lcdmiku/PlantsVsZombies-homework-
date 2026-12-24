@@ -118,6 +118,11 @@ bool PlantArea::plant(enum PlantType plantType){
             newPlant = new Repeater(this);
             break;
         }
+        case PlantType::PUFFSHROOM:
+        {
+            newPlant = new PuffShroom(this);
+            break;
+        }
         default:
             break;
         }

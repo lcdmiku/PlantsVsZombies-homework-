@@ -119,6 +119,11 @@ class GameLevelData_1_8: public GameLevelData
 public:
     GameLevelData_1_8();
 };
+class GameLevelData_2_1: public GameLevelData
+{
+public:
+    GameLevelData_2_1();
+};
 class GameLevelData_1: public GameLevelData
 {
 
@@ -144,6 +149,7 @@ struct LevelMeta
     QString id;       // 传入 GameLevelDataFactory 的关卡 ID
     QString title;    // 选关卡片标题
     QString iconPath; // 选关卡片图标路径 (82x60)
+    int chapter = 0;  // 所属章节：0 白天草坪, 1 黑夜草坪, 2 最终考核
 };
 
 // 开发阶段开关：设为 true 时所有已实现关卡默认全部解锁，正式发布时设为 false 逐关解锁

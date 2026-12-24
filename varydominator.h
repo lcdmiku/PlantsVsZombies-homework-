@@ -91,6 +91,17 @@ protected:
     void btnEvent() override;
 };
 
+// 黑夜第 1 关（2-1）专属 Scary 大人：无天降阳光 + 0 阳光小喷菇免费防线教学
+class Dominator_2_1 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_2_1();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
 class Dominator_2 : public Dominator
 {
     Q_OBJECT
