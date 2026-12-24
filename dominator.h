@@ -33,6 +33,8 @@ protected:
 private:
     bool eyeProtectionOn = false;
     QGraphicsRectItem* eyeProtectionLayer = nullptr;
+    bool walking = false;          // 是否允许随机游走（stopRandomWalk 时置 false，阻断延时回调）
+    bool dialogHasButtons = false; // 当前对话框有交互选项时禁止移动
 
     PlantType sacrifiedPlant=PlantType::PEASHOOTER;
     QString sacrifiedPlantName = QString("豌豆射手");

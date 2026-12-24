@@ -69,6 +69,8 @@ class GameScene : public QGraphicsScene
     //QTimer 控制游戏时间
     QTimer *waveTimer;
     bool waveTimerWasActive = false;//记录暂停前 waveTimer 是否在运行
+    bool gameEnded = false;         //胜利或失败后锁定，禁止继续刷僵尸/刷阳光
+    int pendingWaveZombies = 0;     //当前波已预约但尚未登场的僵尸数量
     int currWave;//记录已经是第几波
 
     //wave

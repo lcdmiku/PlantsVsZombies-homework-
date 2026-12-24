@@ -301,13 +301,14 @@ void GameScene::GamePre(){
 //处理阳光生成
 void GameScene::sunlightGenerate(int prob){
     connect(waveTimer,&QTimer::timeout,this,[=](){
-        int gen = QRandomGenerator::global()->bounded(1,100);
-        int x = QRandomGenerator::global()->generateDouble()*this->width();
-        int y = QRandomGenerator::global()->generateDouble()*this->height();
+        if(gameEnded) return;
+        int gen = QRandomGenerator::global()->bounded(1,101);
+        int x = QRandomGenerator::global()->bounded(240, 960);
+        int y = QRandomGenerator::global()->bounded(110, 500);
         if(gen <= prob){
-            SunLight *sunlight = new SunLight;
+            // 环境天降阳光固定 25 点（与原版一致），不会喧宾夺主盖过向日葵
+            SunLight *sunlight = new SunLight(25);
             sunlight->setPos(x,y);
-            //仅仅收集阳光使用bool(int)
             bool (Shop::*func)(int) = &Shop::sunlightValueShow;
             connect(sunlight,&SunLight::sunlightCollected,shop,func);
 
@@ -518,8 +519,8 @@ void GameScene::ZombieGenerate(){
         
         // 连接僵尸全部死亡信号
         connect(zombie, &Zombie::noZombie, this, [=](QPointF pos){
-            // 只要是最后一波（或之后），且僵尸全部死亡，就胜利
-            if(currWave >= levelData->waveNum - 1){
+            // 必须是最后一波、且本波所有预约僵尸都已登场并全部消灭，才触发胜利
+            if(!gameEnded && currWave >= levelData->waveNum - 1 && pendingWaveZombies <= 0){
                 showPlayerWon(pos);
             }
         });
@@ -532,6 +533,7 @@ void GameScene::ZombieGenerate(){
 }
 //在指定位置生成僵尸
 void GameScene::ZombieGenerate(ZombieType zombieType,int row,int x){
+    if(gameEnded) return;
     Zombie *zombie=nullptr;
     switch (zombieType)
     {
@@ -593,8 +595,8 @@ void GameScene::ZombieGenerate(ZombieType zombieType,int row,int x){
 
         // 连接僵尸全部死亡信号
         connect(zombie, &Zombie::noZombie, this, [=](QPointF pos){
-            // 只要是最后一波（或之后），且僵尸全部死亡，就胜利
-            if(currWave >= levelData->waveNum - 1){
+            // 必须是最后一波、且本波所有预约僵尸都已登场并全部消灭，才触发胜利
+            if(!gameEnded && currWave >= levelData->waveNum - 1 && pendingWaveZombies <= 0){
                 showPlayerWon(pos);
             }
         });
@@ -608,7 +610,7 @@ void GameScene::ZombieGenerate(ZombieType zombieType,int row,int x){
 //根据当前波数生成僵尸
 void GameScene::ZombieGenerate(int currwave){
 
-    if(currwave == 0)return;
+    if(currwave == 0 || gameEnded)return;
     const QList<int>& rows = (levelData && !levelData->zombieRows.isEmpty())
                                  ? levelData->zombieRows
                                  : QList<int>{0, 1, 2, 3, 4};
@@ -630,7 +632,10 @@ void GameScene::ZombieGenerate(int currwave){
     {
         int row = pickRow();
         int showTime = QRandomGenerator::global()->bounded(4, maxDelay);
+        pendingWaveZombies++;
         QTimer::singleShot(showTime*1000,this,[=](){
+            if(pendingWaveZombies > 0) pendingWaveZombies--;
+            if(gameEnded) return;
             ZombieGenerate(zombies[i],row,this->width()+130);
         });
     }
@@ -673,6 +678,9 @@ GameScene::~GameScene(){
 
 
 void GameScene::showZombieWon(){
+    if(gameEnded) return;
+    gameEnded = true;
+    pendingWaveZombies = 0;
     // 停止波次计时
     if(waveTimer->isActive()) waveTimer->stop();
 
@@ -733,6 +741,9 @@ void GameScene::showZombieWon(){
 }
 
 void GameScene::showPlayerWon(QPointF pos){
+    if(gameEnded) return;
+    gameEnded = true;
+    pendingWaveZombies = 0;
     // 停止波次计时
     if(waveTimer->isActive()) waveTimer->stop();
 

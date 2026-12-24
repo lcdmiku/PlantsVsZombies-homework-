@@ -16,7 +16,10 @@ Dominator::Dominator(const QString& Path):MyObject(nullptr,Path,Type::Dominator)
 {
     dialog = new DialogBox(this);//dialg 随dominator添加到场景中
     dialog->hide();
-    connect(dialog,&DialogBox::branchTriggered,this,&Dominator::branchTriggered);//给外界留接口
+    connect(dialog,&DialogBox::branchTriggered,this,[=](int id){
+        dialogHasButtons = false;
+        emit branchTriggered(id);
+    });//给外界留接口
 }
 void Dominator::GamePause(){
     MyObject::GamePause();
@@ -434,26 +437,31 @@ PlantType Dominator::getRandomPlantType(){
 }
 //随机游走
 void Dominator::randomWalk(){
-
-    int row = QRandomGenerator::global()->bounded(1,5);//
+    if(dialogHasButtons) return; // 有选项弹窗时静止不动，方便玩家点击
+    walking = true;
+    int row = QRandomGenerator::global()->bounded(1,5);
     int col = QRandomGenerator::global()->bounded(0,7);
     int x = coordinate.getX(col);
     int y = coordinate.getY(row);
-    qDebug()<<"x:"<<x<<"y:"<<y;
     Animate(this).speed(AnimationType::Move,speed * speedRate).move(QPointF(x,y),false)
         .finish(AnimationType::Move,[=](){
-        qDebug()<<"random again";
+        if(!walking || dialogHasButtons) return;
         QTimer::singleShot(1000,this,[=]{
-            randomWalk();
+            if(walking && !dialogHasButtons) randomWalk();
         });
     });
 }
 //停止随机游走
 void Dominator::stopRandomWalk(){
+    walking = false;
     Animate(this).stop(AnimationType::Move);
 }
 //显示要说的话
 void Dominator::setDialog(QString info,const QVector<QString>& btnStrs,const QVector<int>& btnIds){
+    dialogHasButtons = !btnStrs.isEmpty();
+    if(dialogHasButtons){
+        stopRandomWalk();
+    }
     dialog->setDialog(info,btnStrs,btnIds);
     if (!dialog->isVisible()) {
         dialog->show();
@@ -461,6 +469,7 @@ void Dominator::setDialog(QString info,const QVector<QString>& btnStrs,const QVe
 }
 //隐藏对话框
 void Dominator::hideDialog(){
+    dialogHasButtons = false;
     if (dialog->isVisible()) {
         dialog->setDialog("");//将其置空
         dialog->hide();
