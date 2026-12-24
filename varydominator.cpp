@@ -443,8 +443,8 @@ void Dominator_1_6::waveEvent()
         switch (currwave) {
         case 0:
             scheduleSteps({
-                {800,  [=](){ setDialog("六张植物卡终于凑齐啦！这关是正式保镖考核前的最后一次热身——"); }},
-                {2600, [=](){ setDialog("待会有举着铁门的僵尸，还有跑得飞快的橄榄球僵尸，快用新解锁的寒冰射手把他们冻成慢动作！"); }},
+                {800,  [=](){ setDialog("六张白天植物卡齐备啦！这次新解锁的寒冰射手能把僵尸冻成慢动作——"); }},
+                {2600, [=](){ setDialog("待会有举着厚铁门的铁栅门僵尸和铁桶一起压过来，用寒冰射手拖慢他们再集火输出！"); }},
                 {3400, [=](){ hideDialog(); randomWalk(); }}
             });
             break;
@@ -454,7 +454,7 @@ void Dominator_1_6::waveEvent()
             break;
         case 3:
             scheduleSteps({
-                {1500, [=](){ setDialog("第一大波来了，跑得飞快的橄榄球僵尸也在里面！要不要本小姐帮你给他们降降温？"); }},
+                {1500, [=](){ setDialog("第一大波铁桶+铁门僵尸压过来了！要不要本小姐帮你给他们降降温？"); }},
                 {2400, [=](){
                     setDialog("二选一，本小姐大发慈悲：",
                               {"帮我种一棵寒冰射手！", "开启护眼减速模式！"}, {601, 602});
@@ -462,7 +462,7 @@ void Dominator_1_6::waveEvent()
             });
             break;
         case 5:
-            showBriefDialog(1500, "最后一大波冲锋！扛住这关，下一关就是本小姐真正的最终考核（还有神秘大块头 Boss 哦）～", 3800);
+            showBriefDialog(1500, "最后一大波来啦！守住这一关，本小姐就把一口吞僵尸的大嘴花交给你～", 3800);
             QTimer::singleShot(5500, this, [=]() { randomWalk(); });
             break;
         default:
@@ -541,7 +541,7 @@ void Dominator_1_7::waveEvent()
             });
             break;
         case 5:
-            showBriefDialog(1500, "最后一大波冲锋！扛住这关，接下来就是本小姐真正的最终考核（神秘冰车 Boss 等着你）～", 3800);
+            showBriefDialog(1500, "最后一大波冲锋！扛住这关，本小姐就把一格顶两格的双发射手交给你～", 3800);
             QTimer::singleShot(5500, this, [=]() { randomWalk(); });
             break;
         default:

@@ -149,11 +149,11 @@ GameLevelData_1_1::GameLevelData_1_1()
         QList<int>(9, 1)
     };
 
-    waveNum = 4; // 波 0 开场教学 + 波 1/2/3 三波普通僵尸
+    waveNum = 4; // 波 0 开场教学 + 波 1/2/3 三波（原版 1-1 节奏：总共 6 只普通僵尸）
     hasBossWave = false;
     waveTotWeight = QList<int>(waveNum, 0);
-    waveDuration = { 16, 28, 32, 30 };
-    waveLimits = { 0, 2, 3, 5 };
+    waveDuration = { 16, 26, 28, 28 };
+    waveLimits = { 0, 1, 2, 3 };
     largeWaveFlag = { 3 };
     zombieData = {
         { ZombieType::NormalZombie, 1, { 0, 100, 100, 100 } }
@@ -188,11 +188,11 @@ GameLevelData_1_2::GameLevelData_1_2()
         QList<int>(9, 1)
     };
 
-    waveNum = 5; // 波 0 开场 + 波 1~4 四波普通僵尸
+    waveNum = 5; // 波 0 开场 + 波 1~4 四波（原版 1-2 节奏：共 13 只普通僵尸，前期慢热方便铺向日葵）
     hasBossWave = false;
     waveTotWeight = QList<int>(waveNum, 0);
-    waveDuration = { 18, 28, 32, 34, 32 };
-    waveLimits = { 0, 3, 5, 7, 10 };
+    waveDuration = { 18, 28, 30, 32, 30 };
+    waveLimits = { 0, 1, 2, 4, 6 };
     largeWaveFlag = { 4 };
     zombieData = {
         { ZombieType::NormalZombie, 1, { 0, 100, 100, 100, 100 } }
@@ -227,15 +227,15 @@ GameLevelData_1_3::GameLevelData_1_3()
         QList<int>(9, 1)
     };
 
-    waveNum = 5;
+    waveNum = 5; // 波 1 纯普通热身，波 2 起引入路障僵尸（总强度 21）
     hasBossWave = false;
     waveTotWeight = QList<int>(waveNum, 0);
-    waveDuration = { 18, 30, 34, 36, 36 };
-    waveLimits = { 0, 4, 7, 10, 14 };
+    waveDuration = { 18, 28, 32, 34, 34 };
+    waveLimits = { 0, 2, 4, 6, 9 };
     largeWaveFlag = { 4 };
     zombieData = {
-        { ZombieType::NormalZombie, 1, { 0, 75, 60, 55, 50 } },
-        { ZombieType::ConeZombie,   2, { 0, 25, 40, 45, 50 } }
+        { ZombieType::NormalZombie, 1, { 0, 100, 70, 60, 55 } },
+        { ZombieType::ConeZombie,   2, { 0,   0, 30, 40, 45 } }
     };
     waveTotWeightInit();
 
@@ -261,15 +261,15 @@ GameLevelData_1_4::GameLevelData_1_4()
     zombieRows = { 0, 1, 2, 3, 4 };
     map = QList<QList<int>>(5, QList<int>(9, 0));
 
-    waveNum = 6; // 波 0 开场 + 波 1~5 五波，波 5 大波
+    waveNum = 6; // 波 0 开场 + 波 1~5 五波，前期出怪慢给足土豆雷武装与发育时间（总强度 27）
     hasBossWave = false;
     waveTotWeight = QList<int>(waveNum, 0);
-    waveDuration = { 18, 30, 32, 34, 36, 36 };
-    waveLimits = { 0, 3, 6, 10, 14, 18 };
+    waveDuration = { 18, 28, 30, 32, 34, 34 };
+    waveLimits = { 0, 2, 3, 5, 7, 10 };
     largeWaveFlag = { 5 };
     zombieData = {
-        { ZombieType::NormalZombie, 1, { 0, 65, 60, 55, 50, 45 } },
-        { ZombieType::ConeZombie,   2, { 0, 35, 40, 45, 50, 55 } }
+        { ZombieType::NormalZombie, 1, { 0, 80, 65, 60, 55, 50 } },
+        { ZombieType::ConeZombie,   2, { 0, 20, 35, 40, 45, 50 } }
     };
     waveTotWeightInit();
 
@@ -295,16 +295,16 @@ GameLevelData_1_5::GameLevelData_1_5()
     zombieRows = { 0, 1, 2, 3, 4 };
     map = QList<QList<int>>(5, QList<int>(9, 0));
 
-    waveNum = 6; // 波 0 开场 + 波 1~5 五波，波 3 / 波 5 双大波
+    waveNum = 6; // 波 1 仅普通+路障，波 2 起引入铁桶，波 3 / 波 5 双大波（总强度 42）
     hasBossWave = false;
     waveTotWeight = QList<int>(waveNum, 0);
-    waveDuration = { 18, 30, 34, 36, 36, 38 };
-    waveLimits = { 0, 4, 8, 14, 16, 22 };
+    waveDuration = { 18, 28, 32, 36, 34, 36 };
+    waveLimits = { 0, 2, 5, 9, 11, 15 };
     largeWaveFlag = { 3, 5 };
     zombieData = {
-        { ZombieType::NormalZombie, 1, { 0, 60, 45, 35, 35, 30 } },
-        { ZombieType::ConeZombie,   2, { 0, 40, 35, 35, 35, 35 } },
-        { ZombieType::BucketZombie, 3, { 0,  0, 20, 30, 30, 35 } }
+        { ZombieType::NormalZombie, 1, { 0, 70, 55, 45, 45, 40 } },
+        { ZombieType::ConeZombie,   2, { 0, 30, 30, 35, 35, 35 } },
+        { ZombieType::BucketZombie, 3, { 0,  0, 15, 20, 20, 25 } }
     };
     waveTotWeightInit();
 
@@ -330,18 +330,17 @@ GameLevelData_1_6::GameLevelData_1_6()
     zombieRows = { 0, 1, 2, 3, 4 };
     map = QList<QList<int>>(5, QList<int>(9, 0));
 
-    waveNum = 6; // 波 0 开场 + 波 1~5 五波，波 3 / 波 5 双大波
+    waveNum = 6; // 波 2 起引入铁栅门僵尸（橄榄球留到 1-7 末波再登场，平滑难度，总强度 51）
     hasBossWave = false;
     waveTotWeight = QList<int>(waveNum, 0);
-    waveDuration = { 18, 30, 34, 38, 38, 40 };
-    waveLimits = { 0, 5, 10, 16, 20, 26 };
+    waveDuration = { 18, 28, 34, 36, 36, 38 };
+    waveLimits = { 0, 3, 6, 11, 13, 18 };
     largeWaveFlag = { 3, 5 };
     zombieData = {
-        { ZombieType::NormalZombie,   1, { 0, 55, 35, 25, 25, 20 } },
-        { ZombieType::ConeZombie,     2, { 0, 35, 30, 25, 20, 20 } },
-        { ZombieType::BucketZombie,   3, { 0, 10, 15, 20, 20, 20 } },
-        { ZombieType::ScreenZombie,   3, { 0,  0, 20, 20, 20, 20 } },
-        { ZombieType::FootballZombie, 4, { 0,  0,  0, 10, 15, 20 } }
+        { ZombieType::NormalZombie, 1, { 0, 65, 45, 35, 35, 30 } },
+        { ZombieType::ConeZombie,   2, { 0, 35, 30, 30, 25, 25 } },
+        { ZombieType::BucketZombie, 3, { 0,  0, 10, 15, 20, 20 } },
+        { ZombieType::ScreenZombie, 3, { 0,  0, 15, 20, 20, 25 } }
     };
     waveTotWeightInit();
 
@@ -367,18 +366,18 @@ GameLevelData_1_7::GameLevelData_1_7()
     zombieRows = { 0, 1, 2, 3, 4 };
     map = QList<QList<int>>(5, QList<int>(9, 0));
 
-    waveNum = 6; // 波 0 开场 + 波 1~5 五波，波 3 / 波 5 双大波
+    waveNum = 6; // 铁桶+铁栅门为主，波 4~5 首次引入橄榄球僵尸，大嘴花一口吞（总强度 63）
     hasBossWave = false;
     waveTotWeight = QList<int>(waveNum, 0);
-    waveDuration = { 18, 30, 34, 38, 38, 40 };
-    waveLimits = { 0, 6, 11, 18, 22, 28 };
+    waveDuration = { 18, 28, 34, 38, 38, 40 };
+    waveLimits = { 0, 4, 8, 13, 16, 22 };
     largeWaveFlag = { 3, 5 };
     zombieData = {
-        { ZombieType::NormalZombie,   1, { 0, 40, 25, 20, 15, 15 } },
-        { ZombieType::ConeZombie,     2, { 0, 30, 25, 20, 20, 15 } },
-        { ZombieType::BucketZombie,   3, { 0, 20, 25, 25, 25, 25 } },
-        { ZombieType::ScreenZombie,   3, { 0, 10, 20, 20, 20, 25 } },
-        { ZombieType::FootballZombie, 4, { 0,  0,  5, 15, 20, 20 } }
+        { ZombieType::NormalZombie,   1, { 0, 50, 35, 25, 25, 20 } },
+        { ZombieType::ConeZombie,     2, { 0, 35, 30, 25, 20, 20 } },
+        { ZombieType::BucketZombie,   3, { 0, 15, 20, 25, 25, 25 } },
+        { ZombieType::ScreenZombie,   3, { 0,  0, 15, 25, 20, 20 } },
+        { ZombieType::FootballZombie, 4, { 0,  0,  0,  0, 10, 15 } }
     };
     waveTotWeightInit();
 
@@ -404,18 +403,18 @@ GameLevelData_1_8::GameLevelData_1_8()
     zombieRows = { 0, 1, 2, 3, 4 };
     map = QList<QList<int>>(5, QList<int>(9, 0));
 
-    waveNum = 6; // 波 0 开场 + 波 1~5 五波，波 3 / 波 5 双大波
+    waveNum = 6; // 全 5 种常规僵尸双大波收官，自然衔接考核 1（总强度 77）
     hasBossWave = false;
     waveTotWeight = QList<int>(waveNum, 0);
-    waveDuration = { 18, 30, 34, 38, 38, 42 };
-    waveLimits = { 0, 7, 13, 20, 24, 32 };
+    waveDuration = { 18, 30, 34, 38, 38, 40 };
+    waveLimits = { 0, 5, 10, 16, 20, 26 };
     largeWaveFlag = { 3, 5 };
     zombieData = {
-        { ZombieType::NormalZombie,   1, { 0, 30, 20, 15, 15, 10 } },
-        { ZombieType::ConeZombie,     2, { 0, 30, 20, 20, 15, 15 } },
-        { ZombieType::BucketZombie,   3, { 0, 20, 25, 25, 25, 25 } },
-        { ZombieType::ScreenZombie,   3, { 0, 15, 20, 20, 20, 25 } },
-        { ZombieType::FootballZombie, 4, { 0,  5, 15, 20, 25, 25 } }
+        { ZombieType::NormalZombie,   1, { 0, 40, 25, 20, 20, 15 } },
+        { ZombieType::ConeZombie,     2, { 0, 35, 25, 20, 15, 15 } },
+        { ZombieType::BucketZombie,   3, { 0, 15, 20, 25, 25, 25 } },
+        { ZombieType::ScreenZombie,   3, { 0, 10, 20, 20, 20, 25 } },
+        { ZombieType::FootballZombie, 4, { 0,  0, 10, 15, 20, 20 } }
     };
     waveTotWeightInit();
     // 白天 8 关收官：通关掉落金奖杯，无缝衔接原有 3 个考核 Boss 关
