@@ -20,6 +20,7 @@
 #include"repeater.h"
 #include"puffshroom.h"
 #include"sunshroom.h"
+#include"fumeshroom.h"
 #include<QGraphicsSceneDragDropEvent>
 #include<QGraphicsSceneMouseEvent>
 

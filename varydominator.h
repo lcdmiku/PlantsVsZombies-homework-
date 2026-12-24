@@ -113,6 +113,17 @@ protected:
     void btnEvent() override;
 };
 
+// 黑夜第 3 关（2-3）专属 Scary 大人：大喷菇穿透铁栅门群攻教学
+class Dominator_2_3 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_2_3();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
 class Dominator_2 : public Dominator
 {
     Q_OBJECT

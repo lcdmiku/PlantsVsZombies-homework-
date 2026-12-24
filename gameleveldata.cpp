@@ -496,10 +496,47 @@ GameLevelData_2_2::GameLevelData_2_2()
     rewardPlantCost = 75;
 }
 
+// 黑夜第 3 关（2-3）：解锁大喷菇，大量铁栅门僵尸成群进攻，突出穿透群攻价值，通关解锁胆小菇
+GameLevelData_2_3::GameLevelData_2_3()
+{
+    dominator = new Dominator_2_3();
+    eName = "11";
+    cName = QString("2-3 毒雾穿透");
+    pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater", "PuffShroom", "SunShroom", "FumeShroom" };
+    initialSun = 50;
+    sunProb = 0; // 黑夜无天降阳光
+    backgroundImage = ":/res/GameRes/images/interface/background2.jpg";
+    backgroundMusic = "qrc:/res/GameRes/audio/Look_up_at_the_Sky.mp3";
+    hasShovel = true;
+    mowerRow = { 1, 1, 1, 1, 1, 0 };
+    zombieRows = { 0, 1, 2, 3, 4 };
+    map = QList<QList<int>>(5, QList<int>(9, 0));
+
+    waveNum = 6; // 波 0 开场 + 波 1~5 五波，波 3 / 波 5 双大波（铁栅门为主力，总强度 57）
+    hasBossWave = false;
+    waveTotWeight = QList<int>(waveNum, 0);
+    waveDuration = { 18, 28, 34, 38, 36, 40 };
+    waveLimits = { 0, 3, 7, 12, 15, 20 };
+    largeWaveFlag = { 3, 5 };
+    zombieData = {
+        { ZombieType::NormalZombie, 1, { 0, 55, 35, 25, 25, 20 } },
+        { ZombieType::ConeZombie,   2, { 0, 30, 25, 25, 20, 20 } },
+        { ZombieType::BucketZombie, 3, { 0,  0, 10, 15, 20, 20 } },
+        { ZombieType::ScreenZombie, 3, { 0, 15, 30, 35, 35, 40 } }
+    };
+    waveTotWeightInit();
+
+    // 通关掉落胆小菇卡牌（原版经典语录，正是 Scary 大人的原型！）
+    rewardPlantImg = ":/res/GameRes/images/ScaredyShroom.png";
+    rewardPlantName = QString("胆小菇");
+    rewardPlantDesc = QString("胆小菇是一名远程射手，敌人接近后会躲起来。");
+    rewardPlantCost = 50;
+}
+
 GameLevelData_1::GameLevelData_1()
 {
     dominator = new Dominator();//必须进行实例化
-    eName = "11";
+    eName = "12";
     cName = QString("考核 1");
     pName = { "Peashooter", "SnowPea", "SunFlower","WallNut","CherryBomb" ,"PotatoMine"};
 
@@ -519,7 +556,7 @@ GameLevelData_1::GameLevelData_1()
 GameLevelData_2::GameLevelData_2()
 {
     dominator = new Dominator_2();//必须进行实例化
-    eName = "12";
+    eName = "13";
     cName = QString("考核 2");
     pName = { "Peashooter", "SnowPea", "SunFlower","WallNut","CherryBomb" ,"PotatoMine","ScaredyShroom"};
 
@@ -539,7 +576,7 @@ GameLevelData_2::GameLevelData_2()
 GameLevelData_3::GameLevelData_3()
 {
     dominator = new Dominator_3();//必须进行实例化
-    eName = "13";
+    eName = "14";
     cName = QString("考核 3");
     pName = { "Peashooter", "SnowPea", "SunFlower","WallNut","CherryBomb" ,"PotatoMine","ScaredyShroom"};
 
@@ -579,10 +616,12 @@ GameLevelData *GameLevelDataFactory(const QString &eName)
     if (eName == "10")
         return new GameLevelData_2_2();
     if (eName == "11")
-        return new GameLevelData_1();
+        return new GameLevelData_2_3();
     if (eName == "12")
-        return new GameLevelData_2();
+        return new GameLevelData_1();
     if (eName == "13")
+        return new GameLevelData_2();
+    if (eName == "14")
         return new GameLevelData_3();
     return nullptr;
 }
@@ -599,9 +638,10 @@ QVector<LevelMeta> GameLevelList()
         { "8",  "1-8 双倍火力", ":/res/GameRes/images/interface/level_1_8.png", 0 },
         { "9",  "2-1 暗夜初临", ":/res/GameRes/images/interface/level_2_1.png", 1 },
         { "10", "2-2 菌光初现", ":/res/GameRes/images/interface/level_2_2.png", 1 },
-        { "11", "考核 1",       ":/res/GameRes/images/interface/baolingqiu.png", 2 },
-        { "12", "考核 2",       ":/res/GameRes/images/interface/kaotianchifan.png", 2 },
-        { "13", "考核 3",       ":/res/GameRes/images/interface/luanzanggang.png", 2 },
+        { "11", "2-3 毒雾穿透", ":/res/GameRes/images/interface/level_2_3.png", 1 },
+        { "12", "考核 1",       ":/res/GameRes/images/interface/baolingqiu.png", 2 },
+        { "13", "考核 2",       ":/res/GameRes/images/interface/kaotianchifan.png", 2 },
+        { "14", "考核 3",       ":/res/GameRes/images/interface/luanzanggang.png", 2 },
     };
 }
 int GameLevelCount()

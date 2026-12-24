@@ -829,6 +829,89 @@ void Dominator_2_2::btnEvent()
     });
 }
 
+Dominator_2_3::Dominator_2_3()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_2_3::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("黑夜第三关！新解锁的大喷菇只要 75 阳光，喷出的紫色毒雾能直接穿透整排僵尸！"); }},
+                {2600, [=](){ setDialog("待会举着铁门的僵尸会成群涌过来，豌豆打得慢，用大喷菇一喷穿一片超解压！"); }},
+                {3400, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 2:
+            showBriefDialog(1200, "大喷菇射程足足有四格，摆在坚果墙后面刚好把整排铁门僵尸一起喷翻！", 3500);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 3:
+            scheduleSteps({
+                {1500, [=](){ setDialog("第一大波铁门军团来了！本小姐破例给你一次夜间支援："); }},
+                {2400, [=](){
+                    setDialog("二选一，接好啦：",
+                              {"帮我种两棵大喷菇！", "全场植物威力 +30%！"}, {2301, 2302});
+                }}
+            });
+            break;
+        case 5:
+            showBriefDialog(1500, "最后一大波冲锋！扛住这一波，本小姐就把远程射手——胆小菇（本小姐的原型哦～）解锁给你！", 3800);
+            QTimer::singleShot(5500, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_2_3::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 2301: { // 在中路/邻近行免费种 2 棵大喷菇
+            setDialog("两棵大喷菇就位！看紫色毒雾把铁门僵尸全喷穿吧～");
+            int planted = 0;
+            for (int r : { 2, 1, 3, 0, 4 }) {
+                for (int c : { 3, 4, 2, 5 }) {
+                    if (plant(PlantType::FUMESHROOM, r, c)) {
+                        planted++;
+                        break;
+                    }
+                }
+                if (planted >= 2) break;
+            }
+            if (planted < 2) giveSunlight(6 - planted * 3, 25);
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 2302: // 全场植物威力 +30%
+            setDialog("火力升级！全场植物伤害提升 30%，一喷清场！");
+            for (int r = 0; r < 5; ++r) {
+                for (int c = 0; c < 9; ++c) {
+                    setPlantPowerRate(1.3, r, c);
+                }
+            }
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
 Dominator_2::Dominator_2():Dominator(":/res/GameRes/images/miku.gif")
 {
 

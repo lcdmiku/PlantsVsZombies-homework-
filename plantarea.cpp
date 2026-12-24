@@ -129,6 +129,11 @@ bool PlantArea::plant(enum PlantType plantType){
             connect(qobject_cast<SunShroom*>(newPlant),&SunShroom::sunlightProduce,this,&PlantArea::sunlightProduced);
             break;
         }
+        case PlantType::FUMESHROOM:
+        {
+            newPlant = new FumeShroom(this);
+            break;
+        }
         default:
             break;
         }
