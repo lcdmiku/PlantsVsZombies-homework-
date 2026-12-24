@@ -21,6 +21,7 @@ enum class PlantType{
     CHOMPER,
     REPEATER,
     PUFFSHROOM,
+    SUNSHROOM,
     None//None可以用来计数
 };
 

@@ -12,6 +12,9 @@
         <file>GameRes/images/Chomper.png</file>
         <file>GameRes/images/PuffShroom.png</file>
         <file>GameRes/images/SunShroom.png</file>
+        <file>GameRes/images/FumeShroom.png</file>
+        <file>GameRes/images/Plants/SunShroom/SunShroom.gif</file>
+        <file>GameRes/images/Plants/SunShroom/SunShroom2.gif</file>
         <file>GameRes/images/Plants/PuffShroom/PuffShroom.gif</file>
         <file>GameRes/images/Plants/Chomper/Chomper.gif</file>
         <file>GameRes/images/Plants/Chomper/ChomperAttack.gif</file>
@@ -146,6 +149,7 @@
         <file>GameRes/images/interface/level_1_7.png</file>
         <file>GameRes/images/interface/level_1_8.png</file>
         <file>GameRes/images/interface/level_2_1.png</file>
+        <file>GameRes/images/interface/level_2_2.png</file>
         <file>GameRes/images/interface/LoadBar.png</file>
         <file>GameRes/images/interface/LogoWord.jpg</file>
         <file>GameRes/images/interface/luanzanggang.png</file>

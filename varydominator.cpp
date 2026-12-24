@@ -1,6 +1,7 @@
 #include "varydominator.h"
 #include "gamescene.h"
 #include "animate.h"
+#include "sunshroom.h"
 #include <QTimer>
 
 Dominator_1_1::Dominator_1_1()
@@ -733,6 +734,93 @@ void Dominator_2_1::btnEvent()
             giveSunlight(2, 25);
             QTimer::singleShot(2400, this, [=]() { hideDialog(); randomWalk(); });
             break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
+Dominator_2_2::Dominator_2_2()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_2_2::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("黑夜第二关啦！新解锁的阳光菇只要 25 阳光，开局 50 点直接能种两棵！"); }},
+                {2600, [=](){ setDialog("刚开始它只产 15 点小阳光，过一会儿长大后就能像向日葵一样产 25 点啦，晚上种它最划算！"); }},
+                {3400, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 1:
+            showBriefDialog(1200, "前排拿 0 阳光小喷菇白嫖防线，后排狂铺 25 阳光阳光菇，黑夜经济一下就起飞！", 3500);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 3:
+            scheduleSteps({
+                {1500, [=](){ setDialog("第一大波铁桶僵尸压境啦！本小姐给你两项黑夜特供福利："); }},
+                {2400, [=](){
+                    setDialog("选哪个？本小姐心情好才帮你的哦～",
+                              {"帮我种两棵阳光菇！", "帮我催熟全场阳光菇！"}, {2201, 2202});
+                }}
+            });
+            break;
+        case 5:
+            showBriefDialog(1500, "最后一大波冲锋！守住这一波，本小姐就把能穿透铁门的大喷菇交给你！", 3500);
+            QTimer::singleShot(5200, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_2_2::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 2201: { // 在后排（第 0/1 列）免费种 2 棵阳光菇
+            setDialog("拿去吧！两棵阳光菇种好了，晚上再也不愁缺阳光啦～");
+            int planted = 0;
+            for (int c = 0; c < 3 && planted < 2; ++c) {
+                for (int r = 0; r < 5 && planted < 2; ++r) {
+                    if (plant(PlantType::SUNSHROOM, r, c)) planted++;
+                }
+            }
+            if (planted < 2) giveSunlight(2, 25);
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 2202: { // 催熟场上所有阳光菇立刻长大！
+            setDialog("魔法催熟！场上所有小阳光菇统统长大，开始狂产大阳光吧！");
+            int grownCnt = 0;
+            for (int r = 0; r < 5; ++r) {
+                for (int c = 0; c < 9; ++c) {
+                    if (PlantArea *area = gamescene->getPlantArea(r, c)) {
+                        if (auto *ss = qobject_cast<SunShroom*>(area->getPlant())) {
+                            ss->growNow();
+                            grownCnt++;
+                        }
+                    }
+                }
+            }
+            if (grownCnt == 0) giveSunlight(3, 25);
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
         default:
             hideDialog();
             randomWalk();

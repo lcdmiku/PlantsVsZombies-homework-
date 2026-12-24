@@ -58,6 +58,7 @@ set(PROJECT_SOURCES
     chomper.h chomper.cpp
     repeater.h repeater.cpp
     puffshroom.h puffshroom.cpp
+    sunshroom.h sunshroom.cpp
     bullet.h bullet.cpp
     snowpea.h snowpea.cpp
 

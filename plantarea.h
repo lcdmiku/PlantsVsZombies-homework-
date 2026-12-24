@@ -19,6 +19,7 @@
 #include"chomper.h"
 #include"repeater.h"
 #include"puffshroom.h"
+#include"sunshroom.h"
 #include<QGraphicsSceneDragDropEvent>
 #include<QGraphicsSceneMouseEvent>
 

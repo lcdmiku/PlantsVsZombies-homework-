@@ -14,7 +14,7 @@ SunLight::SunLight()
 SunLight::SunLight(int sunlightVal)
     : QGraphicsObject(nullptr), sunlightValue(sunlightVal), sunlightTroughPos(290, 0), clickable(true)
 {
-    int side = (sunlightVal >= 50) ? 72 : 60;
+    int side = (sunlightVal >= 50) ? 72 : (sunlightVal < 25 ? 46 : 60);
     initSharedFrames(QSize(side, side));
 }
 

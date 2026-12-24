@@ -124,6 +124,11 @@ class GameLevelData_2_1: public GameLevelData
 public:
     GameLevelData_2_1();
 };
+class GameLevelData_2_2: public GameLevelData
+{
+public:
+    GameLevelData_2_2();
+};
 class GameLevelData_1: public GameLevelData
 {
 

@@ -84,6 +84,11 @@ Card::Card(QGraphicsObject *parent, QString plantpath)
         sunlightCost = 0;
         cooldownTime = 5000;
     }
+    else if(plantName == "SunShroom"){
+        plantType = PlantType::SUNSHROOM;
+        sunlightCost = 25;
+        cooldownTime = 5000;
+    }
     else {
         plantType = PlantType::PEASHOOTER;
     }

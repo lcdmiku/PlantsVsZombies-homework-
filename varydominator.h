@@ -102,6 +102,17 @@ protected:
     void btnEvent() override;
 };
 
+// 黑夜第 2 关（2-2）专属 Scary 大人：25 阳光阳光菇成长经济教学 + 催熟互动
+class Dominator_2_2 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_2_2();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
 class Dominator_2 : public Dominator
 {
     Q_OBJECT
