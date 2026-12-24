@@ -124,6 +124,17 @@ protected:
     void btnEvent() override;
 };
 
+// 黑夜第 4 关（2-4）专属 Scary 大人：胆小菇（Scary 大人原型！）远程狙击主场
+class Dominator_2_4 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_2_4();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
 class Dominator_2 : public Dominator
 {
     Q_OBJECT

@@ -13,6 +13,7 @@
         <file>GameRes/images/PuffShroom.png</file>
         <file>GameRes/images/SunShroom.png</file>
         <file>GameRes/images/FumeShroom.png</file>
+        <file>GameRes/images/IceShroom.png</file>
         <file>GameRes/images/Plants/FumeShroom/FumeShroom.gif</file>
         <file>GameRes/images/Plants/FumeShroom/FumeShroomAttack.gif</file>
         <file>GameRes/images/Plants/FumeShroom/FumeShroomBullet.gif</file>
@@ -154,6 +155,7 @@
         <file>GameRes/images/interface/level_2_1.png</file>
         <file>GameRes/images/interface/level_2_2.png</file>
         <file>GameRes/images/interface/level_2_3.png</file>
+        <file>GameRes/images/interface/level_2_4.png</file>
         <file>GameRes/images/interface/LoadBar.png</file>
         <file>GameRes/images/interface/LogoWord.jpg</file>
         <file>GameRes/images/interface/luanzanggang.png</file>

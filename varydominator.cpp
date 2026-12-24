@@ -912,6 +912,86 @@ void Dominator_2_3::btnEvent()
     });
 }
 
+Dominator_2_4::Dominator_2_4()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_2_4::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("咳咳……终于轮到本小姐的本体——胆小菇登场啦！才、才不是胆小，只是本小姐喜欢在后排优雅地狙击！"); }},
+                {2800, [=](){ setDialog("只要 50 阳光、冷却超快、伤害比豌豆还高！记住种在最左边，前面摆坚果挡着，别让臭僵尸靠太近！"); }},
+                {3400, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 2:
+            showBriefDialog(1200, "僵尸走到两格以内胆小菇就会躲起来哦！前排记得配坚果墙或小喷菇替它挡着！", 3500);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 3:
+            scheduleSteps({
+                {1500, [=](){ setDialog("第一大波重甲僵尸压过来了！看在本小姐本体的面子上，送你二选一："); }},
+                {2400, [=](){
+                    setDialog("选哪个？本小姐亲自给你布阵：",
+                              {"帮我后排摆三棵胆小菇！", "帮我前排摆三棵坚果护驾！"}, {2401, 2402});
+                }}
+            });
+            break;
+        case 5:
+            showBriefDialog(1500, "最后一大波冲锋！扛住这一波，本小姐就把能冻结全屏僵尸的寒冰菇交给你！", 3800);
+            QTimer::singleShot(5500, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_2_4::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 2401: { // 在后排（第 1/0/2 列）行 1~3 免费种 3 棵胆小菇
+            setDialog("三棵胆小菇狙击位就绪！看本小姐的本体大显神威～");
+            const QList<int> cols = { 1, 0, 2 };
+            for (int r = 1; r <= 3; ++r) {
+                for (int c : cols) {
+                    if (plant(PlantType::ScaredyShroom, r, c)) break;
+                }
+            }
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 2402: { // 在前排（第 4/5/3 列）行 1~3 免费种 3 棵坚果墙保护胆小菇
+            setDialog("三面坚果墙立好了！这下谁也别想靠近吓到胆小菇～");
+            const QList<int> cols = { 4, 5, 3, 6 };
+            for (int r = 1; r <= 3; ++r) {
+                for (int c : cols) {
+                    if (plant(PlantType::WALLNUT, r, c)) break;
+                }
+            }
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
 Dominator_2::Dominator_2():Dominator(":/res/GameRes/images/miku.gif")
 {
 
