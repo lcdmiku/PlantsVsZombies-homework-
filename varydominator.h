@@ -146,6 +146,17 @@ protected:
     void btnEvent() override;
 };
 
+// 黑夜第 6 关（2-6）专属 Scary 大人：毁灭菇核爆清屏 + 弹坑机制，黑夜章节收官战
+class Dominator_2_6 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_2_6();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
 class Dominator_2 : public Dominator
 {
     Q_OBJECT

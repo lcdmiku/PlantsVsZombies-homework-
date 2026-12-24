@@ -609,10 +609,44 @@ GameLevelData_2_5::GameLevelData_2_5()
     rewardPlantCost = 125;
 }
 
+// 黑夜第 6 关（2-6）：黑夜收官核爆战，全 14 种植物齐备，解锁毁灭菇清屏重甲大波，通关掉落黑夜毕业金奖杯
+GameLevelData_2_6::GameLevelData_2_6()
+{
+    dominator = new Dominator_2_6();
+    eName = "14";
+    cName = QString("2-6 终焉核爆");
+    pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater",
+              "PuffShroom", "SunShroom", "FumeShroom", "ScaredyShroom", "IceShroom", "DoomShroom" };
+    initialSun = 75;
+    sunProb = 0; // 黑夜无天降阳光
+    backgroundImage = ":/res/GameRes/images/interface/background2.jpg";
+    backgroundMusic = "qrc:/res/GameRes/audio/Look_up_at_the_Sky.mp3";
+    hasShovel = true;
+    mowerRow = { 1, 1, 1, 1, 1, 0 };
+    zombieRows = { 0, 1, 2, 3, 4 };
+    map = QList<QList<int>>(5, QList<int>(9, 0));
+
+    waveNum = 6; // 波 0 开场 + 波 1~5 五波，波 3 / 波 5 双大波高潮（总强度 88）
+    hasBossWave = false;
+    waveTotWeight = QList<int>(waveNum, 0);
+    waveDuration = { 18, 28, 34, 38, 38, 42 };
+    waveLimits = { 0, 5, 11, 18, 22, 32 };
+    largeWaveFlag = { 3, 5 };
+    zombieData = {
+        { ZombieType::NormalZombie,   1, { 0, 35, 20, 15, 15, 10 } },
+        { ZombieType::ConeZombie,     2, { 0, 30, 20, 20, 15, 15 } },
+        { ZombieType::BucketZombie,   3, { 0, 20, 25, 25, 25, 25 } },
+        { ZombieType::ScreenZombie,   3, { 0, 15, 20, 20, 20, 25 } },
+        { ZombieType::FootballZombie, 4, { 0,  0, 15, 20, 25, 25 } }
+    };
+    waveTotWeightInit();
+    // 黑夜章节圆满收官：通关掉落金奖杯，无缝进入最终 3 个考核 Boss 关
+}
+
 GameLevelData_1::GameLevelData_1()
 {
     dominator = new Dominator();//必须进行实例化
-    eName = "14";
+    eName = "15";
     cName = QString("考核 1");
     pName = { "Peashooter", "SnowPea", "SunFlower","WallNut","CherryBomb" ,"PotatoMine"};
 
@@ -632,7 +666,7 @@ GameLevelData_1::GameLevelData_1()
 GameLevelData_2::GameLevelData_2()
 {
     dominator = new Dominator_2();//必须进行实例化
-    eName = "15";
+    eName = "16";
     cName = QString("考核 2");
     pName = { "Peashooter", "SnowPea", "SunFlower","WallNut","CherryBomb" ,"PotatoMine","ScaredyShroom"};
 
@@ -652,7 +686,7 @@ GameLevelData_2::GameLevelData_2()
 GameLevelData_3::GameLevelData_3()
 {
     dominator = new Dominator_3();//必须进行实例化
-    eName = "16";
+    eName = "17";
     cName = QString("考核 3");
     pName = { "Peashooter", "SnowPea", "SunFlower","WallNut","CherryBomb" ,"PotatoMine","ScaredyShroom"};
 
@@ -698,10 +732,12 @@ GameLevelData *GameLevelDataFactory(const QString &eName)
     if (eName == "13")
         return new GameLevelData_2_5();
     if (eName == "14")
-        return new GameLevelData_1();
+        return new GameLevelData_2_6();
     if (eName == "15")
-        return new GameLevelData_2();
+        return new GameLevelData_1();
     if (eName == "16")
+        return new GameLevelData_2();
+    if (eName == "17")
         return new GameLevelData_3();
     return nullptr;
 }
@@ -721,9 +757,10 @@ QVector<LevelMeta> GameLevelList()
         { "11", "2-3 毒雾穿透", ":/res/GameRes/images/interface/level_2_3.png", 1 },
         { "12", "2-4 胆小狙击", ":/res/GameRes/images/interface/level_2_4.png", 1 },
         { "13", "2-5 极寒冻结", ":/res/GameRes/images/interface/level_2_5.png", 1 },
-        { "14", "考核 1",       ":/res/GameRes/images/interface/baolingqiu.png", 2 },
-        { "15", "考核 2",       ":/res/GameRes/images/interface/kaotianchifan.png", 2 },
-        { "16", "考核 3",       ":/res/GameRes/images/interface/luanzanggang.png", 2 },
+        { "14", "2-6 终焉核爆", ":/res/GameRes/images/interface/level_2_6.png", 1 },
+        { "15", "考核 1",       ":/res/GameRes/images/interface/baolingqiu.png", 2 },
+        { "16", "考核 2",       ":/res/GameRes/images/interface/kaotianchifan.png", 2 },
+        { "17", "考核 3",       ":/res/GameRes/images/interface/luanzanggang.png", 2 },
     };
 }
 int GameLevelCount()

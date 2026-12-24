@@ -24,6 +24,7 @@ enum class PlantType{
     SUNSHROOM,
     FUMESHROOM,
     ICESHROOM,
+    DOOMSHROOM,
     None//None可以用来计数
 };
 

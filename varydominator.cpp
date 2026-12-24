@@ -1076,6 +1076,86 @@ void Dominator_2_5::btnEvent()
     });
 }
 
+Dominator_2_6::Dominator_2_6()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_2_6::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("黑夜章节最终关！全游戏最狂暴的核爆神器——毁灭菇终于解禁啦！"); }},
+                {2600, [=](){ setDialog("只要 125 阳光就能把大半个草坪炸成灰，不过原地会留下一个暂时不能种植物的大弹坑，别往自己向日葵堆里放哦！"); }},
+                {3600, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 3:
+            scheduleSteps({
+                {1500, [=](){ setDialog("黑夜第一大波重甲总攻！本小姐给你终章王牌二选一："); }},
+                {2400, [=](){
+                    setDialog("选哪个？感受一下终极核爆的威力吧：",
+                              {"前线空投一颗毁灭菇核爆！", "送我 200 阳光 + 全场加速！"}, {2601, 2602});
+                }}
+            });
+            break;
+        case 5:
+            showBriefDialog(1500, "黑夜终章最后一大波！扛住这一波，黑夜章节圆满毕业，接下来直面本小姐的最终考核 Boss！", 3800);
+            QTimer::singleShot(5500, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_2_6::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 2601: { // 在前线第 5/6/4 列中路空位空投一颗毁灭菇核爆清场
+            setDialog("艺术就是爆炸！毁灭菇空投到位，全员卧倒！");
+            bool planted = false;
+            for (int r : { 2, 1, 3, 0, 4 }) {
+                for (int c : { 5, 6, 4, 7, 3 }) {
+                    if (plant(PlantType::DOOMSHROOM, r, c)) {
+                        planted = true;
+                        break;
+                    }
+                }
+                if (planted) break;
+            }
+            if (!planted) giveSunlight(5, 25);
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 2602: // 送 200 阳光 + 全场攻速 +25%
+            setDialog("200 阳光加上全场加速 25%！火力倾泻出去吧！");
+            giveSunlight(8, 25);
+            for (int r = 0; r < 5; ++r) {
+                for (int c = 0; c < 9; ++c) {
+                    setPlantSpeedRate(1.25, r, c);
+                }
+            }
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
 Dominator_2::Dominator_2():Dominator(":/res/GameRes/images/miku.gif")
 {
 

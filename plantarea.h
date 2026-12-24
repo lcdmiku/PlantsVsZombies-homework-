@@ -22,6 +22,7 @@
 #include"sunshroom.h"
 #include"fumeshroom.h"
 #include"iceshroom.h"
+#include"doomshroom.h"
 #include<QGraphicsSceneDragDropEvent>
 #include<QGraphicsSceneMouseEvent>
 

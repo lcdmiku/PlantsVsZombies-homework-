@@ -15,6 +15,10 @@
         <file>GameRes/images/FumeShroom.png</file>
         <file>GameRes/images/IceShroom.png</file>
         <file>GameRes/images/DoomShroom.png</file>
+        <file>GameRes/images/Plants/DoomShroom/BeginBoom.gif</file>
+        <file>GameRes/images/Plants/DoomShroom/Boom.png</file>
+        <file>GameRes/images/Plants/DoomShroom/crater20.png</file>
+        <file>GameRes/images/Plants/DoomShroom/crater21.png</file>
         <file>GameRes/images/Plants/IceShroom/IceShroom.gif</file>
         <file>GameRes/images/Plants/IceShroom/icetrap.png</file>
         <file>GameRes/images/Plants/FumeShroom/FumeShroom.gif</file>
@@ -160,6 +164,7 @@
         <file>GameRes/images/interface/level_2_3.png</file>
         <file>GameRes/images/interface/level_2_4.png</file>
         <file>GameRes/images/interface/level_2_5.png</file>
+        <file>GameRes/images/interface/level_2_6.png</file>
         <file>GameRes/images/interface/LoadBar.png</file>
         <file>GameRes/images/interface/LogoWord.jpg</file>
         <file>GameRes/images/interface/luanzanggang.png</file>
