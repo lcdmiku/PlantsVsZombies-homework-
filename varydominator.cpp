@@ -584,6 +584,89 @@ void Dominator_1_7::btnEvent()
     });
 }
 
+Dominator_1_8::Dominator_1_8()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_1_8::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("白天全套 8 种植物终于集齐啦！新解锁的双发射手一格顶两棵豌豆，省格子又凶猛！"); }},
+                {2600, [=](){ setDialog("这关重甲僵尸密得离谱，前期发育稳住后，快用双发射手倾泻双倍豌豆雨！"); }},
+                {3200, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 2:
+            showBriefDialog(1200, "阳光充裕了就把普通豌豆换成双发射手，配寒冰射手减速，火力直接拉满！", 3500);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 3:
+            scheduleSteps({
+                {1500, [=](){ setDialog("第一大波重甲军团压境！本小姐给你两个强力支援二选一："); }},
+                {2400, [=](){
+                    setDialog("选哪个？本小姐亲自给你加 Buff：",
+                              {"帮我种一棵双发射手！", "全场植物威力 +30%！"}, {801, 802});
+                }}
+            });
+            break;
+        case 5:
+            showBriefDialog(1500, "白天章节最后一大波！扛住这一波，本小姐就颁给你毕业奖杯，下一关直面考核 Boss！", 3800);
+            QTimer::singleShot(5500, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_1_8::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 801: { // 在中路（或邻近行）免费种 1 棵双发射手
+            setDialog("拿去吧！看本小姐亲手种的双发射手突突突有多解压～");
+            bool planted = false;
+            for (int r : { 2, 1, 3, 0, 4 }) {
+                for (int c : { 1, 2, 3, 0 }) {
+                    if (plant(PlantType::REPEATER, r, c)) {
+                        planted = true;
+                        break;
+                    }
+                }
+                if (planted) break;
+            }
+            if (!planted) giveSunlight(8, 25);
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 802: // 全场已有植物威力提升 30%
+            setDialog("火力全开！本小姐给全场植物伤害提升 30%，把他们全轰飞！");
+            for (int r = 0; r < 5; ++r) {
+                for (int c = 0; c < 9; ++c) {
+                    setPlantPowerRate(1.3, r, c);
+                }
+            }
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
 Dominator_2::Dominator_2():Dominator(":/res/GameRes/images/miku.gif")
 {
 

@@ -113,6 +113,11 @@ bool PlantArea::plant(enum PlantType plantType){
             newPlant = new Chomper(this);
             break;
         }
+        case PlantType::REPEATER:
+        {
+            newPlant = new Repeater(this);
+            break;
+        }
         default:
             break;
         }

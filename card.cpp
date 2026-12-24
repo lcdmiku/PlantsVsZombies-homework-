@@ -74,6 +74,11 @@ Card::Card(QGraphicsObject *parent, QString plantpath)
         sunlightCost = 150;
         cooldownTime = 7500;
     }
+    else if(plantName == "Repeater"){
+        plantType = PlantType::REPEATER;
+        sunlightCost = 200;
+        cooldownTime = 5000;
+    }
     else {
         plantType = PlantType::PEASHOOTER;
     }

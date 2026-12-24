@@ -17,6 +17,7 @@
 #include"potatomine.h"
 #include"snowpeashooter.h"
 #include"chomper.h"
+#include"repeater.h"
 #include<QGraphicsSceneDragDropEvent>
 #include<QGraphicsSceneMouseEvent>
 

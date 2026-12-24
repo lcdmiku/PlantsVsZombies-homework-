@@ -51,12 +51,13 @@ SelectLevelWidget::SelectLevelWidget(QWidget *parent)
     back->move(30, height() - 70);
     connect(back, &QPushButton::clicked, this, &SelectLevelWidget::backRequested);
 
-    //按网格居中排布所有已实现关卡，每行最多 5 个
+    //按网格居中排布所有已实现关卡（10 关以内每行 5 个，超过 10 关每行 6 个以避免挤到底部返回按钮）
     const QSize btnSize = QPixmap(kChallengeImg).size();
     const QVector<LevelMeta> levels = GameLevelList();
     const int total = levels.size();
-    const int perRow = 5;
-    const int gapX = 40, gapY = 50;
+    const int perRow = (total > 10) ? 6 : 5;
+    const int gapX = (perRow == 6) ? 22 : 40;
+    const int gapY = (total > 10) ? 42 : 50;
     const int rows = (total + perRow - 1) / perRow;
     const int gridH = rows * btnSize.height() + (rows - 1) * gapY;
     const int startY = qMax(130, (height() - gridH) / 2);
