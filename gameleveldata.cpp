@@ -477,8 +477,10 @@ void ensureGameConfig(QSettings &settings)
         // 开发期默认全部关卡已通关解锁
         settings.setValue("unlockedLevel", GameLevelCount());
         settings.setValue("limitLevel", GameLevelCount());
-    } else if (settings.childKeys().isEmpty()) {
-        settings.setValue("unlockedLevel", 1);
+    } else {
+        if (!settings.contains("unlockedLevel")) {
+            settings.setValue("unlockedLevel", 1);
+        }
         settings.setValue("limitLevel", GameLevelCount());
     }
     settings.endGroup();

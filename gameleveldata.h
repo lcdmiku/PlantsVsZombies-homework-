@@ -136,8 +136,8 @@ struct LevelMeta
     QString iconPath; // 选关卡片图标路径 (82x60)
 };
 
-// 开发阶段开关：设为 true 时所有已实现关卡默认全部解锁，便于逐关开发试玩
-constexpr bool kDevUnlockAllLevels = true;
+// 开发阶段开关：设为 true 时所有已实现关卡默认全部解锁，正式发布时设为 false 逐关解锁
+constexpr bool kDevUnlockAllLevels = false;
 
 GameLevelData * GameLevelDataFactory(const QString &eName);
 QVector<LevelMeta> GameLevelList();
