@@ -60,6 +60,7 @@ set(PROJECT_SOURCES
     puffshroom.h puffshroom.cpp
     sunshroom.h sunshroom.cpp
     fumeshroom.h fumeshroom.cpp
+    iceshroom.h iceshroom.cpp
     bullet.h bullet.cpp
     snowpea.h snowpea.cpp
 

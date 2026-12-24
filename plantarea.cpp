@@ -134,6 +134,11 @@ bool PlantArea::plant(enum PlantType plantType){
             newPlant = new FumeShroom(this);
             break;
         }
+        case PlantType::ICESHROOM:
+        {
+            newPlant = new IceShroom(this);
+            break;
+        }
         default:
             break;
         }

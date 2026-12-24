@@ -992,6 +992,90 @@ void Dominator_2_4::btnEvent()
     });
 }
 
+Dominator_2_5::Dominator_2_5()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_2_5::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("黑夜第五关！新解锁的寒冰菇只要 75 阳光，种下去瞬间把全场僵尸统统冻成冰雕！"); }},
+                {2600, [=](){ setDialog("大波橄榄球僵尸冲锋时放一颗寒冰菇，全屏定身 4 秒再集体减速，趁机把他们全打成筛子！"); }},
+                {3400, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 2:
+            showBriefDialog(1200, "寒冰菇是一次性全屏控场神器，大波冲锋或者多路同时告急时再放最值！", 3500);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 3:
+            scheduleSteps({
+                {1500, [=](){ setDialog("第一大波重甲+橄榄球压境啦！本小姐给你寒冰特供支援："); }},
+                {2400, [=](){
+                    setDialog("选哪个？接好本小姐的魔法：",
+                              {"立刻全屏冻结一次！", "送我 150 阳光自由发挥！"}, {2501, 2502});
+                }}
+            });
+            break;
+        case 5:
+            showBriefDialog(1500, "最后一大波来啦！扛住这一波，本小姐就把最核爆的终极植物——毁灭菇交给你！", 3800);
+            QTimer::singleShot(5500, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_2_5::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 2501: { // 立刻免费种一颗寒冰菇触发全屏冻结
+            setDialog("极寒降临！全草坪的臭僵尸统统给我冻住不许动！");
+            bool planted = false;
+            for (int r : { 2, 1, 3, 0, 4 }) {
+                for (int c : { 4, 5, 3, 6, 2 }) {
+                    if (plant(PlantType::ICESHROOM, r, c)) {
+                        planted = true;
+                        break;
+                    }
+                }
+                if (planted) break;
+            }
+            if (!planted) {
+                // 满场没空位就直接冻结所有僵尸
+                for (Zombie *z : gamescene->getZombies()) {
+                    if (z && !z->IsDead()) z->freeze(4000, 10000);
+                }
+            }
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 2502: // 送 150 阳光
+            setDialog("拿去 150 阳光，自由发挥吧～");
+            giveSunlight(6, 25);
+            QTimer::singleShot(2400, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
 Dominator_2::Dominator_2():Dominator(":/res/GameRes/images/miku.gif")
 {
 

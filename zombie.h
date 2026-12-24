@@ -24,6 +24,7 @@ public:
     void getSnowPea(int power);
 
     void setSpeed(double rate,int duration);
+    void freeze(int freezeMs, int slowAfterMs); // 寒冰菇全屏冻结：完全定身 + 脚底冰块，解冻后减速
     void setSlow(bool slow); // 设置是否减速
     void changeRow(enum Direction dir);
     //
@@ -60,6 +61,8 @@ protected:
     QGraphicsColorizeEffect *hitEffect;//受伤效果
     int slowEffect;//减速效果
     bool isSlowed = false; // 是否处于护眼模式减速状态
+    bool isFrozen = false; // 是否处于寒冰菇完全冻结状态
+    QGraphicsPixmapItem *iceTrapItem = nullptr;
 
 
 

@@ -217,7 +217,7 @@ void Zombie::setSpeed(double rate,int duration){
     hitEffect->setEnabled(true);
     QTimer::singleShot(duration,this,[=](){
         slowEffect--;
-        if(!slowEffect)
+        if(!slowEffect && !isFrozen)
         {
             CurrentSpeedRate = 1;
             if(movable)Animate(this).speed(AnimationType::Move,CurrentSpeedRate * speed).move(QPointF(-900,0));
@@ -227,6 +227,44 @@ void Zombie::setSpeed(double rate,int duration){
         }
     });
 
+}
+
+void Zombie::freeze(int freezeMs, int slowAfterMs){
+    if(isDead) return;
+    isFrozen = true;
+    // 完全停止移动与啃食
+    stopMoving();
+    if(zombieAttackTimer && zombieAttackTimer->isActive()){
+        zombieAttackTimer->stop();
+    }
+    hitEffect->setColor(QColor(80, 180, 255));
+    hitEffect->setStrength(0.65);
+    hitEffect->setEnabled(true);
+
+    // 脚底覆盖原版 icetrap.png 冰块
+    if(!iceTrapItem){
+        QPixmap trapPix(":/res/GameRes/images/Plants/IceShroom/icetrap.png");
+        if(!trapPix.isNull()){
+            iceTrapItem = new QGraphicsPixmapItem(trapPix, this);
+            iceTrapItem->setPos(-trapPix.width() / 2.0, 20.0);
+            iceTrapItem->setZValue(2);
+        }
+    } else {
+        iceTrapItem->show();
+    }
+
+    QTimer::singleShot(freezeMs, this, [this, slowAfterMs](){
+        if(isDead) return;
+        isFrozen = false;
+        if(iceTrapItem) iceTrapItem->hide();
+        if(attackedPlant){
+            if(zombieAttackTimer) zombieAttackTimer->start(1000);
+        } else {
+            continueMoving();
+        }
+        // 解冻后附加寒冰减速
+        setSpeed(0.5, slowAfterMs);
+    });
 }
 
 void Zombie::setSlow(bool slow) {

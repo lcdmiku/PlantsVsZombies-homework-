@@ -135,6 +135,17 @@ protected:
     void btnEvent() override;
 };
 
+// 黑夜第 5 关（2-5）专属 Scary 大人：寒冰菇全屏冻结控场教学
+class Dominator_2_5 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_2_5();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
 class Dominator_2 : public Dominator
 {
     Q_OBJECT
