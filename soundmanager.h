@@ -35,7 +35,7 @@ public:
     void playSoundEffect(const QString &soundPath);
     void cacheSoundPlay(const QString &soundPath);
     void mediaSoundPlay(const QString &soundPath);
-    void initSound(const QString &soundPath);
+    void initSound(const QString &soundPath, bool immediate = false);
 };
 
 #endif // SOUNDMANAGER_H

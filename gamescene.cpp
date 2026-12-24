@@ -607,36 +607,81 @@ void GameScene::ZombieGenerate(ZombieType zombieType,int row,int x){
         }
     }
 }
-//根据当前波数生成僵尸
+//根据当前波数生成僵尸（参考原版 PvZ：洗牌行袋防止单路扎堆 + 均匀节奏分散出场 + 屏外走进草坪）
 void GameScene::ZombieGenerate(int currwave){
 
     if(currwave == 0 || gameEnded)return;
-    const QList<int>& rows = (levelData && !levelData->zombieRows.isEmpty())
-                                 ? levelData->zombieRows
-                                 : QList<int>{0, 1, 2, 3, 4};
-    auto pickRow = [&rows]() {
-        return rows[QRandomGenerator::global()->bounded(0, rows.size())];
+    const QList<int> rows = (levelData && !levelData->zombieRows.isEmpty())
+                                ? levelData->zombieRows
+                                : QList<int>{0, 1, 2, 3, 4};
+
+    // 洗牌行袋：每轮打乱所有可用行，保证每条草坪轮流分摊僵尸，不会随机把 3 个铁桶全堆在同一路
+    QList<int> rowBag;
+    auto pickFairRow = [&]() {
+        if (rowBag.isEmpty()) {
+            rowBag = rows;
+            for (int i = rowBag.size() - 1; i > 0; --i) {
+                int j = QRandomGenerator::global()->bounded(0, i + 1);
+                rowBag.swapItemsAt(i, j);
+            }
+        }
+        return rowBag.takeLast();
     };
 
     // Boss 波只生成一个冰车僵尸（由 levelData 配置决定是否启用）
     if(levelData && levelData->hasBossWave && currwave == levelData->bossWaveIndex) {
-        ZombieGenerate(ZombieType::Zomboni, pickRow(), this->width()+200);
+        ZombieGenerate(ZombieType::Zomboni, pickFairRow(), 1080);
         return;
     }
 
     QList<ZombieType> zombies = levelData->zombieExtract(currwave);
-    int maxDelay = (currwave < levelData->waveDuration.size())
-                       ? qMax(7, levelData->waveDuration[currwave] - 4)
-                       : 12;
-    for (int i = 0; i < zombies.size(); ++i)
+    if (zombies.isEmpty()) return;
+
+    // 轻重交错排列：把普通/路障与铁桶/铁门/橄榄球交替排布，避免重甲僵尸背靠背连出
+    QList<ZombieType> light, heavy;
+    for (ZombieType zt : zombies) {
+        if (zt == ZombieType::NormalZombie || zt == ZombieType::ConeZombie) light.append(zt);
+        else heavy.append(zt);
+    }
+    QList<ZombieType> ordered;
+    int li = 0, hi = 0;
+    while (li < light.size() || hi < heavy.size()) {
+        if (li < light.size()) ordered.append(light[li++]);
+        if (hi < heavy.size()) ordered.append(heavy[hi++]);
+    }
+
+    const bool isHugeWave = levelData->largeWaveFlag.contains(currwave) || (currwave == levelData->waveNum - 1);
+    const int waveMs = (currwave < levelData->waveDuration.size())
+                           ? qMax(14, levelData->waveDuration[currwave]) * 1000
+                           : 28000;
+    const int n = ordered.size();
+
+    for (int i = 0; i < n; ++i)
     {
-        int row = pickRow();
-        int showTime = QRandomGenerator::global()->bounded(4, maxDelay);
+        const int row = pickFairRow();
+        int delayMs = 3000;
+        if (isHugeWave) {
+            // 大波：先留 3.2s 横幅预警，再以 1.1s~1.8s 间隔分散冲锋（既有压迫感又不至于同一秒全刷）
+            const int span = qMax(3000, qMin(waveMs - 8000, n * 1500));
+            const int step = (n > 1) ? (span / (n - 1)) : 0;
+            const int jitter = QRandomGenerator::global()->bounded(-250, 251);
+            delayMs = qMax(3000, 3200 + i * step + jitter);
+        } else {
+            // 普通波：在 [3s, waveDuration - 5s] 区间内均匀铺开，带轻微抖动
+            const int span = qMax(2000, waveMs - 8000);
+            const int step = (n > 1) ? (span / (n - 1)) : 0;
+            const int jitter = QRandomGenerator::global()->bounded(-500, 501);
+            delayMs = qMax(2500, 3000 + i * step + jitter);
+        }
+
+        // 从可见视口右边缘外侧 (1065..1100) 走入草坪，给玩家充足视野和反应时间
+        const int spawnX = 1065 + QRandomGenerator::global()->bounded(0, 36);
+        const ZombieType zt = ordered[i];
         pendingWaveZombies++;
-        QTimer::singleShot(showTime*1000,this,[=](){
-            if(pendingWaveZombies > 0) pendingWaveZombies--;
-            if(gameEnded) return;
-            ZombieGenerate(zombies[i],row,this->width()+130);
+        QTimer::singleShot(delayMs, this, [=]() {
+            if (pendingWaveZombies > 0) pendingWaveZombies--;
+            if (gameEnded) return;
+            ZombieGenerate(zt, row, spawnX);
         });
     }
 }

@@ -23,8 +23,9 @@ SoundManager::SoundManager(GameScene *gamescene)
     initSound("qrc:/res/GameRes/audio/awooga.wav");
     initSound("qrc:/res/GameRes/audio/ignite.wav");
     initSound("qrc:/res/GameRes/audio/ignite2.wav");
-    initSound("qrc:/res/GameRes/audio/tap.wav");
-    initSound("qrc:/res/GameRes/audio/bleep.wav");
+    // 选卡/按钮 UI 音效同步立即加载，确保开局点第一张卡就零延迟响起
+    initSound("qrc:/res/GameRes/audio/tap.wav", true);
+    initSound("qrc:/res/GameRes/audio/bleep.wav", true);
     initSound("qrc:/res/GameRes/audio/frozen.wav");
 }
 
@@ -59,7 +60,7 @@ void SoundManager::setVolume(qreal v)
     }
 }
 
-void SoundManager::initSound(const QString &soundPath)
+void SoundManager::initSound(const QString &soundPath, bool immediate)
 {
     if (soundEffects.contains(soundPath)) return;
     QList<QSoundEffect*> cacheList;
@@ -68,10 +69,14 @@ void SoundManager::initSound(const QString &soundPath)
         sound->setLoopCount(1);
         sound->setVolume(volume);
         cacheList.push_back(sound);
-        // 把 setSource 放到事件队列，分散加载压力避免卡顿
-        QMetaObject::invokeMethod(sound, [=]() {
+        if (immediate) {
             sound->setSource(QUrl(soundPath));
-        }, Qt::QueuedConnection);
+        } else {
+            // 把非 UI 音效的 setSource 放到事件队列，分散加载压力避免进关卡顿
+            QMetaObject::invokeMethod(sound, [=]() {
+                sound->setSource(QUrl(soundPath));
+            }, Qt::QueuedConnection);
+        }
     }
     soundEffects[soundPath] = cacheList;
     usingSounds[soundPath] = 0;
@@ -82,9 +87,11 @@ void SoundManager::cacheSoundPlay(const QString &soundPath)
     if (!gamescene || soundPath.isEmpty()) return;
 
     QMutexLocker locker(&cacheMutex);
-    // 节流：同类高频音效（如大量豌豆同时命中）60ms 内只播一次，防止卡死音频线程
+    // 节流：战斗高频音效（如豌豆命中）60ms 内只播一次；UI 点击音效不节流，连续快速选卡每次必响
+    const bool isUiClick = soundPath.endsWith("tap.wav", Qt::CaseInsensitive)
+                           || soundPath.endsWith("bleep.wav", Qt::CaseInsensitive);
     const qint64 now = clock.elapsed();
-    if (lastPlayTime.contains(soundPath) && now - lastPlayTime[soundPath] < MIN_SFX_INTERVAL_MS) {
+    if (!isUiClick && lastPlayTime.contains(soundPath) && now - lastPlayTime[soundPath] < MIN_SFX_INTERVAL_MS) {
         return;
     }
     lastPlayTime[soundPath] = now;
