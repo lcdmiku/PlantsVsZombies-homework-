@@ -9,6 +9,10 @@
         <file>GameRes/images/Card.png</file>
         <file>GameRes/images/CherryBomb.gif</file>
         <file>GameRes/images/CherryBomb.png</file>
+        <file>GameRes/images/Chomper.png</file>
+        <file>GameRes/images/Plants/Chomper/Chomper.gif</file>
+        <file>GameRes/images/Plants/Chomper/ChomperAttack.gif</file>
+        <file>GameRes/images/Plants/Chomper/ChomperDigest.gif</file>
         <file>GameRes/images/ConeZombieAttack.gif</file>
         <file>GameRes/images/ConeZombieWalk.gif</file>
         <file>GameRes/images/FootballZombieAttack.gif</file>
@@ -136,6 +140,7 @@
         <file>GameRes/images/interface/level_1_4.png</file>
         <file>GameRes/images/interface/level_1_5.png</file>
         <file>GameRes/images/interface/level_1_6.png</file>
+        <file>GameRes/images/interface/level_1_7.png</file>
         <file>GameRes/images/interface/LoadBar.png</file>
         <file>GameRes/images/interface/LogoWord.jpg</file>
         <file>GameRes/images/interface/luanzanggang.png</file>

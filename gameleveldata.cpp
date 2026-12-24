@@ -344,13 +344,50 @@ GameLevelData_1_6::GameLevelData_1_6()
         { ZombieType::FootballZombie, 4, { 0,  0,  0, 10, 15, 20 } }
     };
     waveTotWeightInit();
-    // 前置章节收官关：通关掉落金奖杯，无缝进入原有 3 个考核关
+
+    // 通关掉落大嘴花卡牌（原版经典语录）
+    rewardPlantImg = ":/res/GameRes/images/Chomper.png";
+    rewardPlantName = QString("大嘴花");
+    rewardPlantDesc = QString("大嘴花可以一口吞掉一整只僵尸，但是他们消化僵尸的时候很脆弱。");
+    rewardPlantCost = 150;
+}
+
+// 前置第 7 关（1-7）：5 路全开，解锁大嘴花（7 选 6 选卡策略），大量铁桶/铁门/橄榄球突出大嘴花无视护甲一口吞的价值
+GameLevelData_1_7::GameLevelData_1_7()
+{
+    dominator = new Dominator_1_7();
+    eName = "7";
+    cName = QString("1-7 大嘴盛宴");
+    pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper" };
+    initialSun = 50;
+    sunProb = 7;
+    backgroundImage = ":/res/GameRes/images/interface/background1.jpg";
+    hasShovel = true;
+    mowerRow = { 1, 1, 1, 1, 1, 0 };
+    zombieRows = { 0, 1, 2, 3, 4 };
+    map = QList<QList<int>>(5, QList<int>(9, 0));
+
+    waveNum = 6; // 波 0 开场 + 波 1~5 五波，波 3 / 波 5 双大波
+    hasBossWave = false;
+    waveTotWeight = QList<int>(waveNum, 0);
+    waveDuration = { 18, 30, 34, 38, 38, 40 };
+    waveLimits = { 0, 6, 11, 18, 22, 28 };
+    largeWaveFlag = { 3, 5 };
+    zombieData = {
+        { ZombieType::NormalZombie,   1, { 0, 40, 25, 20, 15, 15 } },
+        { ZombieType::ConeZombie,     2, { 0, 30, 25, 20, 20, 15 } },
+        { ZombieType::BucketZombie,   3, { 0, 20, 25, 25, 25, 25 } },
+        { ZombieType::ScreenZombie,   3, { 0, 10, 20, 20, 20, 25 } },
+        { ZombieType::FootballZombie, 4, { 0,  0,  5, 15, 20, 20 } }
+    };
+    waveTotWeightInit();
+    // 前置章节收官：通关掉落金奖杯，无缝进入最终 3 个考核关
 }
 
 GameLevelData_1::GameLevelData_1()
 {
     dominator = new Dominator();//必须进行实例化
-    eName = "7";
+    eName = "8";
     cName = QString("考核 1");
     pName = { "Peashooter", "SnowPea", "SunFlower","WallNut","CherryBomb" ,"PotatoMine"};
 
@@ -370,7 +407,7 @@ GameLevelData_1::GameLevelData_1()
 GameLevelData_2::GameLevelData_2()
 {
     dominator = new Dominator_2();//必须进行实例化
-    eName = "8";
+    eName = "9";
     cName = QString("考核 2");
     pName = { "Peashooter", "SnowPea", "SunFlower","WallNut","CherryBomb" ,"PotatoMine","ScaredyShroom"};
 
@@ -390,7 +427,7 @@ GameLevelData_2::GameLevelData_2()
 GameLevelData_3::GameLevelData_3()
 {
     dominator = new Dominator_3();//必须进行实例化
-    eName = "9";
+    eName = "10";
     cName = QString("考核 3");
     pName = { "Peashooter", "SnowPea", "SunFlower","WallNut","CherryBomb" ,"PotatoMine","ScaredyShroom"};
 
@@ -422,25 +459,28 @@ GameLevelData *GameLevelDataFactory(const QString &eName)
     if (eName == "6")
         return new GameLevelData_1_6();
     if (eName == "7")
-        return new GameLevelData_1();
+        return new GameLevelData_1_7();
     if (eName == "8")
-        return new GameLevelData_2();
+        return new GameLevelData_1();
     if (eName == "9")
+        return new GameLevelData_2();
+    if (eName == "10")
         return new GameLevelData_3();
     return nullptr;
 }
 QVector<LevelMeta> GameLevelList()
 {
     return {
-        { "1", "1-1 初遇",     ":/res/GameRes/images/interface/level_1_1.png" },
-        { "2", "1-2 三路扩建", ":/res/GameRes/images/interface/level_1_2.png" },
-        { "3", "1-3 路障来袭", ":/res/GameRes/images/interface/level_1_3.png" },
-        { "4", "1-4 五路开荒", ":/res/GameRes/images/interface/level_1_4.png" },
-        { "5", "1-5 铁桶狂潮", ":/res/GameRes/images/interface/level_1_5.png" },
-        { "6", "1-6 寒冰突击", ":/res/GameRes/images/interface/level_1_6.png" },
-        { "7", "考核 1",       ":/res/GameRes/images/interface/baolingqiu.png" },
-        { "8", "考核 2",       ":/res/GameRes/images/interface/kaotianchifan.png" },
-        { "9", "考核 3",       ":/res/GameRes/images/interface/luanzanggang.png" },
+        { "1",  "1-1 初遇",     ":/res/GameRes/images/interface/level_1_1.png" },
+        { "2",  "1-2 三路扩建", ":/res/GameRes/images/interface/level_1_2.png" },
+        { "3",  "1-3 路障来袭", ":/res/GameRes/images/interface/level_1_3.png" },
+        { "4",  "1-4 五路开荒", ":/res/GameRes/images/interface/level_1_4.png" },
+        { "5",  "1-5 铁桶狂潮", ":/res/GameRes/images/interface/level_1_5.png" },
+        { "6",  "1-6 寒冰突击", ":/res/GameRes/images/interface/level_1_6.png" },
+        { "7",  "1-7 大嘴盛宴", ":/res/GameRes/images/interface/level_1_7.png" },
+        { "8",  "考核 1",       ":/res/GameRes/images/interface/baolingqiu.png" },
+        { "9",  "考核 2",       ":/res/GameRes/images/interface/kaotianchifan.png" },
+        { "10", "考核 3",       ":/res/GameRes/images/interface/luanzanggang.png" },
     };
 }
 int GameLevelCount()

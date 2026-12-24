@@ -69,6 +69,17 @@ protected:
     void btnEvent() override;
 };
 
+// 前置第 7 关（1-7）专属 Scary 大人：大嘴花一口吞高甲僵尸 + 坚果护航教学
+class Dominator_1_7 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_1_7();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
 class Dominator_2 : public Dominator
 {
     Q_OBJECT

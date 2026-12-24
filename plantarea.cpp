@@ -108,6 +108,11 @@ bool PlantArea::plant(enum PlantType plantType){
             newPlant = new ScaredyShroom(this);
             break;
         }
+        case PlantType::CHOMPER:
+        {
+            newPlant = new Chomper(this);
+            break;
+        }
         default:
             break;
         }

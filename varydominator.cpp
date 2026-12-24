@@ -507,6 +507,83 @@ void Dominator_1_6::btnEvent()
     });
 }
 
+Dominator_1_7::Dominator_1_7()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_1_7::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("大嘴花终于解锁啦！不管铁桶、铁门还是橄榄球，它张嘴就是一口吞！"); }},
+                {2600, [=](){ setDialog("不过咀嚼消化的时候很脆弱，记得在它前面摆一棵坚果墙护着，懂不懂？"); }},
+                {3200, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 2:
+            showBriefDialog(1200, "铁桶和铁栅门扎堆来啦！大嘴花无视护甲一口一个，配坚果墙最稳！", 3500);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 3:
+            scheduleSteps({
+                {1500, [=](){ setDialog("第一大波重甲僵尸冲过来了！本小姐大发慈悲帮你一把："); }},
+                {2400, [=](){
+                    setDialog("二选一，别说本小姐小气：",
+                              {"帮我摆一对坚果+大嘴花！", "送我 150 阳光自己种大嘴花！"}, {701, 702});
+                }}
+            });
+            break;
+        case 5:
+            showBriefDialog(1500, "最后一大波冲锋！扛住这关，接下来就是本小姐真正的最终考核（神秘冰车 Boss 等着你）～", 3800);
+            QTimer::singleShot(5500, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_1_7::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 701: { // 在中路（或邻近行）摆一对“大嘴花 + 前置坚果墙”经典组合
+            setDialog("看好了，大嘴花躲在坚果后面一口一个，这才叫教科书级配合！");
+            bool placed = false;
+            for (int r : { 2, 1, 3, 0, 4 }) {
+                if (plant(PlantType::CHOMPER, r, 3)) {
+                    plant(PlantType::WALLNUT, r, 4);
+                    placed = true;
+                    break;
+                }
+            }
+            if (!placed) giveSunlight(6, 25);
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 702: // 送 150 阳光正好买一棵大嘴花
+            setDialog("拿去 150 阳光！挑最肉的铁桶或者橄榄球喂给大嘴花吧～");
+            giveSunlight(6, 25);
+            QTimer::singleShot(2400, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
 Dominator_2::Dominator_2():Dominator(":/res/GameRes/images/miku.gif")
 {
 

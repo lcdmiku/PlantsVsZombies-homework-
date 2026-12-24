@@ -18,6 +18,7 @@ enum class PlantType{
     POTATOMINE,
     SNOWPEASHOOTER,
     ScaredyShroom,
+    CHOMPER,
     None//None可以用来计数
 };
 

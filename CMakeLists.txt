@@ -55,6 +55,7 @@ set(PROJECT_SOURCES
     cherrybomb.h cherrybomb.cpp
     potatomine.h potatomine.cpp
     scaredyshroom.h scaredyshroom.cpp
+    chomper.h chomper.cpp
     bullet.h bullet.cpp
     snowpea.h snowpea.cpp
 

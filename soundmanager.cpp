@@ -14,6 +14,7 @@ SoundManager::SoundManager(GameScene *gamescene)
     initSound("qrc:/res/GameRes/audio/plant1.wav");
     initSound("qrc:/res/GameRes/audio/points.wav");
     initSound("qrc:/res/GameRes/audio/chompsoft.wav");
+    initSound("qrc:/res/GameRes/audio/chomp.wav");
     initSound("qrc:/res/GameRes/audio/seedlift.wav");
     initSound("qrc:/res/GameRes/audio/shovel.wav");
     initSound("qrc:/res/GameRes/audio/shieldhit.wav");
