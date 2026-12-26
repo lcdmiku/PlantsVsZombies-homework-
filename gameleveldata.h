@@ -178,7 +178,7 @@ struct LevelMeta
 };
 
 // 开发阶段开关：设为 true 时所有已实现关卡默认全部解锁，正式发布时设为 false 逐关解锁
-constexpr bool kDevUnlockAllLevels = true;
+constexpr bool kDevUnlockAllLevels = false;
 
 GameLevelData * GameLevelDataFactory(const QString &eName);
 QVector<LevelMeta> GameLevelList();
