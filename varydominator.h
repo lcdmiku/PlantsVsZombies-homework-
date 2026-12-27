@@ -157,6 +157,193 @@ protected:
     void btnEvent() override;
 };
 
+// 进阶草坪第 1 关（3-1）专属 Scary 大人：50 阳光窝瓜重击教学
+class Dominator_3_1 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_3_1();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
+// 进阶草坪第 2 关（3-2）专属 Scary 大人：三线射手三路火力覆盖教学
+class Dominator_3_2 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_3_2();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
+// 进阶草坪第 3 关（3-3）专属 Scary 大人：火爆辣椒整行焚烧救场教学
+class Dominator_3_3 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_3_3();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
+// 进阶草坪第 4 关（3-4）专属 Scary 大人：火炬树桩 + 豌豆/双发/三线火球组合教学
+class Dominator_3_4 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_3_4();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
+// 进阶草坪第 5 关（3-5）专属 Scary 大人：地刺铺路 + 坚果堵门荆棘陷阱教学
+class Dominator_3_5 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_3_5();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
+// 进阶草坪第 6 关（3-6）专属 Scary 大人：高坚果双倍血量铜墙铁壁防线教学
+class Dominator_3_6 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_3_6();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
+// 进阶草坪第 7 关（3-7）专属 Scary 大人：杨桃五方向交叉弹幕阵教学
+class Dominator_3_7 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_3_7();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
+// 进阶草坪第 8 关（3-8）专属 Scary 大人：裂荚射手登场 + 全 22 种植物草坪总决战
+class Dominator_3_8 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_3_8();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
+// 紫卡传奇第 1 关（4-1）专属 Scary 大人：大蒜改道聚怪战术教学
+class Dominator_4_1 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_4_1();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
+// 紫卡传奇第 2 关（4-2）专属 Scary 大人：双子向日葵双倍阳光经济爆发教学
+class Dominator_4_2 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_4_2();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
+// 紫卡传奇第 3 关（4-3）专属 Scary 大人：机枪射手四连发 + 火炬树桩极致火力教学
+class Dominator_4_3 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_4_3();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
+// 紫卡传奇第 4 关（4-4）专属 Scary 大人：地刺王双倍穿透扎伤 + 高坚果防线教学
+class Dominator_4_4 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_4_4();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
+// 紫卡传奇第 5 关（4-5）专属 Scary 大人：忧郁菇（曾哥）+ 大蒜经典「蒜曾阵」教学
+class Dominator_4_5 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_4_5();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
+// 紫卡传奇第 6 关（4-6）专属 Scary 大人：魅惑菇策反橄榄球 + 全 28 种植物紫卡总决战
+class Dominator_4_6 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_4_6();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
+// 泳池派对第 1 关（5-1）专属 Scary 大人：6 路海陆地形 + 睡莲双层种植 + 鸭子僵尸教学
+class Dominator_5_1 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_5_1();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
+// 泳池派对第 2 关（5-2）专属 Scary 大人：缠绕水草水底秒杀 + 潜水僵尸潜行克制教学
+class Dominator_5_2 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_5_2();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
+// 泳池派对第 3 关（5-3）专属 Scary 大人：暗夜 6 路泳池 + 海蘑菇免费守水 + 海豚骑士越障决战
+class Dominator_5_3 : public Dominator
+{
+    Q_OBJECT
+public:
+    Dominator_5_3();
+protected:
+    void waveEvent() override;
+    void btnEvent() override;
+};
+
 class Dominator_2 : public Dominator
 {
     Q_OBJECT

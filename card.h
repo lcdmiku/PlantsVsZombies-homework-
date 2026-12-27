@@ -25,6 +25,23 @@ enum class PlantType{
     FUMESHROOM,
     ICESHROOM,
     DOOMSHROOM,
+    SQUASH,
+    THREEPEATER,
+    JALAPENO,
+    TORCHWOOD,
+    SPIKEWEED,
+    TALLNUT,
+    STARFRUIT,
+    SPLITPEA,
+    GARLIC,
+    TWINSUNFLOWER,
+    GATLINGPEA,
+    SPIKEROCK,
+    GLOOMSHROOM,
+    HYPNOSHROOM,
+    LILYPAD,
+    TANGLEKELP,
+    SEASHROOM,
     None//None可以用来计数
 };
 

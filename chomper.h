@@ -14,10 +14,16 @@ class Chomper : public Plant
 
     static constexpr int DIGEST_DURATION_MS = 25000; // 消化时长 25s
     static constexpr qreal BITE_RANGE_X = 130.0;     // 前方约 1.5 格
+    // Chomper.gif 为 130x114，本体偏左下方，微调使其稳稳居中在草坪格中央
+    static constexpr qreal DRAW_OFFSET_X = 18.0;
+    static constexpr qreal DRAW_OFFSET_Y = -12.0;
 
 public:
     explicit Chomper(QGraphicsObject *parent = nullptr);
     ~Chomper() override;
+
+    QRectF boundingRect() const override;
+    void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
 
 protected:
     void plantAction() override;

@@ -39,6 +39,9 @@ enum class ZombieType{
     ConeZombie,
     FootballZombie,
     Zomboni,
+    DuckyTubeZombie,
+    SnorkelZombie,
+    DolphinRiderZombie,
     None,
 };
 

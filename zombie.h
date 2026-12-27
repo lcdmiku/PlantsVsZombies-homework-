@@ -26,6 +26,11 @@ public:
     void setSpeed(double rate,int duration);
     void freeze(int freezeMs, int slowAfterMs); // 寒冰菇全屏冻结：完全定身 + 脚底冰块，解冻后减速
     void setSlow(bool slow); // 设置是否减速
+    void divertLane();       // 大蒜触发：被迫换道至相邻上下行
+    void hypnotize();        // 魅惑菇触发：策反为友军并掉头向右攻击敌方僵尸
+    bool isHypnotized() const { return hypnotized; }
+    virtual bool isSubmerged() const { return false; }
+    int getAttackPower() const { return attackPower; }
     void changeRow(enum Direction dir);
     //
     //给外界的信息
@@ -62,6 +67,11 @@ protected:
     int slowEffect;//减速效果
     bool isSlowed = false; // 是否处于护眼模式减速状态
     bool isFrozen = false; // 是否处于寒冰菇完全冻结状态
+    bool isDiverting = false; // 是否正在因大蒜改道
+    bool hypnotized = false;  // 是否已被魅惑菇策反
+    QTimer *hypnoTimer = nullptr;
+    bool hypnoTimerWasActive = false;
+    int hypnoBiteCooldown = 0;
     QGraphicsPixmapItem *iceTrapItem = nullptr;
 
 

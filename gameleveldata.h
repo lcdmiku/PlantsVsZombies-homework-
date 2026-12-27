@@ -30,6 +30,7 @@ public:
     QList<int> mowerRow;//各行小推车情况
     QList<int> zombieRows;//允许刷新僵尸的行索引（如 1 路草坪仅 {2}，3 路 {1,2,3}，5 路 {0..4}）
     QString backgroundImage;//背景图片路径
+    bool isPool = false;//是否为 6 行泳池关卡（行 0/1 陆地, 行 2/3 水池, 行 4/5 陆地）
     bool hasShovel;//是否有shovel
     int maxSelectedCards;//最大可选择卡片数
     QList<QList<int>> map;//记录地图 0：普通绿地  1：无法种植 2：水池 3：屋顶类需要花盆才能种植的地方 。。。
@@ -42,6 +43,7 @@ public:
     QList<int> waveDuration;//每一波持续时间/s
     QList<int> largeWaveFlag;//“即将有大批僵尸进攻”（幻听），表示比较大的wave的序号
     QList<int> waveTotWeight;//该波总权重
+    void expandToTwoFlagPacing();//将 6 波双旗主力关自动展开为原版 10 波双旗长流程（约 5.5 分钟）
     void waveTotWeightInit();
     QList<int> waveLimits;//存储每波的强度上限
     // QPair<QList<int>, QList<int> > flagToSumNum;
@@ -148,6 +150,91 @@ class GameLevelData_2_6: public GameLevelData
 {
 public:
     GameLevelData_2_6();
+};
+class GameLevelData_3_1: public GameLevelData
+{
+public:
+    GameLevelData_3_1();
+};
+class GameLevelData_3_2: public GameLevelData
+{
+public:
+    GameLevelData_3_2();
+};
+class GameLevelData_3_3: public GameLevelData
+{
+public:
+    GameLevelData_3_3();
+};
+class GameLevelData_3_4: public GameLevelData
+{
+public:
+    GameLevelData_3_4();
+};
+class GameLevelData_3_5: public GameLevelData
+{
+public:
+    GameLevelData_3_5();
+};
+class GameLevelData_3_6: public GameLevelData
+{
+public:
+    GameLevelData_3_6();
+};
+class GameLevelData_3_7: public GameLevelData
+{
+public:
+    GameLevelData_3_7();
+};
+class GameLevelData_3_8: public GameLevelData
+{
+public:
+    GameLevelData_3_8();
+};
+class GameLevelData_4_1: public GameLevelData
+{
+public:
+    GameLevelData_4_1();
+};
+class GameLevelData_4_2: public GameLevelData
+{
+public:
+    GameLevelData_4_2();
+};
+class GameLevelData_4_3: public GameLevelData
+{
+public:
+    GameLevelData_4_3();
+};
+class GameLevelData_4_4: public GameLevelData
+{
+public:
+    GameLevelData_4_4();
+};
+class GameLevelData_4_5: public GameLevelData
+{
+public:
+    GameLevelData_4_5();
+};
+class GameLevelData_4_6: public GameLevelData
+{
+public:
+    GameLevelData_4_6();
+};
+class GameLevelData_5_1: public GameLevelData
+{
+public:
+    GameLevelData_5_1();
+};
+class GameLevelData_5_2: public GameLevelData
+{
+public:
+    GameLevelData_5_2();
+};
+class GameLevelData_5_3: public GameLevelData
+{
+public:
+    GameLevelData_5_3();
 };
 class GameLevelData_1: public GameLevelData
 {

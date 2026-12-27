@@ -76,6 +76,19 @@ void Chomper::plantAction()
     // 攻击与消化逻辑由 m_detectTimer 与 digestTimer 驱动
 }
 
+QRectF Chomper::boundingRect() const
+{
+    return QRectF(-65.0 + DRAW_OFFSET_X, -57.0 + DRAW_OFFSET_Y, 130.0, 114.0);
+}
+
+void Chomper::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget)
+{
+    painter->save();
+    painter->translate(DRAW_OFFSET_X, DRAW_OFFSET_Y);
+    Plant::paint(painter, option, widget);
+    painter->restore();
+}
+
 void Chomper::GamePause()
 {
     Plant::GamePause();

@@ -23,6 +23,23 @@
 #include"fumeshroom.h"
 #include"iceshroom.h"
 #include"doomshroom.h"
+#include"squash.h"
+#include"threepeater.h"
+#include"jalapeno.h"
+#include"torchwood.h"
+#include"spikeweed.h"
+#include"tallnut.h"
+#include"starfruit.h"
+#include"splitpea.h"
+#include"garlic.h"
+#include"twinsunflower.h"
+#include"gatlingpea.h"
+#include"spikerock.h"
+#include"gloomshroom.h"
+#include"hypnoshroom.h"
+#include"lilypad.h"
+#include"tanglekelp.h"
+#include"seashroom.h"
 #include<QGraphicsSceneDragDropEvent>
 #include<QGraphicsSceneMouseEvent>
 
@@ -45,6 +62,7 @@ class PlantArea:public MyObject
 
     QGraphicsPixmapItem *bg;
     Plant *Myplant;
+    LilyPad *lilyPad = nullptr;
 
 
 
@@ -54,7 +72,7 @@ class PlantArea:public MyObject
     void dealLandType();
 public:
 
-    explicit PlantArea(int row,int col,enum LandType landType = LandType::Nomal);
+    explicit PlantArea(int row,int col,enum LandType landType = LandType::Nomal, int cellHeight = 94);
     // 必须实现的虚函数
     QRectF boundingRect() const override;
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
@@ -65,6 +83,8 @@ public:
     int c(){return col;}
     //
     bool checkEmpty(){return isEmpty;}
+    bool canPlant(enum PlantType plantType) const;
+    bool hasLilyPad() const { return lilyPad != nullptr; }
     bool removePlant();
     //设置该地方是否能种,以及覆盖物
     void setPlantable(bool plantable,QString coverage);

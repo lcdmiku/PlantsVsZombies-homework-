@@ -71,7 +71,55 @@ QList<ZombieType> GameLevelData::zombieExtract(int currWave){
     }
     return res;
 }
+void GameLevelData::expandToTwoFlagPacing(){
+    // 原版 2 面旗 10 波节奏（波 0 开场发育 + 波 1~9 共 9 波，波 5 / 波 9 双大波，总时长约 5 分 26 秒）
+    // 让玩家有充足的中盘时间构建出完整心仪阵容，再在最终大波中火力全开清屏
+    const QList<int> srcLimits = waveLimits;
+    if (srcLimits.size() != 6) return;
+
+    const int w1 = srcLimits[1];
+    const int w2 = srcLimits[2];
+    const int w3 = srcLimits[3];
+    const int w4 = srcLimits[4];
+    const int w5 = srcLimits[5];
+
+    // 10 波映射自原 6 波模板的权重索引：0->0, 1->1, 2->1, 3->2, 4->2, 5->3(大波1), 6->4, 7->4, 8->4, 9->5(大波2)
+    static const int kSrcIdx[10] = { 0, 1, 1, 2, 2, 3, 4, 4, 4, 5 };
+
+    waveNum = 10;
+    waveDuration = { 20, 28, 30, 32, 32, 38, 34, 34, 36, 42 };
+    waveLimits = {
+        0,
+        qMax(1, w1 - 1),
+        w1,
+        w2,
+        w2 + 1,
+        w3,
+        qMax(w2, w4 - 2),
+        w4,
+        w4 + 2,
+        w5 + 3
+    };
+    largeWaveFlag = { 5, 9 };
+    waveTotWeight = QList<int>(waveNum, 0);
+
+    for (ZombieData &zd : zombieData) {
+        if (zd.waveWeight.size() == 6) {
+            QList<int> expanded;
+            expanded.reserve(10);
+            for (int i = 0; i < 10; ++i) {
+                expanded.append(zd.waveWeight[kSrcIdx[i]]);
+            }
+            zd.waveWeight = expanded;
+        }
+    }
+}
+
 void GameLevelData::waveTotWeightInit(){
+    // 1-6 及之后的全部双旗主力冒险关（非考核 Boss 关）自动展开为原版 10 波双旗长流程
+    if (!hasBossWave && waveNum == 6 && largeWaveFlag == QList<int>({3, 5}) && eName.toInt() >= 6) {
+        expandToTwoFlagPacing();
+    }
     if(waveTotWeight.size() != waveNum){
         qDebug()<<"GameLevelData::waveTotWeightInit:waveTotWeight.size() != waveNum";
         return;
@@ -322,25 +370,25 @@ GameLevelData_1_6::GameLevelData_1_6()
     eName = "6";
     cName = QString("1-6 寒冰突击");
     pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea" };
-    initialSun = 50;
-    sunProb = 7;
+    initialSun = 75;
+    sunProb = 10;
     backgroundImage = ":/res/GameRes/images/interface/background1.jpg";
     hasShovel = true;
     mowerRow = { 1, 1, 1, 1, 1, 0 };
     zombieRows = { 0, 1, 2, 3, 4 };
     map = QList<QList<int>>(5, QList<int>(9, 0));
 
-    waveNum = 6; // 波 2 起引入铁栅门僵尸（橄榄球留到 1-7 末波再登场，平滑难度，总强度 51）
+    waveNum = 6; // 原版 1-6 节奏：波 1 仅普通+路障安心发育，波 2 起引入铁栅门/铁桶（总强度 34）
     hasBossWave = false;
     waveTotWeight = QList<int>(waveNum, 0);
-    waveDuration = { 18, 28, 34, 36, 36, 38 };
-    waveLimits = { 0, 3, 6, 11, 13, 18 };
+    waveDuration = { 20, 32, 34, 38, 38, 40 };
+    waveLimits = { 0, 2, 4, 7, 9, 12 };
     largeWaveFlag = { 3, 5 };
     zombieData = {
-        { ZombieType::NormalZombie, 1, { 0, 65, 45, 35, 35, 30 } },
-        { ZombieType::ConeZombie,   2, { 0, 35, 30, 30, 25, 25 } },
-        { ZombieType::BucketZombie, 3, { 0,  0, 10, 15, 20, 20 } },
-        { ZombieType::ScreenZombie, 3, { 0,  0, 15, 20, 20, 25 } }
+        { ZombieType::NormalZombie, 1, { 0, 75, 55, 45, 40, 35 } },
+        { ZombieType::ConeZombie,   2, { 0, 25, 30, 30, 30, 30 } },
+        { ZombieType::BucketZombie, 3, { 0,  0,  5, 10, 15, 15 } },
+        { ZombieType::ScreenZombie, 3, { 0,  0, 10, 15, 15, 20 } }
     };
     waveTotWeightInit();
 
@@ -358,26 +406,26 @@ GameLevelData_1_7::GameLevelData_1_7()
     eName = "7";
     cName = QString("1-7 大嘴盛宴");
     pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper" };
-    initialSun = 50;
-    sunProb = 7;
+    initialSun = 75;
+    sunProb = 10;
     backgroundImage = ":/res/GameRes/images/interface/background1.jpg";
     hasShovel = true;
     mowerRow = { 1, 1, 1, 1, 1, 0 };
     zombieRows = { 0, 1, 2, 3, 4 };
     map = QList<QList<int>>(5, QList<int>(9, 0));
 
-    waveNum = 6; // 铁桶+铁栅门为主，波 4~5 首次引入橄榄球僵尸，大嘴花一口吞（总强度 63）
+    waveNum = 6; // 波 1 仅普通+路障发育，波 4~5 少量橄榄球给大嘴花一口吞（总强度 39）
     hasBossWave = false;
     waveTotWeight = QList<int>(waveNum, 0);
-    waveDuration = { 18, 28, 34, 38, 38, 40 };
-    waveLimits = { 0, 4, 8, 13, 16, 22 };
+    waveDuration = { 20, 32, 34, 38, 38, 40 };
+    waveLimits = { 0, 2, 5, 8, 10, 14 };
     largeWaveFlag = { 3, 5 };
     zombieData = {
-        { ZombieType::NormalZombie,   1, { 0, 50, 35, 25, 25, 20 } },
-        { ZombieType::ConeZombie,     2, { 0, 35, 30, 25, 20, 20 } },
-        { ZombieType::BucketZombie,   3, { 0, 15, 20, 25, 25, 25 } },
-        { ZombieType::ScreenZombie,   3, { 0,  0, 15, 25, 20, 20 } },
-        { ZombieType::FootballZombie, 4, { 0,  0,  0,  0, 10, 15 } }
+        { ZombieType::NormalZombie,   1, { 0, 70, 50, 40, 35, 30 } },
+        { ZombieType::ConeZombie,     2, { 0, 30, 30, 25, 25, 25 } },
+        { ZombieType::BucketZombie,   3, { 0,  0, 10, 20, 20, 20 } },
+        { ZombieType::ScreenZombie,   3, { 0,  0, 10, 15, 15, 15 } },
+        { ZombieType::FootballZombie, 4, { 0,  0,  0,  0,  5, 10 } }
     };
     waveTotWeightInit();
 
@@ -395,26 +443,26 @@ GameLevelData_1_8::GameLevelData_1_8()
     eName = "8";
     cName = QString("1-8 双倍火力");
     pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater" };
-    initialSun = 50;
-    sunProb = 7;
+    initialSun = 100;
+    sunProb = 11;
     backgroundImage = ":/res/GameRes/images/interface/background1.jpg";
     hasShovel = true;
     mowerRow = { 1, 1, 1, 1, 1, 0 };
     zombieRows = { 0, 1, 2, 3, 4 };
     map = QList<QList<int>>(5, QList<int>(9, 0));
 
-    waveNum = 6; // 全 5 种常规僵尸双大波收官，自然衔接考核 1（总强度 77）
+    waveNum = 6; // 白天收官双大波，前期平稳发育，中后期展示双发射手火力（总强度 45）
     hasBossWave = false;
     waveTotWeight = QList<int>(waveNum, 0);
-    waveDuration = { 18, 30, 34, 38, 38, 40 };
-    waveLimits = { 0, 5, 10, 16, 20, 26 };
+    waveDuration = { 20, 32, 34, 38, 38, 42 };
+    waveLimits = { 0, 3, 5, 9, 12, 16 };
     largeWaveFlag = { 3, 5 };
     zombieData = {
-        { ZombieType::NormalZombie,   1, { 0, 40, 25, 20, 20, 15 } },
-        { ZombieType::ConeZombie,     2, { 0, 35, 25, 20, 15, 15 } },
-        { ZombieType::BucketZombie,   3, { 0, 15, 20, 25, 25, 25 } },
-        { ZombieType::ScreenZombie,   3, { 0, 10, 20, 20, 20, 25 } },
-        { ZombieType::FootballZombie, 4, { 0,  0, 10, 15, 20, 20 } }
+        { ZombieType::NormalZombie,   1, { 0, 65, 45, 35, 30, 25 } },
+        { ZombieType::ConeZombie,     2, { 0, 35, 30, 25, 25, 25 } },
+        { ZombieType::BucketZombie,   3, { 0,  0, 15, 20, 20, 20 } },
+        { ZombieType::ScreenZombie,   3, { 0,  0, 10, 15, 15, 15 } },
+        { ZombieType::FootballZombie, 4, { 0,  0,  0,  5, 10, 15 } }
     };
     waveTotWeightInit();
 
@@ -432,7 +480,7 @@ GameLevelData_2_1::GameLevelData_2_1()
     eName = "9";
     cName = QString("2-1 暗夜初临");
     pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater", "PuffShroom" };
-    initialSun = 50;
+    initialSun = 75;
     sunProb = 0; // 黑夜核心机制：天上不再掉落阳光！
     backgroundImage = ":/res/GameRes/images/interface/background2.jpg";
     backgroundMusic = "qrc:/res/GameRes/audio/Look_up_at_the_Sky.mp3";
@@ -441,11 +489,11 @@ GameLevelData_2_1::GameLevelData_2_1()
     zombieRows = { 0, 1, 2, 3, 4 };
     map = QList<QList<int>>(5, QList<int>(9, 0));
 
-    waveNum = 5; // 波 0 开场 + 波 1~4 四波（原版 2-1 节奏：普通 + 路障，总强度 24）
+    waveNum = 5; // 原版 2-1 节奏：新章节回调，普通 + 路障（总强度 18）
     hasBossWave = false;
     waveTotWeight = QList<int>(waveNum, 0);
-    waveDuration = { 18, 28, 32, 34, 34 };
-    waveLimits = { 0, 2, 4, 7, 11 };
+    waveDuration = { 20, 30, 32, 34, 36 };
+    waveLimits = { 0, 2, 3, 5, 8 };
     largeWaveFlag = { 4 };
     zombieData = {
         { ZombieType::NormalZombie, 1, { 0, 85, 70, 60, 55 } },
@@ -467,7 +515,7 @@ GameLevelData_2_2::GameLevelData_2_2()
     eName = "10";
     cName = QString("2-2 菌光初现");
     pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater", "PuffShroom", "SunShroom" };
-    initialSun = 50;
+    initialSun = 75;
     sunProb = 0; // 黑夜无天降阳光
     backgroundImage = ":/res/GameRes/images/interface/background2.jpg";
     backgroundMusic = "qrc:/res/GameRes/audio/Look_up_at_the_Sky.mp3";
@@ -476,16 +524,16 @@ GameLevelData_2_2::GameLevelData_2_2()
     zombieRows = { 0, 1, 2, 3, 4 };
     map = QList<QList<int>>(5, QList<int>(9, 0));
 
-    waveNum = 6; // 波 0 开场 + 波 1~5 五波，波 3 / 波 5 双大波（总强度 42）
+    waveNum = 6; // 波 1 仅普通+路障，波 2 起零星铁桶（总强度 31）
     hasBossWave = false;
     waveTotWeight = QList<int>(waveNum, 0);
-    waveDuration = { 18, 28, 32, 36, 36, 38 };
-    waveLimits = { 0, 2, 5, 9, 11, 15 };
+    waveDuration = { 20, 32, 34, 36, 36, 38 };
+    waveLimits = { 0, 2, 4, 6, 8, 11 };
     largeWaveFlag = { 3, 5 };
     zombieData = {
-        { ZombieType::NormalZombie, 1, { 0, 70, 55, 45, 45, 40 } },
-        { ZombieType::ConeZombie,   2, { 0, 30, 30, 35, 35, 35 } },
-        { ZombieType::BucketZombie, 3, { 0,  0, 15, 20, 20, 25 } }
+        { ZombieType::NormalZombie, 1, { 0, 75, 60, 50, 45, 40 } },
+        { ZombieType::ConeZombie,   2, { 0, 25, 30, 35, 35, 35 } },
+        { ZombieType::BucketZombie, 3, { 0,  0, 10, 15, 20, 25 } }
     };
     waveTotWeightInit();
 
@@ -503,7 +551,7 @@ GameLevelData_2_3::GameLevelData_2_3()
     eName = "11";
     cName = QString("2-3 毒雾穿透");
     pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater", "PuffShroom", "SunShroom", "FumeShroom" };
-    initialSun = 50;
+    initialSun = 100;
     sunProb = 0; // 黑夜无天降阳光
     backgroundImage = ":/res/GameRes/images/interface/background2.jpg";
     backgroundMusic = "qrc:/res/GameRes/audio/Look_up_at_the_Sky.mp3";
@@ -512,17 +560,17 @@ GameLevelData_2_3::GameLevelData_2_3()
     zombieRows = { 0, 1, 2, 3, 4 };
     map = QList<QList<int>>(5, QList<int>(9, 0));
 
-    waveNum = 6; // 波 0 开场 + 波 1~5 五波，波 3 / 波 5 双大波（铁栅门为主力，总强度 57）
+    waveNum = 6; // 波 1 无铁门安心发育，波 2 起上铁栅门给大喷菇穿透（总强度 35）
     hasBossWave = false;
     waveTotWeight = QList<int>(waveNum, 0);
-    waveDuration = { 18, 28, 34, 38, 36, 40 };
-    waveLimits = { 0, 3, 7, 12, 15, 20 };
+    waveDuration = { 20, 32, 34, 38, 38, 40 };
+    waveLimits = { 0, 2, 4, 7, 9, 13 };
     largeWaveFlag = { 3, 5 };
     zombieData = {
-        { ZombieType::NormalZombie, 1, { 0, 55, 35, 25, 25, 20 } },
+        { ZombieType::NormalZombie, 1, { 0, 70, 45, 35, 30, 25 } },
         { ZombieType::ConeZombie,   2, { 0, 30, 25, 25, 20, 20 } },
-        { ZombieType::BucketZombie, 3, { 0,  0, 10, 15, 20, 20 } },
-        { ZombieType::ScreenZombie, 3, { 0, 15, 30, 35, 35, 40 } }
+        { ZombieType::BucketZombie, 3, { 0,  0,  5, 10, 15, 15 } },
+        { ZombieType::ScreenZombie, 3, { 0,  0, 25, 30, 35, 40 } }
     };
     waveTotWeightInit();
 
@@ -540,7 +588,7 @@ GameLevelData_2_4::GameLevelData_2_4()
     eName = "12";
     cName = QString("2-4 胆小狙击");
     pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater", "PuffShroom", "SunShroom", "FumeShroom", "ScaredyShroom" };
-    initialSun = 50;
+    initialSun = 100;
     sunProb = 0; // 黑夜无天降阳光
     backgroundImage = ":/res/GameRes/images/interface/background2.jpg";
     backgroundMusic = "qrc:/res/GameRes/audio/Look_up_at_the_Sky.mp3";
@@ -549,18 +597,18 @@ GameLevelData_2_4::GameLevelData_2_4()
     zombieRows = { 0, 1, 2, 3, 4 };
     map = QList<QList<int>>(5, QList<int>(9, 0));
 
-    waveNum = 6; // 波 0 开场 + 波 1~5 五波，波 3 / 波 5 双大波（总强度 63）
+    waveNum = 6; // 波 1 仅普通+路障，中后期平滑递增（总强度 39）
     hasBossWave = false;
     waveTotWeight = QList<int>(waveNum, 0);
-    waveDuration = { 18, 28, 34, 38, 38, 40 };
-    waveLimits = { 0, 4, 8, 13, 16, 22 };
+    waveDuration = { 20, 32, 34, 38, 38, 40 };
+    waveLimits = { 0, 2, 5, 8, 10, 14 };
     largeWaveFlag = { 3, 5 };
     zombieData = {
-        { ZombieType::NormalZombie,   1, { 0, 45, 30, 25, 20, 15 } },
-        { ZombieType::ConeZombie,     2, { 0, 35, 30, 20, 20, 20 } },
-        { ZombieType::BucketZombie,   3, { 0, 10, 20, 25, 25, 25 } },
-        { ZombieType::ScreenZombie,   3, { 0, 10, 20, 25, 25, 25 } },
-        { ZombieType::FootballZombie, 4, { 0,  0,  0,  5, 10, 15 } }
+        { ZombieType::NormalZombie,   1, { 0, 70, 45, 35, 30, 25 } },
+        { ZombieType::ConeZombie,     2, { 0, 30, 30, 25, 25, 25 } },
+        { ZombieType::BucketZombie,   3, { 0,  0, 15, 20, 20, 20 } },
+        { ZombieType::ScreenZombie,   3, { 0,  0, 10, 15, 20, 20 } },
+        { ZombieType::FootballZombie, 4, { 0,  0,  0,  5,  5, 10 } }
     };
     waveTotWeightInit();
 
@@ -578,7 +626,7 @@ GameLevelData_2_5::GameLevelData_2_5()
     eName = "13";
     cName = QString("2-5 极寒冻结");
     pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater", "PuffShroom", "SunShroom", "FumeShroom", "ScaredyShroom", "IceShroom" };
-    initialSun = 50;
+    initialSun = 100;
     sunProb = 0; // 黑夜无天降阳光
     backgroundImage = ":/res/GameRes/images/interface/background2.jpg";
     backgroundMusic = "qrc:/res/GameRes/audio/Look_up_at_the_Sky.mp3";
@@ -587,18 +635,18 @@ GameLevelData_2_5::GameLevelData_2_5()
     zombieRows = { 0, 1, 2, 3, 4 };
     map = QList<QList<int>>(5, QList<int>(9, 0));
 
-    waveNum = 6; // 波 0 开场 + 波 1~5 五波，波 3 / 波 5 双大波（总强度 71）
+    waveNum = 6; // 波 1 仅普通+路障，大波配寒冰菇控场（总强度 43）
     hasBossWave = false;
     waveTotWeight = QList<int>(waveNum, 0);
-    waveDuration = { 18, 28, 34, 38, 38, 40 };
-    waveLimits = { 0, 4, 9, 15, 18, 25 };
+    waveDuration = { 20, 32, 34, 38, 38, 40 };
+    waveLimits = { 0, 3, 5, 9, 11, 15 };
     largeWaveFlag = { 3, 5 };
     zombieData = {
-        { ZombieType::NormalZombie,   1, { 0, 40, 25, 20, 15, 15 } },
-        { ZombieType::ConeZombie,     2, { 0, 35, 25, 20, 20, 15 } },
-        { ZombieType::BucketZombie,   3, { 0, 15, 20, 20, 20, 25 } },
-        { ZombieType::ScreenZombie,   3, { 0, 10, 20, 20, 25, 20 } },
-        { ZombieType::FootballZombie, 4, { 0,  0, 10, 20, 20, 25 } }
+        { ZombieType::NormalZombie,   1, { 0, 65, 45, 35, 30, 25 } },
+        { ZombieType::ConeZombie,     2, { 0, 35, 30, 25, 25, 20 } },
+        { ZombieType::BucketZombie,   3, { 0,  0, 15, 20, 20, 20 } },
+        { ZombieType::ScreenZombie,   3, { 0,  0, 10, 15, 15, 20 } },
+        { ZombieType::FootballZombie, 4, { 0,  0,  0,  5, 10, 15 } }
     };
     waveTotWeightInit();
 
@@ -617,7 +665,7 @@ GameLevelData_2_6::GameLevelData_2_6()
     cName = QString("2-6 终焉核爆");
     pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater",
               "PuffShroom", "SunShroom", "FumeShroom", "ScaredyShroom", "IceShroom", "DoomShroom" };
-    initialSun = 75;
+    initialSun = 125;
     sunProb = 0; // 黑夜无天降阳光
     backgroundImage = ":/res/GameRes/images/interface/background2.jpg";
     backgroundMusic = "qrc:/res/GameRes/audio/Look_up_at_the_Sky.mp3";
@@ -626,27 +674,740 @@ GameLevelData_2_6::GameLevelData_2_6()
     zombieRows = { 0, 1, 2, 3, 4 };
     map = QList<QList<int>>(5, QList<int>(9, 0));
 
-    waveNum = 6; // 波 0 开场 + 波 1~5 五波，波 3 / 波 5 双大波高潮（总强度 88）
+    waveNum = 6; // 黑夜收官核爆战：前期平稳，大波爽快清屏（总强度 50）
     hasBossWave = false;
     waveTotWeight = QList<int>(waveNum, 0);
-    waveDuration = { 18, 28, 34, 38, 38, 42 };
-    waveLimits = { 0, 5, 11, 18, 22, 32 };
+    waveDuration = { 20, 32, 34, 38, 38, 42 };
+    waveLimits = { 0, 3, 6, 10, 13, 18 };
     largeWaveFlag = { 3, 5 };
     zombieData = {
-        { ZombieType::NormalZombie,   1, { 0, 35, 20, 15, 15, 10 } },
-        { ZombieType::ConeZombie,     2, { 0, 30, 20, 20, 15, 15 } },
-        { ZombieType::BucketZombie,   3, { 0, 20, 25, 25, 25, 25 } },
-        { ZombieType::ScreenZombie,   3, { 0, 15, 20, 20, 20, 25 } },
-        { ZombieType::FootballZombie, 4, { 0,  0, 15, 20, 25, 25 } }
+        { ZombieType::NormalZombie,   1, { 0, 65, 40, 30, 25, 20 } },
+        { ZombieType::ConeZombie,     2, { 0, 35, 30, 25, 20, 20 } },
+        { ZombieType::BucketZombie,   3, { 0,  0, 15, 20, 25, 25 } },
+        { ZombieType::ScreenZombie,   3, { 0,  0, 10, 15, 15, 20 } },
+        { ZombieType::FootballZombie, 4, { 0,  0,  5, 10, 15, 15 } }
     };
     waveTotWeightInit();
-    // 黑夜章节圆满收官：通关掉落金奖杯，无缝进入最终 3 个考核 Boss 关
+
+    // 通关掉落窝瓜卡牌（原版经典语录），衔接第三章进阶草坪 3-1
+    rewardPlantImg = ":/res/GameRes/images/Squash.png";
+    rewardPlantName = QString("窝瓜");
+    rewardPlantDesc = QString("窝瓜会压扁第一个接近它的僵尸。");
+    rewardPlantCost = 50;
+}
+
+// 进阶草坪第 1 关（3-1）：50 阳光窝瓜秒杀重甲实战，通关解锁三线射手
+GameLevelData_3_1::GameLevelData_3_1()
+{
+    dominator = new Dominator_3_1();
+    eName = "15";
+    cName = QString("3-1 窝瓜重击");
+    pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater",
+              "PuffShroom", "SunShroom", "FumeShroom", "ScaredyShroom", "IceShroom", "DoomShroom", "Squash" };
+    initialSun = 100;
+    sunProb = 12;
+    backgroundImage = ":/res/GameRes/images/interface/background1.jpg";
+    backgroundMusic = "qrc:/res/GameRes/audio/UraniwaNi.mp3";
+    hasShovel = true;
+    mowerRow = { 1, 1, 1, 1, 1, 0 };
+    zombieRows = { 0, 1, 2, 3, 4 };
+    map = QList<QList<int>>(5, QList<int>(9, 0));
+
+    waveNum = 6; // 第三章开篇回调：波 1 安心种向日葵，波 2 起零星铁桶/橄榄球给窝瓜砸（总强度 39）
+    hasBossWave = false;
+    waveTotWeight = QList<int>(waveNum, 0);
+    waveDuration = { 20, 32, 34, 38, 38, 42 };
+    waveLimits = { 0, 2, 5, 8, 10, 14 };
+    largeWaveFlag = { 3, 5 };
+    zombieData = {
+        { ZombieType::NormalZombie,   1, { 0, 70, 45, 35, 30, 25 } },
+        { ZombieType::ConeZombie,     2, { 0, 30, 25, 25, 25, 20 } },
+        { ZombieType::BucketZombie,   3, { 0,  0, 15, 20, 20, 25 } },
+        { ZombieType::ScreenZombie,   3, { 0,  0,  5, 10, 10, 15 } },
+        { ZombieType::FootballZombie, 4, { 0,  0, 10, 10, 15, 15 } }
+    };
+    waveTotWeightInit();
+
+    // 通关掉落三线射手卡牌（原版经典语录）
+    rewardPlantImg = ":/res/GameRes/images/Threepeater.png";
+    rewardPlantName = QString("三线射手");
+    rewardPlantDesc = QString("三线射手可以在三条线上同时射出豌豆。");
+    rewardPlantCost = 325;
+}
+
+// 进阶草坪第 2 关（3-2）：三线射手多路火力覆盖实战，通关解锁火爆辣椒
+GameLevelData_3_2::GameLevelData_3_2()
+{
+    dominator = new Dominator_3_2();
+    eName = "16";
+    cName = QString("3-2 三线齐发");
+    pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater",
+              "PuffShroom", "SunShroom", "FumeShroom", "ScaredyShroom", "IceShroom", "DoomShroom", "Squash", "Threepeater" };
+    initialSun = 125;
+    sunProb = 14;
+    backgroundImage = ":/res/GameRes/images/interface/background1.jpg";
+    backgroundMusic = "qrc:/res/GameRes/audio/UraniwaNi.mp3";
+    hasShovel = true;
+    mowerRow = { 1, 1, 1, 1, 1, 0 };
+    zombieRows = { 0, 1, 2, 3, 4 };
+    map = QList<QList<int>>(5, QList<int>(9, 0));
+
+    waveNum = 6; // 前期从容攒钱买三线射手，中后期多路齐压（总强度 42）
+    hasBossWave = false;
+    waveTotWeight = QList<int>(waveNum, 0);
+    waveDuration = { 20, 32, 34, 38, 38, 42 };
+    waveLimits = { 0, 2, 5, 9, 11, 15 };
+    largeWaveFlag = { 3, 5 };
+    zombieData = {
+        { ZombieType::NormalZombie,   1, { 0, 65, 45, 35, 30, 25 } },
+        { ZombieType::ConeZombie,     2, { 0, 35, 30, 25, 25, 20 } },
+        { ZombieType::BucketZombie,   3, { 0,  0, 15, 20, 20, 25 } },
+        { ZombieType::ScreenZombie,   3, { 0,  0, 10, 15, 15, 15 } },
+        { ZombieType::FootballZombie, 4, { 0,  0,  0,  5, 10, 15 } }
+    };
+    waveTotWeightInit();
+
+    // 通关掉落火爆辣椒卡牌（原版经典语录）
+    rewardPlantImg = ":/res/GameRes/images/Jalapeno.png";
+    rewardPlantName = QString("火爆辣椒");
+    rewardPlantDesc = QString("火爆辣椒能够摧毁一整条线上的僵尸。");
+    rewardPlantCost = 125;
+}
+
+// 进阶草坪第 3 关（3-3）：火爆辣椒整行焚烧救场实战，通关解锁火炬树桩
+GameLevelData_3_3::GameLevelData_3_3()
+{
+    dominator = new Dominator_3_3();
+    eName = "17";
+    cName = QString("3-3 烈焰清行");
+    pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater",
+              "PuffShroom", "SunShroom", "FumeShroom", "ScaredyShroom", "IceShroom", "DoomShroom", "Squash", "Threepeater", "Jalapeno" };
+    initialSun = 125;
+    sunProb = 13;
+    backgroundImage = ":/res/GameRes/images/interface/background1.jpg";
+    backgroundMusic = "qrc:/res/GameRes/audio/UraniwaNi.mp3";
+    hasShovel = true;
+    mowerRow = { 1, 1, 1, 1, 1, 0 };
+    zombieRows = { 0, 1, 2, 3, 4 };
+    map = QList<QList<int>>(5, QList<int>(9, 0));
+
+    waveNum = 6; // 波 1 平稳起步，大波留给火爆辣椒清行（总强度 47）
+    hasBossWave = false;
+    waveTotWeight = QList<int>(waveNum, 0);
+    waveDuration = { 20, 32, 34, 38, 38, 42 };
+    waveLimits = { 0, 3, 6, 10, 12, 16 };
+    largeWaveFlag = { 3, 5 };
+    zombieData = {
+        { ZombieType::NormalZombie,   1, { 0, 65, 40, 30, 25, 20 } },
+        { ZombieType::ConeZombie,     2, { 0, 35, 30, 25, 25, 20 } },
+        { ZombieType::BucketZombie,   3, { 0,  0, 15, 20, 20, 25 } },
+        { ZombieType::ScreenZombie,   3, { 0,  0, 10, 15, 15, 20 } },
+        { ZombieType::FootballZombie, 4, { 0,  0,  5, 10, 15, 15 } }
+    };
+    waveTotWeightInit();
+
+    // 通关掉落火炬树桩卡牌（原版经典语录）
+    rewardPlantImg = ":/res/GameRes/images/Torchwood.png";
+    rewardPlantName = QString("火炬树桩");
+    rewardPlantDesc = QString("穿过火炬树桩的豌豆将变成火球，造成两倍伤害。");
+    rewardPlantCost = 175;
+}
+
+// 进阶草坪第 4 关（3-4）：火炬树桩 + 豌豆/双发/三线火球组合实战，通关解锁地刺
+GameLevelData_3_4::GameLevelData_3_4()
+{
+    dominator = new Dominator_3_4();
+    eName = "18";
+    cName = QString("3-4 烈火豌豆");
+    pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater",
+              "PuffShroom", "SunShroom", "FumeShroom", "ScaredyShroom", "IceShroom", "DoomShroom", "Squash",
+              "Threepeater", "Jalapeno", "Torchwood" };
+    initialSun = 125;
+    sunProb = 13;
+    backgroundImage = ":/res/GameRes/images/interface/background1.jpg";
+    backgroundMusic = "qrc:/res/GameRes/audio/UraniwaNi.mp3";
+    hasShovel = true;
+    mowerRow = { 1, 1, 1, 1, 1, 0 };
+    zombieRows = { 0, 1, 2, 3, 4 };
+    map = QList<QList<int>>(5, QList<int>(9, 0));
+
+    waveNum = 6; // 波 1 平稳发育，中后期尽享火球溅射（总强度 49）
+    hasBossWave = false;
+    waveTotWeight = QList<int>(waveNum, 0);
+    waveDuration = { 20, 32, 34, 38, 38, 42 };
+    waveLimits = { 0, 3, 6, 10, 13, 17 };
+    largeWaveFlag = { 3, 5 };
+    zombieData = {
+        { ZombieType::NormalZombie,   1, { 0, 65, 40, 30, 25, 20 } },
+        { ZombieType::ConeZombie,     2, { 0, 35, 30, 25, 20, 20 } },
+        { ZombieType::BucketZombie,   3, { 0,  0, 15, 20, 25, 25 } },
+        { ZombieType::ScreenZombie,   3, { 0,  0, 10, 15, 15, 15 } },
+        { ZombieType::FootballZombie, 4, { 0,  0,  5, 10, 15, 20 } }
+    };
+    waveTotWeightInit();
+
+    // 通关掉落地刺卡牌（原版经典语录）
+    rewardPlantImg = ":/res/GameRes/images/Spikeweed.png";
+    rewardPlantName = QString("地刺");
+    rewardPlantDesc = QString("地刺可以扎破轮胎，并对踩到它的僵尸造成伤害。");
+    rewardPlantCost = 100;
+}
+
+// 进阶草坪第 5 关（3-5）：地刺 + 坚果荆棘陷阱实战，通关解锁高坚果
+GameLevelData_3_5::GameLevelData_3_5()
+{
+    dominator = new Dominator_3_5();
+    eName = "19";
+    cName = QString("3-5 荆棘陷阱");
+    pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater",
+              "PuffShroom", "SunShroom", "FumeShroom", "ScaredyShroom", "IceShroom", "DoomShroom", "Squash",
+              "Threepeater", "Jalapeno", "Torchwood", "Spikeweed" };
+    initialSun = 125;
+    sunProb = 13;
+    backgroundImage = ":/res/GameRes/images/interface/background1.jpg";
+    backgroundMusic = "qrc:/res/GameRes/audio/UraniwaNi.mp3";
+    hasShovel = true;
+    mowerRow = { 1, 1, 1, 1, 1, 0 };
+    zombieRows = { 0, 1, 2, 3, 4 };
+    map = QList<QList<int>>(5, QList<int>(9, 0));
+
+    waveNum = 6; // 波 1 平稳发育，中后期铁门与铁桶给地刺扎脚（总强度 51）
+    hasBossWave = false;
+    waveTotWeight = QList<int>(waveNum, 0);
+    waveDuration = { 20, 32, 34, 38, 38, 42 };
+    waveLimits = { 0, 3, 6, 11, 13, 18 };
+    largeWaveFlag = { 3, 5 };
+    zombieData = {
+        { ZombieType::NormalZombie,   1, { 0, 65, 40, 30, 25, 20 } },
+        { ZombieType::ConeZombie,     2, { 0, 35, 25, 20, 20, 15 } },
+        { ZombieType::BucketZombie,   3, { 0,  0, 15, 20, 20, 25 } },
+        { ZombieType::ScreenZombie,   3, { 0,  0, 15, 20, 20, 25 } },
+        { ZombieType::FootballZombie, 4, { 0,  0,  5, 10, 15, 15 } }
+    };
+    waveTotWeightInit();
+
+    // 通关掉落高坚果卡牌（原版经典语录）
+    rewardPlantImg = ":/res/GameRes/images/TallNut.png";
+    rewardPlantName = QString("高坚果");
+    rewardPlantDesc = QString("高坚果是重型壁垒植物，而且不会被跳过。");
+    rewardPlantCost = 125;
+}
+
+// 进阶草坪第 6 关（3-6）：高坚果铜墙铁壁抗橄榄球冲锋实战，通关解锁杨桃
+GameLevelData_3_6::GameLevelData_3_6()
+{
+    dominator = new Dominator_3_6();
+    eName = "20";
+    cName = QString("3-6 铜墙铁壁");
+    pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater",
+              "PuffShroom", "SunShroom", "FumeShroom", "ScaredyShroom", "IceShroom", "DoomShroom", "Squash",
+              "Threepeater", "Jalapeno", "Torchwood", "Spikeweed", "TallNut" };
+    initialSun = 125;
+    sunProb = 13;
+    backgroundImage = ":/res/GameRes/images/interface/background1.jpg";
+    backgroundMusic = "qrc:/res/GameRes/audio/UraniwaNi.mp3";
+    hasShovel = true;
+    mowerRow = { 1, 1, 1, 1, 1, 0 };
+    zombieRows = { 0, 1, 2, 3, 4 };
+    map = QList<QList<int>>(5, QList<int>(9, 0));
+
+    waveNum = 6; // 波 1 仅普通+路障，中后期铁桶与橄榄球考验高坚果壁垒（总强度 54）
+    hasBossWave = false;
+    waveTotWeight = QList<int>(waveNum, 0);
+    waveDuration = { 20, 32, 34, 38, 38, 42 };
+    waveLimits = { 0, 3, 7, 11, 14, 19 };
+    largeWaveFlag = { 3, 5 };
+    zombieData = {
+        { ZombieType::NormalZombie,   1, { 0, 65, 35, 25, 20, 20 } },
+        { ZombieType::ConeZombie,     2, { 0, 35, 25, 20, 20, 15 } },
+        { ZombieType::BucketZombie,   3, { 0,  0, 15, 20, 25, 25 } },
+        { ZombieType::ScreenZombie,   3, { 0,  0, 10, 15, 15, 15 } },
+        { ZombieType::FootballZombie, 4, { 0,  0, 15, 20, 20, 25 } }
+    };
+    waveTotWeightInit();
+
+    // 通关掉落杨桃卡牌（原版经典语录）
+    rewardPlantImg = ":/res/GameRes/images/Starfruit.png";
+    rewardPlantName = QString("杨桃");
+    rewardPlantDesc = QString("杨桃可以向五个方向发射小星星。");
+    rewardPlantCost = 125;
+}
+
+// 进阶草坪第 7 关（3-7）：杨桃五方向交叉弹幕实战，通关解锁裂荚射手
+GameLevelData_3_7::GameLevelData_3_7()
+{
+    dominator = new Dominator_3_7();
+    eName = "21";
+    cName = QString("3-7 五星弹幕");
+    pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater",
+              "PuffShroom", "SunShroom", "FumeShroom", "ScaredyShroom", "IceShroom", "DoomShroom", "Squash",
+              "Threepeater", "Jalapeno", "Torchwood", "Spikeweed", "TallNut", "Starfruit" };
+    initialSun = 125;
+    sunProb = 14;
+    backgroundImage = ":/res/GameRes/images/interface/background1.jpg";
+    backgroundMusic = "qrc:/res/GameRes/audio/UraniwaNi.mp3";
+    hasShovel = true;
+    mowerRow = { 1, 1, 1, 1, 1, 0 };
+    zombieRows = { 0, 1, 2, 3, 4 };
+    map = QList<QList<int>>(5, QList<int>(9, 0));
+
+    waveNum = 6; // 波 1 平稳发育，中后期尽情布杨桃星星阵（总强度 57）
+    hasBossWave = false;
+    waveTotWeight = QList<int>(waveNum, 0);
+    waveDuration = { 20, 32, 34, 38, 38, 42 };
+    waveLimits = { 0, 3, 7, 12, 15, 20 };
+    largeWaveFlag = { 3, 5 };
+    zombieData = {
+        { ZombieType::NormalZombie,   1, { 0, 65, 35, 25, 20, 20 } },
+        { ZombieType::ConeZombie,     2, { 0, 35, 25, 25, 20, 15 } },
+        { ZombieType::BucketZombie,   3, { 0,  0, 15, 20, 25, 25 } },
+        { ZombieType::ScreenZombie,   3, { 0,  0, 15, 15, 15, 20 } },
+        { ZombieType::FootballZombie, 4, { 0,  0, 10, 15, 20, 20 } }
+    };
+    waveTotWeightInit();
+
+    // 通关掉落裂荚射手卡牌（原版经典语录）
+    rewardPlantImg = ":/res/GameRes/images/SplitPea.png";
+    rewardPlantName = QString("裂荚射手");
+    rewardPlantDesc = QString("裂荚射手可以向前后两个方向发射豌豆。");
+    rewardPlantCost = 125;
+}
+
+// 进阶草坪第 8 关（3-8）：全 22 种植物终极草坪总决战，通关掉落金奖杯直通最终考核
+GameLevelData_3_8::GameLevelData_3_8()
+{
+    dominator = new Dominator_3_8();
+    eName = "22";
+    cName = QString("3-8 终极草坪");
+    pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater",
+              "PuffShroom", "SunShroom", "FumeShroom", "ScaredyShroom", "IceShroom", "DoomShroom", "Squash",
+              "Threepeater", "Jalapeno", "Torchwood", "Spikeweed", "TallNut", "Starfruit", "SplitPea" };
+    initialSun = 150;
+    sunProb = 14;
+    backgroundImage = ":/res/GameRes/images/interface/background1.jpg";
+    backgroundMusic = "qrc:/res/GameRes/audio/UraniwaNi.mp3";
+    hasShovel = true;
+    mowerRow = { 1, 1, 1, 1, 1, 0 };
+    zombieRows = { 0, 1, 2, 3, 4 };
+    map = QList<QList<int>>(5, QList<int>(9, 0));
+
+    waveNum = 6; // 第三章收官战：波 1 平稳发育，双大波爽快决战（总强度 63）
+    hasBossWave = false;
+    waveTotWeight = QList<int>(waveNum, 0);
+    waveDuration = { 20, 32, 34, 38, 38, 44 };
+    waveLimits = { 0, 4, 8, 13, 16, 22 };
+    largeWaveFlag = { 3, 5 };
+    zombieData = {
+        { ZombieType::NormalZombie,   1, { 0, 60, 35, 25, 20, 15 } },
+        { ZombieType::ConeZombie,     2, { 0, 40, 25, 20, 20, 15 } },
+        { ZombieType::BucketZombie,   3, { 0,  0, 15, 20, 25, 25 } },
+        { ZombieType::ScreenZombie,   3, { 0,  0, 15, 15, 15, 20 } },
+        { ZombieType::FootballZombie, 4, { 0,  0, 10, 20, 20, 25 } }
+    };
+    waveTotWeightInit();
+
+    // 通关掉落大蒜卡牌（原版经典语录），衔接第四章紫卡传奇 4-1
+    rewardPlantImg = ":/res/GameRes/images/Garlic.png";
+    rewardPlantName = QString("大蒜");
+    rewardPlantDesc = QString("大蒜可以让僵尸改变前进的路线。");
+    rewardPlantCost = 50;
+}
+
+// 紫卡传奇第 1 关（4-1）：大蒜改道聚怪战术实战，通关解锁双子向日葵
+GameLevelData_4_1::GameLevelData_4_1()
+{
+    dominator = new Dominator_4_1();
+    eName = "23";
+    cName = QString("4-1 蒜香改道");
+    pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater",
+              "PuffShroom", "SunShroom", "FumeShroom", "ScaredyShroom", "IceShroom", "DoomShroom", "Squash",
+              "Threepeater", "Jalapeno", "Torchwood", "Spikeweed", "TallNut", "Starfruit", "SplitPea", "Garlic" };
+    initialSun = 150;
+    sunProb = 14;
+    backgroundImage = ":/res/GameRes/images/interface/background1.jpg";
+    backgroundMusic = "qrc:/res/GameRes/audio/UraniwaNi.mp3";
+    hasShovel = true;
+    mowerRow = { 1, 1, 1, 1, 1, 0 };
+    zombieRows = { 0, 1, 2, 3, 4 };
+    map = QList<QList<int>>(5, QList<int>(9, 0));
+
+    waveNum = 6; // 第四章回调起步，从容布局大蒜改道阵（总强度 49）
+    hasBossWave = false;
+    waveTotWeight = QList<int>(waveNum, 0);
+    waveDuration = { 20, 32, 34, 38, 38, 42 };
+    waveLimits = { 0, 3, 6, 10, 13, 17 };
+    largeWaveFlag = { 3, 5 };
+    zombieData = {
+        { ZombieType::NormalZombie,   1, { 0, 65, 40, 30, 25, 20 } },
+        { ZombieType::ConeZombie,     2, { 0, 35, 30, 25, 20, 20 } },
+        { ZombieType::BucketZombie,   3, { 0,  0, 15, 20, 25, 25 } },
+        { ZombieType::ScreenZombie,   3, { 0,  0, 10, 15, 15, 15 } },
+        { ZombieType::FootballZombie, 4, { 0,  0,  5, 10, 15, 20 } }
+    };
+    waveTotWeightInit();
+
+    // 通关掉落双子向日葵卡牌（原版经典语录）
+    rewardPlantImg = ":/res/GameRes/images/TwinSunflower.png";
+    rewardPlantName = QString("双子向日葵");
+    rewardPlantDesc = QString("双子向日葵产生的阳光量是普通向日葵的两倍。");
+    rewardPlantCost = 150;
+}
+
+// 紫卡传奇第 2 关（4-2）：双子向日葵经济爆发实战，通关解锁机枪射手
+GameLevelData_4_2::GameLevelData_4_2()
+{
+    dominator = new Dominator_4_2();
+    eName = "24";
+    cName = QString("4-2 双倍日照");
+    pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater",
+              "PuffShroom", "SunShroom", "FumeShroom", "ScaredyShroom", "IceShroom", "DoomShroom", "Squash",
+              "Threepeater", "Jalapeno", "Torchwood", "Spikeweed", "TallNut", "Starfruit", "SplitPea", "Garlic",
+              "TwinSunflower" };
+    initialSun = 175;
+    sunProb = 13;
+    backgroundImage = ":/res/GameRes/images/interface/background1.jpg";
+    backgroundMusic = "qrc:/res/GameRes/audio/UraniwaNi.mp3";
+    hasShovel = true;
+    mowerRow = { 1, 1, 1, 1, 1, 0 };
+    zombieRows = { 0, 1, 2, 3, 4 };
+    map = QList<QList<int>>(5, QList<int>(9, 0));
+
+    waveNum = 6; // 波 1 平稳起双子向日葵，中后期经济起飞（总强度 52）
+    hasBossWave = false;
+    waveTotWeight = QList<int>(waveNum, 0);
+    waveDuration = { 20, 32, 34, 38, 38, 42 };
+    waveLimits = { 0, 3, 6, 11, 14, 18 };
+    largeWaveFlag = { 3, 5 };
+    zombieData = {
+        { ZombieType::NormalZombie,   1, { 0, 65, 35, 25, 20, 20 } },
+        { ZombieType::ConeZombie,     2, { 0, 35, 30, 25, 20, 15 } },
+        { ZombieType::BucketZombie,   3, { 0,  0, 15, 20, 25, 25 } },
+        { ZombieType::ScreenZombie,   3, { 0,  0, 10, 15, 15, 20 } },
+        { ZombieType::FootballZombie, 4, { 0,  0, 10, 15, 20, 20 } }
+    };
+    waveTotWeightInit();
+
+    // 通关掉落机枪射手卡牌（原版经典语录）
+    rewardPlantImg = ":/res/GameRes/images/GatlingPea.png";
+    rewardPlantName = QString("机枪射手");
+    rewardPlantDesc = QString("机枪射手一次可以发射四颗豌豆。");
+    rewardPlantCost = 250;
+}
+
+// 紫卡传奇第 3 关（4-3）：机枪射手四连发 + 火炬树桩火力压制实战，通关解锁地刺王
+GameLevelData_4_3::GameLevelData_4_3()
+{
+    dominator = new Dominator_4_3();
+    eName = "25";
+    cName = QString("4-3 机枪扫射");
+    pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater",
+              "PuffShroom", "SunShroom", "FumeShroom", "ScaredyShroom", "IceShroom", "DoomShroom", "Squash",
+              "Threepeater", "Jalapeno", "Torchwood", "Spikeweed", "TallNut", "Starfruit", "SplitPea", "Garlic",
+              "TwinSunflower", "GatlingPea" };
+    initialSun = 175;
+    sunProb = 13;
+    backgroundImage = ":/res/GameRes/images/interface/background1.jpg";
+    backgroundMusic = "qrc:/res/GameRes/audio/UraniwaNi.mp3";
+    hasShovel = true;
+    mowerRow = { 1, 1, 1, 1, 1, 0 };
+    zombieRows = { 0, 1, 2, 3, 4 };
+    map = QList<QList<int>>(5, QList<int>(9, 0));
+
+    waveNum = 6; // 波 1 仅普通+路障，中后期四连火球爽扫重甲（总强度 57）
+    hasBossWave = false;
+    waveTotWeight = QList<int>(waveNum, 0);
+    waveDuration = { 20, 32, 34, 38, 38, 42 };
+    waveLimits = { 0, 3, 7, 12, 15, 20 };
+    largeWaveFlag = { 3, 5 };
+    zombieData = {
+        { ZombieType::NormalZombie,   1, { 0, 60, 35, 25, 20, 15 } },
+        { ZombieType::ConeZombie,     2, { 0, 40, 25, 20, 20, 15 } },
+        { ZombieType::BucketZombie,   3, { 0,  0, 20, 25, 25, 25 } },
+        { ZombieType::ScreenZombie,   3, { 0,  0, 10, 15, 15, 20 } },
+        { ZombieType::FootballZombie, 4, { 0,  0, 10, 15, 20, 25 } }
+    };
+    waveTotWeightInit();
+
+    // 通关掉落地刺王卡牌（原版经典语录）
+    rewardPlantImg = ":/res/GameRes/images/Spikerock.png";
+    rewardPlantName = QString("地刺王");
+    rewardPlantDesc = QString("地刺王可以扎破多个轮胎，并对踩到它的僵尸造成极大伤害。");
+    rewardPlantCost = 125;
+}
+
+// 紫卡传奇第 4 关（4-4）：地刺王钢铁荆棘防线实战，通关解锁忧郁菇
+GameLevelData_4_4::GameLevelData_4_4()
+{
+    dominator = new Dominator_4_4();
+    eName = "26";
+    cName = QString("4-4 钢铁荆棘");
+    pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater",
+              "PuffShroom", "SunShroom", "FumeShroom", "ScaredyShroom", "IceShroom", "DoomShroom", "Squash",
+              "Threepeater", "Jalapeno", "Torchwood", "Spikeweed", "TallNut", "Starfruit", "SplitPea", "Garlic",
+              "TwinSunflower", "GatlingPea", "Spikerock" };
+    initialSun = 175;
+    sunProb = 13;
+    backgroundImage = ":/res/GameRes/images/interface/background1.jpg";
+    backgroundMusic = "qrc:/res/GameRes/audio/UraniwaNi.mp3";
+    hasShovel = true;
+    mowerRow = { 1, 1, 1, 1, 1, 0 };
+    zombieRows = { 0, 1, 2, 3, 4 };
+    map = QList<QList<int>>(5, QList<int>(9, 0));
+
+    waveNum = 6; // 波 1 平稳发育，中后期铁门+橄榄球走钢铁荆棘（总强度 61）
+    hasBossWave = false;
+    waveTotWeight = QList<int>(waveNum, 0);
+    waveDuration = { 20, 32, 34, 38, 38, 42 };
+    waveLimits = { 0, 4, 7, 13, 16, 21 };
+    largeWaveFlag = { 3, 5 };
+    zombieData = {
+        { ZombieType::NormalZombie,   1, { 0, 60, 35, 20, 20, 15 } },
+        { ZombieType::ConeZombie,     2, { 0, 40, 25, 20, 15, 15 } },
+        { ZombieType::BucketZombie,   3, { 0,  0, 15, 20, 25, 25 } },
+        { ZombieType::ScreenZombie,   3, { 0,  0, 15, 25, 20, 25 } },
+        { ZombieType::FootballZombie, 4, { 0,  0, 10, 15, 20, 20 } }
+    };
+    waveTotWeightInit();
+
+    // 通关掉落忧郁菇卡牌（原版经典语录）
+    rewardPlantImg = ":/res/GameRes/images/GloomShroom.png";
+    rewardPlantName = QString("忧郁菇");
+    rewardPlantDesc = QString("忧郁菇可以向周围释放大量烟雾。");
+    rewardPlantCost = 150;
+}
+
+// 紫卡传奇第 5 关（4-5）：暗夜忧郁菇 + 大蒜「蒜曾阵」实战，通关解锁魅惑菇
+GameLevelData_4_5::GameLevelData_4_5()
+{
+    dominator = new Dominator_4_5();
+    eName = "27";
+    cName = QString("4-5 八方毒雾");
+    pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater",
+              "PuffShroom", "SunShroom", "FumeShroom", "ScaredyShroom", "IceShroom", "DoomShroom", "Squash",
+              "Threepeater", "Jalapeno", "Torchwood", "Spikeweed", "TallNut", "Starfruit", "SplitPea", "Garlic",
+              "TwinSunflower", "GatlingPea", "Spikerock", "GloomShroom" };
+    initialSun = 200;
+    sunProb = 0; // 黑夜草坪无天降阳光，适合双子向日葵/阳光菇 + 蒜曾阵
+    backgroundImage = ":/res/GameRes/images/interface/background2.jpg";
+    backgroundMusic = "qrc:/res/GameRes/audio/Look_up_at_the_Sky.mp3";
+    hasShovel = true;
+    mowerRow = { 1, 1, 1, 1, 1, 0 };
+    zombieRows = { 0, 1, 2, 3, 4 };
+    map = QList<QList<int>>(5, QList<int>(9, 0));
+
+    waveNum = 6; // 波 1 平稳发育，中后期尽情体验蒜曾阵清屏（总强度 64）
+    hasBossWave = false;
+    waveTotWeight = QList<int>(waveNum, 0);
+    waveDuration = { 20, 32, 34, 38, 38, 42 };
+    waveLimits = { 0, 4, 8, 13, 17, 22 };
+    largeWaveFlag = { 3, 5 };
+    zombieData = {
+        { ZombieType::NormalZombie,   1, { 0, 60, 35, 20, 15, 15 } },
+        { ZombieType::ConeZombie,     2, { 0, 40, 25, 20, 15, 15 } },
+        { ZombieType::BucketZombie,   3, { 0,  0, 15, 20, 25, 25 } },
+        { ZombieType::ScreenZombie,   3, { 0,  0, 15, 25, 25, 25 } },
+        { ZombieType::FootballZombie, 4, { 0,  0, 10, 15, 20, 20 } }
+    };
+    waveTotWeightInit();
+
+    // 通关掉落魅惑菇卡牌（原版经典语录）
+    rewardPlantImg = ":/res/GameRes/images/HypnoShroom.png";
+    rewardPlantName = QString("魅惑菇");
+    rewardPlantDesc = QString("魅惑菇能让僵尸为你作战。");
+    rewardPlantCost = 75;
+}
+
+// 紫卡传奇第 6 关（4-6）：全 28 种零地形植物暗夜总决战，魅惑菇策反重甲，通关掉落金奖杯直通最终考核
+GameLevelData_4_6::GameLevelData_4_6()
+{
+    dominator = new Dominator_4_6();
+    eName = "28";
+    cName = QString("4-6 阵前倒戈");
+    pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater",
+              "PuffShroom", "SunShroom", "FumeShroom", "ScaredyShroom", "IceShroom", "DoomShroom", "Squash",
+              "Threepeater", "Jalapeno", "Torchwood", "Spikeweed", "TallNut", "Starfruit", "SplitPea", "Garlic",
+              "TwinSunflower", "GatlingPea", "Spikerock", "GloomShroom", "HypnoShroom" };
+    initialSun = 200;
+    sunProb = 0; // 黑夜草坪收官战
+    backgroundImage = ":/res/GameRes/images/interface/background2.jpg";
+    backgroundMusic = "qrc:/res/GameRes/audio/Look_up_at_the_Sky.mp3";
+    hasShovel = true;
+    mowerRow = { 1, 1, 1, 1, 1, 0 };
+    zombieRows = { 0, 1, 2, 3, 4 };
+    map = QList<QList<int>>(5, QList<int>(9, 0));
+
+    waveNum = 6; // 第四章压轴战：波 1 平稳发育，中后期橄榄球+铁桶任由魅惑策反（总强度 68）
+    hasBossWave = false;
+    waveTotWeight = QList<int>(waveNum, 0);
+    waveDuration = { 20, 32, 34, 38, 38, 44 };
+    waveLimits = { 0, 4, 8, 14, 18, 24 };
+    largeWaveFlag = { 3, 5 };
+    zombieData = {
+        { ZombieType::NormalZombie,   1, { 0, 60, 30, 20, 15, 15 } },
+        { ZombieType::ConeZombie,     2, { 0, 40, 25, 20, 15, 15 } },
+        { ZombieType::BucketZombie,   3, { 0,  0, 15, 20, 25, 25 } },
+        { ZombieType::ScreenZombie,   3, { 0,  0, 10, 15, 15, 15 } },
+        { ZombieType::FootballZombie, 4, { 0,  0, 20, 25, 30, 30 } }
+    };
+    waveTotWeightInit();
+
+    // 通关掉落睡莲卡牌（原版经典语录），衔接第五章泳池派对 5-1
+    rewardPlantImg = ":/res/GameRes/images/LilyPad.png";
+    rewardPlantName = QString("睡莲");
+    rewardPlantDesc = QString("睡莲可以让你在它上面种植非水生植物。");
+    rewardPlantCost = 25;
+}
+
+// 泳池派对第 1 关（5-1）：6 路海陆泳池首战，睡莲承载 + 鸭子救生圈僵尸登场，通关解锁缠绕水草
+GameLevelData_5_1::GameLevelData_5_1()
+{
+    dominator = new Dominator_5_1();
+    eName = "29";
+    cName = QString("5-1 碧波初遇");
+    pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater",
+              "PuffShroom", "SunShroom", "FumeShroom", "ScaredyShroom", "IceShroom", "DoomShroom", "Squash",
+              "Threepeater", "Jalapeno", "Torchwood", "Spikeweed", "TallNut", "Starfruit", "SplitPea", "Garlic",
+              "TwinSunflower", "GatlingPea", "Spikerock", "GloomShroom", "HypnoShroom", "LilyPad" };
+    initialSun = 150;
+    sunProb = 14;
+    isPool = true;
+    backgroundImage = ":/res/GameRes/images/interface/background3.jpg";
+    backgroundMusic = "qrc:/res/GameRes/audio/UraniwaNi.mp3";
+    hasShovel = true;
+    mowerRow = { 1, 1, 1, 1, 1, 1 };
+    zombieRows = { 0, 1, 2, 3, 4, 5 };
+    map = {
+        QList<int>(9, 0), // 行 0：草坪
+        QList<int>(9, 0), // 行 1：草坪
+        QList<int>(9, 2), // 行 2：水池
+        QList<int>(9, 2), // 行 3：水池
+        QList<int>(9, 0), // 行 4：草坪
+        QList<int>(9, 0)  // 行 5：草坪
+    };
+
+    waveNum = 6; // 泳池开篇回调：波 1 仅普通+鸭子+路障安心铺睡莲，中后期海陆并进（总强度 47）
+    hasBossWave = false;
+    waveTotWeight = QList<int>(waveNum, 0);
+    waveDuration = { 20, 32, 34, 38, 38, 42 };
+    waveLimits = { 0, 3, 6, 10, 12, 16 };
+    largeWaveFlag = { 3, 5 };
+    zombieData = {
+        { ZombieType::NormalZombie,    1, { 0, 45, 30, 25, 20, 20 } },
+        { ZombieType::DuckyTubeZombie, 1, { 0, 30, 25, 25, 25, 20 } },
+        { ZombieType::ConeZombie,      2, { 0, 25, 25, 20, 20, 20 } },
+        { ZombieType::BucketZombie,    3, { 0,  0, 10, 15, 20, 20 } },
+        { ZombieType::ScreenZombie,    3, { 0,  0, 10, 15, 15, 20 } }
+    };
+    waveTotWeightInit();
+
+    // 通关掉落缠绕水草卡牌（原版经典语录）
+    rewardPlantImg = ":/res/GameRes/images/TangleKlep.png";
+    rewardPlantName = QString("缠绕水草");
+    rewardPlantDesc = QString("缠绕水草是一种水生植物，能把靠近它的第一个僵尸拉入水底。");
+    rewardPlantCost = 25;
+}
+
+// 泳池派对第 2 关（5-2）：缠绕水草伏击 + 潜水僵尸潜行首秀，通关解锁海蘑菇
+GameLevelData_5_2::GameLevelData_5_2()
+{
+    dominator = new Dominator_5_2();
+    eName = "30";
+    cName = QString("5-2 水草伏击");
+    pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater",
+              "PuffShroom", "SunShroom", "FumeShroom", "ScaredyShroom", "IceShroom", "DoomShroom", "Squash",
+              "Threepeater", "Jalapeno", "Torchwood", "Spikeweed", "TallNut", "Starfruit", "SplitPea", "Garlic",
+              "TwinSunflower", "GatlingPea", "Spikerock", "GloomShroom", "HypnoShroom", "LilyPad", "TangleKlep" };
+    initialSun = 150;
+    sunProb = 14;
+    isPool = true;
+    backgroundImage = ":/res/GameRes/images/interface/background3.jpg";
+    backgroundMusic = "qrc:/res/GameRes/audio/UraniwaNi.mp3";
+    hasShovel = true;
+    mowerRow = { 1, 1, 1, 1, 1, 1 };
+    zombieRows = { 0, 1, 2, 3, 4, 5 };
+    map = {
+        QList<int>(9, 0),
+        QList<int>(9, 0),
+        QList<int>(9, 2),
+        QList<int>(9, 2),
+        QList<int>(9, 0),
+        QList<int>(9, 0)
+    };
+
+    waveNum = 6; // 波 1 仅普通+鸭子+路障发育，波 2 起引入潜水僵尸（总强度 52）
+    hasBossWave = false;
+    waveTotWeight = QList<int>(waveNum, 0);
+    waveDuration = { 20, 32, 34, 38, 38, 42 };
+    waveLimits = { 0, 3, 6, 11, 14, 18 };
+    largeWaveFlag = { 3, 5 };
+    zombieData = {
+        { ZombieType::NormalZombie,    1, { 0, 45, 25, 20, 15, 15 } },
+        { ZombieType::DuckyTubeZombie, 1, { 0, 30, 20, 15, 15, 15 } },
+        { ZombieType::SnorkelZombie,   2, { 0,  0, 20, 25, 25, 25 } },
+        { ZombieType::ConeZombie,      2, { 0, 25, 20, 15, 15, 15 } },
+        { ZombieType::BucketZombie,    3, { 0,  0, 10, 15, 20, 20 } },
+        { ZombieType::FootballZombie,  4, { 0,  0,  5, 10, 10, 10 } }
+    };
+    waveTotWeightInit();
+
+    // 通关掉落海蘑菇卡牌（原版经典语录）
+    rewardPlantImg = ":/res/GameRes/images/SeaShroom.png";
+    rewardPlantName = QString("海蘑菇");
+    rewardPlantDesc = QString("海蘑菇是水生植物，能够发射短程孢子。");
+    rewardPlantCost = 0;
+}
+
+// 泳池派对第 3 关（5-3）：暗夜 6 路泳池终极总决战，海蘑菇 + 海豚骑士登场，通关掉落金奖杯直通最终考核
+GameLevelData_5_3::GameLevelData_5_3()
+{
+    dominator = new Dominator_5_3();
+    eName = "31";
+    cName = QString("5-3 暗夜泳池");
+    pName = { "Peashooter", "SunFlower", "WallNut", "PotatoMine", "CherryBomb", "SnowPea", "Chomper", "Repeater",
+              "PuffShroom", "SunShroom", "FumeShroom", "ScaredyShroom", "IceShroom", "DoomShroom", "Squash",
+              "Threepeater", "Jalapeno", "Torchwood", "Spikeweed", "TallNut", "Starfruit", "SplitPea", "Garlic",
+              "TwinSunflower", "GatlingPea", "Spikerock", "GloomShroom", "HypnoShroom", "LilyPad", "TangleKlep",
+              "SeaShroom" };
+    initialSun = 200;
+    sunProb = 0; // 黑夜泳池无天降阳光，海蘑菇与小喷菇免费撑起前期
+    isPool = true;
+    backgroundImage = ":/res/GameRes/images/interface/background4.jpg";
+    backgroundMusic = "qrc:/res/GameRes/audio/Look_up_at_the_Sky.mp3";
+    hasShovel = true;
+    mowerRow = { 1, 1, 1, 1, 1, 1 };
+    zombieRows = { 0, 1, 2, 3, 4, 5 };
+    map = {
+        QList<int>(9, 0),
+        QList<int>(9, 0),
+        QList<int>(9, 2),
+        QList<int>(9, 2),
+        QList<int>(9, 0),
+        QList<int>(9, 0)
+    };
+
+    waveNum = 6; // 泳池终章：波 1 平稳发育，波 2 起潜水+海豚+重甲齐出（总强度 63）
+    hasBossWave = false;
+    waveTotWeight = QList<int>(waveNum, 0);
+    waveDuration = { 20, 32, 34, 38, 38, 44 };
+    waveLimits = { 0, 4, 8, 13, 16, 22 };
+    largeWaveFlag = { 3, 5 };
+    zombieData = {
+        { ZombieType::NormalZombie,       1, { 0, 45, 25, 15, 15, 15 } },
+        { ZombieType::DuckyTubeZombie,    1, { 0, 30, 15, 15, 15, 10 } },
+        { ZombieType::ConeZombie,         2, { 0, 25, 15, 15, 10, 10 } },
+        { ZombieType::SnorkelZombie,      2, { 0,  0, 15, 15, 15, 15 } },
+        { ZombieType::DolphinRiderZombie, 3, { 0,  0, 15, 20, 20, 20 } },
+        { ZombieType::BucketZombie,       3, { 0,  0, 10, 10, 15, 15 } },
+        { ZombieType::FootballZombie,     4, { 0,  0,  5, 10, 10, 15 } }
+    };
+    waveTotWeightInit();
+    // 泳池派对圆满收官：通关掉落金奖杯，无缝进入最终 3 个考核 Boss 关
 }
 
 GameLevelData_1::GameLevelData_1()
 {
     dominator = new Dominator();//必须进行实例化
-    eName = "15";
+    eName = "32";
     cName = QString("考核 1");
     pName = { "Peashooter", "SnowPea", "SunFlower","WallNut","CherryBomb" ,"PotatoMine"};
 
@@ -666,7 +1427,7 @@ GameLevelData_1::GameLevelData_1()
 GameLevelData_2::GameLevelData_2()
 {
     dominator = new Dominator_2();//必须进行实例化
-    eName = "16";
+    eName = "33";
     cName = QString("考核 2");
     pName = { "Peashooter", "SnowPea", "SunFlower","WallNut","CherryBomb" ,"PotatoMine","ScaredyShroom"};
 
@@ -686,7 +1447,7 @@ GameLevelData_2::GameLevelData_2()
 GameLevelData_3::GameLevelData_3()
 {
     dominator = new Dominator_3();//必须进行实例化
-    eName = "17";
+    eName = "34";
     cName = QString("考核 3");
     pName = { "Peashooter", "SnowPea", "SunFlower","WallNut","CherryBomb" ,"PotatoMine","ScaredyShroom"};
 
@@ -734,10 +1495,44 @@ GameLevelData *GameLevelDataFactory(const QString &eName)
     if (eName == "14")
         return new GameLevelData_2_6();
     if (eName == "15")
-        return new GameLevelData_1();
+        return new GameLevelData_3_1();
     if (eName == "16")
-        return new GameLevelData_2();
+        return new GameLevelData_3_2();
     if (eName == "17")
+        return new GameLevelData_3_3();
+    if (eName == "18")
+        return new GameLevelData_3_4();
+    if (eName == "19")
+        return new GameLevelData_3_5();
+    if (eName == "20")
+        return new GameLevelData_3_6();
+    if (eName == "21")
+        return new GameLevelData_3_7();
+    if (eName == "22")
+        return new GameLevelData_3_8();
+    if (eName == "23")
+        return new GameLevelData_4_1();
+    if (eName == "24")
+        return new GameLevelData_4_2();
+    if (eName == "25")
+        return new GameLevelData_4_3();
+    if (eName == "26")
+        return new GameLevelData_4_4();
+    if (eName == "27")
+        return new GameLevelData_4_5();
+    if (eName == "28")
+        return new GameLevelData_4_6();
+    if (eName == "29")
+        return new GameLevelData_5_1();
+    if (eName == "30")
+        return new GameLevelData_5_2();
+    if (eName == "31")
+        return new GameLevelData_5_3();
+    if (eName == "32")
+        return new GameLevelData_1();
+    if (eName == "33")
+        return new GameLevelData_2();
+    if (eName == "34")
         return new GameLevelData_3();
     return nullptr;
 }
@@ -758,9 +1553,26 @@ QVector<LevelMeta> GameLevelList()
         { "12", "2-4 胆小狙击", ":/res/GameRes/images/interface/level_2_4.png", 1 },
         { "13", "2-5 极寒冻结", ":/res/GameRes/images/interface/level_2_5.png", 1 },
         { "14", "2-6 终焉核爆", ":/res/GameRes/images/interface/level_2_6.png", 1 },
-        { "15", "考核 1",       ":/res/GameRes/images/interface/baolingqiu.png", 2 },
-        { "16", "考核 2",       ":/res/GameRes/images/interface/kaotianchifan.png", 2 },
-        { "17", "考核 3",       ":/res/GameRes/images/interface/luanzanggang.png", 2 },
+        { "15", "3-1 窝瓜重击", ":/res/GameRes/images/interface/level_3_1.png", 2 },
+        { "16", "3-2 三线齐发", ":/res/GameRes/images/interface/level_3_2.png", 2 },
+        { "17", "3-3 烈焰清行", ":/res/GameRes/images/interface/level_3_3.png", 2 },
+        { "18", "3-4 烈火豌豆", ":/res/GameRes/images/interface/level_3_4.png", 2 },
+        { "19", "3-5 荆棘陷阱", ":/res/GameRes/images/interface/level_3_5.png", 2 },
+        { "20", "3-6 铜墙铁壁", ":/res/GameRes/images/interface/level_3_6.png", 2 },
+        { "21", "3-7 五星弹幕", ":/res/GameRes/images/interface/level_3_7.png", 2 },
+        { "22", "3-8 终极草坪", ":/res/GameRes/images/interface/level_3_8.png", 2 },
+        { "23", "4-1 蒜香改道", ":/res/GameRes/images/interface/level_4_1.png", 3 },
+        { "24", "4-2 双倍日照", ":/res/GameRes/images/interface/level_4_2.png", 3 },
+        { "25", "4-3 机枪扫射", ":/res/GameRes/images/interface/level_4_3.png", 3 },
+        { "26", "4-4 钢铁荆棘", ":/res/GameRes/images/interface/level_4_4.png", 3 },
+        { "27", "4-5 八方毒雾", ":/res/GameRes/images/interface/level_4_5.png", 3 },
+        { "28", "4-6 阵前倒戈", ":/res/GameRes/images/interface/level_4_6.png", 3 },
+        { "29", "5-1 碧波初遇", ":/res/GameRes/images/interface/level_5_1.png", 4 },
+        { "30", "5-2 水草伏击", ":/res/GameRes/images/interface/level_5_2.png", 4 },
+        { "31", "5-3 暗夜泳池", ":/res/GameRes/images/interface/level_5_3.png", 4 },
+        { "32", "考核 1",       ":/res/GameRes/images/interface/baolingqiu.png", 5 },
+        { "33", "考核 2",       ":/res/GameRes/images/interface/kaotianchifan.png", 5 },
+        { "34", "考核 3",       ":/res/GameRes/images/interface/luanzanggang.png", 5 },
     };
 }
 int GameLevelCount()

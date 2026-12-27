@@ -88,8 +88,7 @@ void MainScene::startLevel(int level){
         view = nullptr;
     }
     if(scene) {
-        scene->clear();
-        delete scene;
+        scene->deleteLater();
         scene = nullptr;
     }
     scene = new GameScene(this,leveldata);
@@ -116,7 +115,6 @@ void MainScene::startLevel(int level){
 
         stackedWidget->removeWidget(view);
         view->setScene(nullptr);
-        scene->clear();
         scene->deleteLater();
         view->deleteLater();
 

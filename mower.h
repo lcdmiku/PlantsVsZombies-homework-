@@ -14,7 +14,7 @@ class Mower : public MyObject
     bool hasCollided;
     bool hasGo;
 public:
-    explicit Mower();
+    explicit Mower(const QString &imgPath = ":/res/GameRes/images/LawnMower.png");
     void advance(int phase) override;
 
     //放生小推车

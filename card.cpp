@@ -104,6 +104,91 @@ Card::Card(QGraphicsObject *parent, QString plantpath)
         sunlightCost = 125;
         cooldownTime = 35000;
     }
+    else if(plantName == "Squash"){
+        plantType = PlantType::SQUASH;
+        sunlightCost = 50;
+        cooldownTime = 25000;
+    }
+    else if(plantName == "Threepeater"){
+        plantType = PlantType::THREEPEATER;
+        sunlightCost = 325;
+        cooldownTime = 7500;
+    }
+    else if(plantName == "Jalapeno"){
+        plantType = PlantType::JALAPENO;
+        sunlightCost = 125;
+        cooldownTime = 30000;
+    }
+    else if(plantName == "Torchwood"){
+        plantType = PlantType::TORCHWOOD;
+        sunlightCost = 175;
+        cooldownTime = 7500;
+    }
+    else if(plantName == "Spikeweed"){
+        plantType = PlantType::SPIKEWEED;
+        sunlightCost = 100;
+        cooldownTime = 7500;
+    }
+    else if(plantName == "TallNut"){
+        plantType = PlantType::TALLNUT;
+        sunlightCost = 125;
+        cooldownTime = 20000;
+    }
+    else if(plantName == "Starfruit"){
+        plantType = PlantType::STARFRUIT;
+        sunlightCost = 125;
+        cooldownTime = 7500;
+    }
+    else if(plantName == "SplitPea"){
+        plantType = PlantType::SPLITPEA;
+        sunlightCost = 125;
+        cooldownTime = 7500;
+    }
+    else if(plantName == "Garlic"){
+        plantType = PlantType::GARLIC;
+        sunlightCost = 50;
+        cooldownTime = 7500;
+    }
+    else if(plantName == "TwinSunflower"){
+        plantType = PlantType::TWINSUNFLOWER;
+        sunlightCost = 150;
+        cooldownTime = 20000;
+    }
+    else if(plantName == "GatlingPea"){
+        plantType = PlantType::GATLINGPEA;
+        sunlightCost = 250;
+        cooldownTime = 20000;
+    }
+    else if(plantName == "Spikerock"){
+        plantType = PlantType::SPIKEROCK;
+        sunlightCost = 125;
+        cooldownTime = 20000;
+    }
+    else if(plantName == "GloomShroom"){
+        plantType = PlantType::GLOOMSHROOM;
+        sunlightCost = 150;
+        cooldownTime = 20000;
+    }
+    else if(plantName == "HypnoShroom"){
+        plantType = PlantType::HYPNOSHROOM;
+        sunlightCost = 75;
+        cooldownTime = 25000;
+    }
+    else if(plantName == "LilyPad"){
+        plantType = PlantType::LILYPAD;
+        sunlightCost = 25;
+        cooldownTime = 7500;
+    }
+    else if(plantName == "TangleKlep"){
+        plantType = PlantType::TANGLEKELP;
+        sunlightCost = 25;
+        cooldownTime = 25000;
+    }
+    else if(plantName == "SeaShroom"){
+        plantType = PlantType::SEASHROOM;
+        sunlightCost = 0;
+        cooldownTime = 15000;
+    }
     else {
         plantType = PlantType::PEASHOOTER;
     }

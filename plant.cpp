@@ -15,16 +15,25 @@ Plant::~Plant(){
 
 
 
+QPainterPath Plant::shape() const {
+    QPainterPath path;
+    path.addRect(-20.0, -20.0, 40.0, 40.0);
+    return path;
+}
+
 void Plant::Attacted(int hurt){
-        currentHp -= hurt;
-        if(currentHp<=0){
-            DealDead();
-        }
+    if(isDead) return;
+    currentHp -= hurt;
+    if(currentHp<=0){
+        DealDead();
+    }
 }
 
 void Plant::DealDead(){
-    emit dead();
+    if(isDead) return;
     isDead = true;
+    if(m_detectTimer) m_detectTimer->stop();
+    emit dead();
     this->deleteLater();
 }
 

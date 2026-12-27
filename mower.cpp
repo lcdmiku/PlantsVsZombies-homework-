@@ -1,8 +1,8 @@
 #include "mower.h"
 #include<QLineF>
 
-Mower::Mower()
-    :MyObject(nullptr,":/res/GameRes/images/LawnMower.png",Type::Mower),power(99999),hasCollided(false),hasGo(false)
+Mower::Mower(const QString &imgPath)
+    :MyObject(nullptr,imgPath,Type::Mower),power(99999),hasCollided(false),hasGo(false)
 {
     //刷新频率
     Hz = 30;

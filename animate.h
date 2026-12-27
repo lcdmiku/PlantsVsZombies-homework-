@@ -50,10 +50,10 @@ class Animate
     //
     MyObject* target;
 
-    //使用QHash管理target的动画实例
-    static QHash<MyObject*,QPropertyAnimation*> moveAnim;
-    static QHash<MyObject*,QPropertyAnimation*> scaleAnim;
-    static QHash<MyObject*,QPropertyAnimation*> opacityAnim;
+    //使用QHash+QPointer管理target的动画实例，彻底防止地址复用导致的野指针崩溃
+    static QHash<MyObject*,QPointer<QPropertyAnimation>> moveAnim;
+    static QHash<MyObject*,QPointer<QPropertyAnimation>> scaleAnim;
+    static QHash<MyObject*,QPointer<QPropertyAnimation>> opacityAnim;
     static QHash<MyObject*,Animation*> animation;
 public:
     Animate(MyObject* target);

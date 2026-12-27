@@ -140,6 +140,7 @@ void MyObject::CheckMeet(){
     //检测与Enemy类的碰撞
     const QList<QGraphicsItem*> collisions = collidingItems();
     for (QGraphicsItem* item : collisions) {
+        if(isDead || !scene()) break;
         MyObject *obj = dynamic_cast<MyObject*>(item);
         if(obj && obj->type != this->type && !obj->isDead){
             emit MyObject::Meet(obj);
@@ -164,6 +165,9 @@ void MyObject::ToCurrentGif(){
 }
 
 MyObject::~MyObject(){
+    isDead = true;
+    if(timer) timer->stop();
+    if(frameTimer) frameTimer->stop();
     emit needToDel();
     disconnect(this);
     // QGraphicsItem 的析构函数会自动将其从场景中移除，无需手动调用 removeItem

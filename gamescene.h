@@ -55,8 +55,9 @@ class GameScene : public QGraphicsScene
     QMap<int,Mower*> mowers;
     //依靠行将控件分组
     QList<QList<PlantArea*>> plantAreaMap;//位置存储各个种植地
-    // 存活僵尸轻量列表，替代高频 collidingItems() 全场景 O(N^2) 扫描
+    // 存活僵尸与火炬树桩轻量列表，替代高频 collidingItems() 全场景 O(N^2) 扫描
     QList<QPointer<Zombie>> activeZombies;
+    QList<QPointer<Plant>> activeTorchwoods;
 
     //音效
     QMediaPlayer *bgMus;//背景音播放器
@@ -108,6 +109,16 @@ public:
 
     //得到种植地
     PlantArea* getPlantArea(int r,int c);
+    // 动态行列布局（兼容 5 行草坪与 6 行泳池）
+    int rowCount() const { return (levelData && levelData->isPool) ? 6 : 5; }
+    qreal rowHeight() const { return (levelData && levelData->isPool) ? 84.0 : 94.0; }
+    qreal rowTopY() const { return (levelData && levelData->isPool) ? 86.0 : 90.0; }
+    qreal rowCenterY(int r) const { return rowTopY() + rowHeight() * (r + 0.5); }
+    int rowAtY(qreal y) const { return qBound(0, static_cast<int>((y - rowTopY()) / rowHeight()), rowCount() - 1); }
+    bool isWaterRow(int r) const {
+        return levelData && levelData->isPool && r >= 0 && r < levelData->map.size()
+               && !levelData->map[r].isEmpty() && levelData->map[r][0] == 2;
+    }
     //得到僵尸集合
     QList<Zombie*> getZombies();
     QList<Zombie*> getZombiesRow(int r);
@@ -115,6 +126,8 @@ public:
     bool hasZombieInRange(qreal myX, qreal myY, qreal rangeX = 720.0, qreal rowTol = 55.0);
     Zombie* findHitZombie(const QPointF &bulletPos, qreal hitX = 36.0, qreal hitY = 55.0);
     int checkScaredyRow(qreal myX, qreal myY);
+    void registerTorchwood(Plant *tw);
+    Plant* findTorchwoodAt(const QPointF &bulletPos, qreal hitX = 28.0, qreal hitY = 50.0);
     //得到商店
     Shop* getShop(){return shop;}
     //得到铲子

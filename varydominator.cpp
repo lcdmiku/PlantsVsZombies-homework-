@@ -449,11 +449,11 @@ void Dominator_1_6::waveEvent()
                 {3400, [=](){ hideDialog(); randomWalk(); }}
             });
             break;
-        case 2:
+        case 3:
             showBriefDialog(1200, "铁栅门僵尸来啦！把寒冰射手放在主力输出路，冰冻减速能多争取一倍输出时间！", 3500);
             QTimer::singleShot(5000, this, [=]() { randomWalk(); });
             break;
-        case 3:
+        case 5:
             scheduleSteps({
                 {1500, [=](){ setDialog("第一大波铁桶+铁门僵尸压过来了！要不要本小姐帮你给他们降降温？"); }},
                 {2400, [=](){
@@ -462,7 +462,7 @@ void Dominator_1_6::waveEvent()
                 }}
             });
             break;
-        case 5:
+        case 9:
             showBriefDialog(1500, "最后一大波来啦！守住这一关，本小姐就把一口吞僵尸的大嘴花交给你～", 3800);
             QTimer::singleShot(5500, this, [=]() { randomWalk(); });
             break;
@@ -528,11 +528,11 @@ void Dominator_1_7::waveEvent()
                 {3200, [=](){ hideDialog(); randomWalk(); }}
             });
             break;
-        case 2:
+        case 3:
             showBriefDialog(1200, "铁桶和铁栅门扎堆来啦！大嘴花无视护甲一口一个，配坚果墙最稳！", 3500);
             QTimer::singleShot(5000, this, [=]() { randomWalk(); });
             break;
-        case 3:
+        case 5:
             scheduleSteps({
                 {1500, [=](){ setDialog("第一大波重甲僵尸冲过来了！本小姐大发慈悲帮你一把："); }},
                 {2400, [=](){
@@ -541,7 +541,7 @@ void Dominator_1_7::waveEvent()
                 }}
             });
             break;
-        case 5:
+        case 9:
             showBriefDialog(1500, "最后一大波冲锋！扛住这关，本小姐就把一格顶两格的双发射手交给你～", 3800);
             QTimer::singleShot(5500, this, [=]() { randomWalk(); });
             break;
@@ -605,11 +605,11 @@ void Dominator_1_8::waveEvent()
                 {3200, [=](){ hideDialog(); randomWalk(); }}
             });
             break;
-        case 2:
+        case 3:
             showBriefDialog(1200, "阳光充裕了就把普通豌豆换成双发射手，配寒冰射手减速，火力直接拉满！", 3500);
             QTimer::singleShot(5000, this, [=]() { randomWalk(); });
             break;
-        case 3:
+        case 5:
             scheduleSteps({
                 {1500, [=](){ setDialog("第一大波重甲军团压境！本小姐给你两个强力支援二选一："); }},
                 {2400, [=](){
@@ -618,7 +618,7 @@ void Dominator_1_8::waveEvent()
                 }}
             });
             break;
-        case 5:
+        case 9:
             showBriefDialog(1500, "白天章节最后一大波！扛住这一波，本小姐就颁给你毕业奖杯，下一关直面考核 Boss！", 3800);
             QTimer::singleShot(5500, this, [=]() { randomWalk(); });
             break;
@@ -766,7 +766,7 @@ void Dominator_2_2::waveEvent()
             showBriefDialog(1200, "前排拿 0 阳光小喷菇白嫖防线，后排狂铺 25 阳光阳光菇，黑夜经济一下就起飞！", 3500);
             QTimer::singleShot(5000, this, [=]() { randomWalk(); });
             break;
-        case 3:
+        case 5:
             scheduleSteps({
                 {1500, [=](){ setDialog("第一大波铁桶僵尸压境啦！本小姐给你两项黑夜特供福利："); }},
                 {2400, [=](){
@@ -775,7 +775,7 @@ void Dominator_2_2::waveEvent()
                 }}
             });
             break;
-        case 5:
+        case 9:
             showBriefDialog(1500, "最后一大波冲锋！守住这一波，本小姐就把能穿透铁门的大喷菇交给你！", 3500);
             QTimer::singleShot(5200, this, [=]() { randomWalk(); });
             break;
@@ -849,11 +849,11 @@ void Dominator_2_3::waveEvent()
                 {3400, [=](){ hideDialog(); randomWalk(); }}
             });
             break;
-        case 2:
+        case 3:
             showBriefDialog(1200, "大喷菇射程足足有四格，摆在坚果墙后面刚好把整排铁门僵尸一起喷翻！", 3500);
             QTimer::singleShot(5000, this, [=]() { randomWalk(); });
             break;
-        case 3:
+        case 5:
             scheduleSteps({
                 {1500, [=](){ setDialog("第一大波铁门军团来了！本小姐破例给你一次夜间支援："); }},
                 {2400, [=](){
@@ -862,7 +862,7 @@ void Dominator_2_3::waveEvent()
                 }}
             });
             break;
-        case 5:
+        case 9:
             showBriefDialog(1500, "最后一大波冲锋！扛住这一波，本小姐就把远程射手——胆小菇（本小姐的原型哦～）解锁给你！", 3800);
             QTimer::singleShot(5500, this, [=]() { randomWalk(); });
             break;
@@ -932,11 +932,11 @@ void Dominator_2_4::waveEvent()
                 {3400, [=](){ hideDialog(); randomWalk(); }}
             });
             break;
-        case 2:
+        case 3:
             showBriefDialog(1200, "僵尸走到两格以内胆小菇就会躲起来哦！前排记得配坚果墙或小喷菇替它挡着！", 3500);
             QTimer::singleShot(5000, this, [=]() { randomWalk(); });
             break;
-        case 3:
+        case 5:
             scheduleSteps({
                 {1500, [=](){ setDialog("第一大波重甲僵尸压过来了！看在本小姐本体的面子上，送你二选一："); }},
                 {2400, [=](){
@@ -945,7 +945,7 @@ void Dominator_2_4::waveEvent()
                 }}
             });
             break;
-        case 5:
+        case 9:
             showBriefDialog(1500, "最后一大波冲锋！扛住这一波，本小姐就把能冻结全屏僵尸的寒冰菇交给你！", 3800);
             QTimer::singleShot(5500, this, [=]() { randomWalk(); });
             break;
@@ -1012,11 +1012,11 @@ void Dominator_2_5::waveEvent()
                 {3400, [=](){ hideDialog(); randomWalk(); }}
             });
             break;
-        case 2:
+        case 3:
             showBriefDialog(1200, "寒冰菇是一次性全屏控场神器，大波冲锋或者多路同时告急时再放最值！", 3500);
             QTimer::singleShot(5000, this, [=]() { randomWalk(); });
             break;
-        case 3:
+        case 5:
             scheduleSteps({
                 {1500, [=](){ setDialog("第一大波重甲+橄榄球压境啦！本小姐给你寒冰特供支援："); }},
                 {2400, [=](){
@@ -1025,7 +1025,7 @@ void Dominator_2_5::waveEvent()
                 }}
             });
             break;
-        case 5:
+        case 9:
             showBriefDialog(1500, "最后一大波来啦！扛住这一波，本小姐就把最核爆的终极植物——毁灭菇交给你！", 3800);
             QTimer::singleShot(5500, this, [=]() { randomWalk(); });
             break;
@@ -1096,7 +1096,7 @@ void Dominator_2_6::waveEvent()
                 {3600, [=](){ hideDialog(); randomWalk(); }}
             });
             break;
-        case 3:
+        case 5:
             scheduleSteps({
                 {1500, [=](){ setDialog("黑夜第一大波重甲总攻！本小姐给你终章王牌二选一："); }},
                 {2400, [=](){
@@ -1105,8 +1105,8 @@ void Dominator_2_6::waveEvent()
                 }}
             });
             break;
-        case 5:
-            showBriefDialog(1500, "黑夜终章最后一大波！扛住这一波，黑夜章节圆满毕业，接下来直面本小姐的最终考核 Boss！", 3800);
+        case 9:
+            showBriefDialog(1500, "黑夜终章最后一大波！扛住这一波，本小姐就把暴脾气的窝瓜交给你，开启进阶草坪篇！", 3800);
             QTimer::singleShot(5500, this, [=]() { randomWalk(); });
             break;
         default:
@@ -1144,6 +1144,1358 @@ void Dominator_2_6::btnEvent()
             for (int r = 0; r < 5; ++r) {
                 for (int c = 0; c < 9; ++c) {
                     setPlantSpeedRate(1.25, r, c);
+                }
+            }
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
+Dominator_3_1::Dominator_3_1()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_3_1::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("欢迎来到进阶草坪篇！天亮啦，终于可以痛快收太阳了～"); }},
+                {2600, [=](){ setDialog("新解锁的窝瓜只要 50 阳光，别看它一脸不爽，不管是铁桶还是橄榄球，靠近直接一屁股坐扁！"); }},
+                {3600, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 3:
+            showBriefDialog(1200, "橄榄球僵尸冲过来了！省点阳光，直接在它前面拍一颗 50 阳光的窝瓜，一秒教它做人！", 3600);
+            QTimer::singleShot(5200, this, [=]() { randomWalk(); });
+            break;
+        case 5:
+            scheduleSteps({
+                {1500, [=](){ setDialog("第一大波重甲僵尸压境！本小姐手头正好有几颗脾气火爆的窝瓜，二选一："); }},
+                {2400, [=](){
+                    setDialog("选哪个？别客气：",
+                              {"前线空投 2 颗窝瓜砸场！", "赏我 150 阳光自由发挥！"}, {3101, 3102});
+                }}
+            });
+            break;
+        case 9:
+            showBriefDialog(1500, "最后一大波！守住这关，本小姐就把能同时打三路的三线射手交给你！", 3600);
+            QTimer::singleShot(5200, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_3_1::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 3101: { // 在前线第 5/6/4 列中路空位空投 2 颗窝瓜
+            setDialog("暴躁窝瓜空投到位！看谁敢靠近它们！");
+            int placed = 0;
+            for (int r : { 1, 3, 2, 0, 4 }) {
+                for (int c : { 5, 6, 4, 7, 3 }) {
+                    if (plant(PlantType::SQUASH, r, c)) {
+                        ++placed;
+                        break;
+                    }
+                }
+                if (placed >= 2) break;
+            }
+            if (placed == 0) giveSunlight(4, 25);
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 3102: // 送 150 阳光
+            setDialog("拿去 150 阳光，想怎么布阵随你咯～");
+            giveSunlight(6, 25);
+            QTimer::singleShot(2400, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
+Dominator_3_2::Dominator_3_2()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_3_2::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("三线射手解禁啦！虽然一棵要 325 阳光有点小贵，但种在中间行就能一口气照顾三条路！"); }},
+                {2600, [=](){ setDialog("把三线射手种在 2/3/4 行，上下两路顺便就能吃到双倍乃至三倍火力覆盖，前期先多攒点向日葵哦～"); }},
+                {3600, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 3:
+            showBriefDialog(1200, "多路僵尸同时压过来了！种一棵三线射手在中路，三行一起扫射才过瘾！", 3500);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 5:
+            scheduleSteps({
+                {1500, [=](){ setDialog("第一大波全线推进！看你阳光攒得挺辛苦，本小姐勉为其难支援一下："); }},
+                {2400, [=](){
+                    setDialog("二选一，别说本小姐小气：",
+                              {"中路白送一棵三线射手！", "全场植物攻速提升 25%！"}, {3201, 3202});
+                }}
+            });
+            break;
+        case 9:
+            showBriefDialog(1500, "最后一大波！守住这关，本小姐就把能烧穿一整行的火爆辣椒交给你！", 3600);
+            QTimer::singleShot(5200, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_3_2::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 3201: { // 在中间三行（优先行 2，其次行 1/3）后排免费种 1 棵三线射手
+            setDialog("325 阳光的豪华大礼！看它三路齐发把僵尸打成筛子吧～");
+            bool planted = false;
+            for (int r : { 2, 1, 3, 0, 4 }) {
+                for (int c : { 1, 2, 3, 0, 4 }) {
+                    if (plant(PlantType::THREEPEATER, r, c)) {
+                        planted = true;
+                        break;
+                    }
+                }
+                if (planted) break;
+            }
+            if (!planted) giveSunlight(13, 25);
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 3202: // 全场已有植物攻速提升 25%
+            setDialog("弹幕狂欢派嘛～全场植物攻速提升 25%！");
+            for (int r = 0; r < 5; ++r) {
+                for (int c = 0; c < 9; ++c) {
+                    setPlantSpeedRate(1.25, r, c);
+                }
+            }
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
+Dominator_3_3::Dominator_3_3()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_3_3::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("火爆辣椒上线啦！只要 125 阳光，种在哪一行就能把整条线烧成火海！"); }},
+                {2600, [=](){ setDialog("和樱桃炸弹的 3×3 范围不同，火爆辣椒专治一整排铁桶+橄榄球排着队冲锋的局面，超爽超解压！"); }},
+                {3600, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 3:
+            showBriefDialog(1200, "重甲僵尸列队冲过来了！哪一行最危急，直接拍一颗火爆辣椒烧个精光！", 3500);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 5:
+            scheduleSteps({
+                {1500, [=](){ setDialog("第一大波重甲大军压境！要不要本小姐帮你放一把大火？"); }},
+                {2400, [=](){
+                    setDialog("二选一，别犹豫啦：",
+                              {"帮我烧穿僵尸最多的那一行！", "给我 150 阳光自己留着应急！"}, {3301, 3302});
+                }}
+            });
+            break;
+        case 9:
+            showBriefDialog(1500, "最后一大波！扛住这一波，本小姐就把能让豌豆变火球的火炬树桩交给你！", 3600);
+            QTimer::singleShot(5200, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_3_3::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 3301: { // 找出存活僵尸最多的那一行，空投一颗火爆辣椒整行清场
+            int counts[5] = { 0, 0, 0, 0, 0 };
+            for (Zombie *z : gamescene->getZombies()) {
+                if (!z || z->IsDead()) continue;
+                int r = coordinate.getRow(z->y());
+                if (r >= 0 && r < 5) counts[r]++;
+            }
+            int bestRow = 2;
+            for (int r = 0; r < 5; ++r) {
+                if (counts[r] > counts[bestRow]) bestRow = r;
+            }
+            setDialog(QString("收到！第 %1 行火海全开，僵尸统统变烤串～").arg(bestRow + 1));
+            bool planted = false;
+            for (int c : { 5, 6, 4, 7, 3, 8, 2, 1, 0 }) {
+                if (plant(PlantType::JALAPENO, bestRow, c)) {
+                    planted = true;
+                    break;
+                }
+            }
+            if (!planted) giveSunlight(5, 25);
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 3302: // 送 150 阳光
+            setDialog("拿去 150 阳光，火爆辣椒想放哪行放哪行！");
+            giveSunlight(6, 25);
+            QTimer::singleShot(2400, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
+Dominator_3_4::Dominator_3_4()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_3_4::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("王牌辅助火炬树桩登场啦！把它摆在豌豆射手、双发射手或三线射手前面——"); }},
+                {2600, [=](){ setDialog("穿过火焰的豌豆直接变成双倍伤害的溅射火球！不过记得别把寒冰射手放在它后面，冰豌豆会被烤化哦～"); }},
+                {3600, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 3:
+            showBriefDialog(1200, "试试「双发射手 + 火炬树桩」或者「三线射手 + 一排火炬」的经典组合，重甲僵尸根本走不过来！", 3600);
+            QTimer::singleShot(5200, this, [=]() { randomWalk(); });
+            break;
+        case 5:
+            scheduleSteps({
+                {1500, [=](){ setDialog("第一大波铁桶橄榄球来袭！本小姐给你点火助威，二选一："); }},
+                {2400, [=](){
+                    setDialog("选哪个？火力全开吧：",
+                              {"前排白送 2 棵火炬树桩！", "给我 175 阳光自己配阵！"}, {3401, 3402});
+                }}
+            });
+            break;
+        case 9:
+            showBriefDialog(1500, "最后一大波！守住这关，本小姐就把铺在地上扎僵尸脚底的地刺交给你！", 3600);
+            QTimer::singleShot(5200, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_3_4::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 3401: { // 在第 4/5 列中路免费放 2 棵火炬树桩
+            setDialog("火炬树桩就位！后面的豌豆射手们，把火球倾泻出去吧！");
+            int placed = 0;
+            for (int r : { 2, 1, 3, 0, 4 }) {
+                for (int c : { 4, 5, 3, 6 }) {
+                    if (plant(PlantType::TORCHWOOD, r, c)) {
+                        ++placed;
+                        break;
+                    }
+                }
+                if (placed >= 2) break;
+            }
+            if (placed == 0) giveSunlight(7, 25);
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 3402: // 送 175 阳光
+            setDialog("拿去 175 阳光，刚好够买一棵火炬树桩！");
+            giveSunlight(7, 25);
+            QTimer::singleShot(2400, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
+Dominator_3_5::Dominator_3_5()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_3_5::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("地刺登场啦！只要 100 阳光，铺在草坪上僵尸根本啃不到它，走过就会被扎得嗷嗷叫！"); }},
+                {2600, [=](){ setDialog("经典套路教给你：把地刺铺在坚果墙前面一格，僵尸一边啃坚果一边踩钉板，顺便以后还能拿它扎爆冰车轮胎哦～"); }},
+                {3600, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 3:
+            showBriefDialog(1200, "铁栅门僵尸成群结队来了！地刺从脚底扎上去，管他举什么铁门都照样掉血！", 3500);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 5:
+            scheduleSteps({
+                {1500, [=](){ setDialog("第一大波铁门+铁桶大军来袭！本小姐手头有一排钉板，要不要铺在前线？"); }},
+                {2400, [=](){
+                    setDialog("二选一，免费大放送：",
+                              {"前线铺一排 3 棵地刺！", "给我 150 阳光自己买！"}, {3501, 3502});
+                }}
+            });
+            break;
+        case 9:
+            showBriefDialog(1500, "最后一大波！守住这关，本小姐就把比坚果还硬一倍的高坚果交给你！", 3600);
+            QTimer::singleShot(5200, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_3_5::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 3501: { // 在前线第 7/8/6 列免费铺 3 棵地刺
+            setDialog("钉板铺好啦！僵尸们，享受脚底按摩吧～");
+            int placed = 0;
+            for (int r : { 2, 1, 3, 0, 4 }) {
+                for (int c : { 7, 6, 8, 5 }) {
+                    if (plant(PlantType::SPIKEWEED, r, c)) {
+                        ++placed;
+                        break;
+                    }
+                }
+                if (placed >= 3) break;
+            }
+            if (placed == 0) giveSunlight(6, 25);
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 3502: // 送 150 阳光
+            setDialog("拿去 150 阳光，自由铺设荆棘防线吧！");
+            giveSunlight(6, 25);
+            QTimer::singleShot(2400, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
+Dominator_3_6::Dominator_3_6()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_3_6::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("重型壁垒高坚果来啦！血量足足是普通坚果墙的两倍，往草坪上一站跟城墙一样！"); }},
+                {2600, [=](){ setDialog("把高坚果摆在前排，前面再配一排地刺、后面架上火炬双发射手，橄榄球冲锋队也只能干瞪眼～"); }},
+                {3600, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 3:
+            showBriefDialog(1200, "橄榄球大队加速冲过来了！快立起高坚果顶住第一波撞击！", 3500);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 5:
+            scheduleSteps({
+                {1500, [=](){ setDialog("第一大波橄榄球+铁桶总攻！防线吃紧的话，本小姐可以给你修座城墙："); }},
+                {2400, [=](){
+                    setDialog("二选一，选稳的还是猛的？",
+                              {"前排立起 3 座高坚果！", "给我 175 阳光补火力！"}, {3601, 3602});
+                }}
+            });
+            break;
+        case 9:
+            showBriefDialog(1500, "最后一大波！扛住这一波，本小姐就把能向五个方向发射星星的杨桃交给你！", 3600);
+            QTimer::singleShot(5200, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_3_6::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 3601: { // 在第 5/6/4 列免费立起 3 座高坚果
+            setDialog("三座高坚果城墙就位！看橄榄球僵尸能啃到猴年马月～");
+            int placed = 0;
+            for (int r : { 2, 1, 3, 0, 4 }) {
+                for (int c : { 5, 6, 4, 7 }) {
+                    if (plant(PlantType::TALLNUT, r, c)) {
+                        ++placed;
+                        break;
+                    }
+                }
+                if (placed >= 3) break;
+            }
+            if (placed == 0) giveSunlight(7, 25);
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 3602: // 送 175 阳光
+            setDialog("拿去 175 阳光，进攻就是最好的防守！");
+            giveSunlight(7, 25);
+            QTimer::singleShot(2400, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
+Dominator_3_7::Dominator_3_7()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_3_7::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("杨桃上线啦！只要 125 阳光，就能同时向上、下、左、右上、右下五个方向发射星星弹幕！"); }},
+                {2600, [=](){ setDialog("单棵杨桃打不到正前方，但多排成一片之后，上下左右全是交叉星星海，连贴脸僵尸都能瞬间蒸发！"); }},
+                {3600, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 3:
+            showBriefDialog(1200, "把杨桃成片种在中前场，配合高坚果挡在前面，满屏星星雨简直像弹幕射击游戏～", 3500);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 5:
+            scheduleSteps({
+                {1500, [=](){ setDialog("第一大波全线压境！要不要本小姐帮你点亮一片星星海？"); }},
+                {2400, [=](){
+                    setDialog("二选一，选个华丽的：",
+                              {"中场铺 3 棵杨桃组成星星阵！", "全场植物攻速提升 25%！"}, {3701, 3702});
+                }}
+            });
+            break;
+        case 9:
+            showBriefDialog(1500, "最后一大波！守住这关，本小姐就把能前后双射的裂荚射手交给你，冲击进阶草坪终章！", 3600);
+            QTimer::singleShot(5200, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_3_7::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 3701: { // 在中场免费种 3 棵杨桃
+            setDialog("星星海就位！满屏弹幕送给僵尸们～");
+            int placed = 0;
+            for (int r : { 2, 1, 3, 0, 4 }) {
+                for (int c : { 3, 4, 2, 5 }) {
+                    if (plant(PlantType::STARFRUIT, r, c)) {
+                        ++placed;
+                        break;
+                    }
+                }
+                if (placed >= 3) break;
+            }
+            if (placed == 0) giveSunlight(7, 25);
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 3702: // 全场攻速提升 25%
+            setDialog("弹幕密度再升级！全场植物攻速提升 25%！");
+            for (int r = 0; r < 5; ++r) {
+                for (int c = 0; c < 9; ++c) {
+                    setPlantSpeedRate(1.25, r, c);
+                }
+            }
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
+Dominator_3_8::Dominator_3_8()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_3_8::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("进阶草坪收官总决战！全部 22 种草坪植物终于齐聚一堂，新解锁的裂荚射手能前 1 后 2 双向连发！"); }},
+                {2600, [=](){ setDialog("把火炬树桩、高坚果、地刺、三线、杨桃、火爆辣椒和毁灭菇全拉出来，给僵尸大军来一场终极烟花秀吧！"); }},
+                {3600, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 3:
+            showBriefDialog(1200, "前线压力上来了！就算有僵尸漏到后排，裂荚射手也能回头两发豌豆帮着清场！", 3500);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 5:
+            scheduleSteps({
+                {1500, [=](){ setDialog("进阶草坪第一大波终极总攻！本小姐破例奉上终章豪华支援，二选一："); }},
+                {2400, [=](){
+                    setDialog("选哪个？拿下这座金奖杯吧：",
+                              {"前线空投火炬树桩 + 高坚果防线！", "送我 250 阳光 + 全场加速 25%！"}, {3801, 3802});
+                }}
+            });
+            break;
+        case 9:
+            showBriefDialog(1500, "最后一波终极大海浪！扛住这一波，本小姐就把能逼退僵尸换道的大蒜交给你，开启紫卡传奇篇！", 3800);
+            QTimer::singleShot(5500, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_3_8::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 3801: { // 空投 2 棵火炬树桩 + 2 座高坚果
+            setDialog("火炬配高坚果，攻防一体防线就位！");
+            int twCount = 0;
+            for (int r : { 2, 1, 3, 0, 4 }) {
+                for (int c : { 4, 3, 5 }) {
+                    if (plant(PlantType::TORCHWOOD, r, c)) { ++twCount; break; }
+                }
+                if (twCount >= 2) break;
+            }
+            int tnCount = 0;
+            for (int r : { 1, 3, 2, 0, 4 }) {
+                for (int c : { 6, 5, 7 }) {
+                    if (plant(PlantType::TALLNUT, r, c)) { ++tnCount; break; }
+                }
+                if (tnCount >= 2) break;
+            }
+            if (twCount == 0 && tnCount == 0) giveSunlight(10, 25);
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 3802: // 送 250 阳光 + 全场攻速提升 25%
+            setDialog("250 阳光 + 全场攻速 +25%！火力全开，冲呀！");
+            giveSunlight(10, 25);
+            for (int r = 0; r < 5; ++r) {
+                for (int c = 0; c < 9; ++c) {
+                    setPlantSpeedRate(1.25, r, c);
+                }
+            }
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
+Dominator_4_1::Dominator_4_1()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_4_1::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("欢迎来到第四章「紫卡传奇」！先从最魔性的战术植物——大蒜开始热身吧！"); }},
+                {2600, [=](){ setDialog("只要 50 阳光，僵尸咬一口大蒜就会被熏得立刻换到相邻的行！把上下边路放上大蒜，僵尸全会被赶进你的火力主通道～"); }},
+                {3600, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 3:
+            showBriefDialog(1200, "试试在 1/3/5 行最前排种上大蒜，把所有僵尸集中赶到 2/4 行，再用火炬双发和地刺一网打尽！", 3600);
+            QTimer::singleShot(5200, this, [=]() { randomWalk(); });
+            break;
+        case 5:
+            scheduleSteps({
+                {1500, [=](){ setDialog("第一大波全线压境！要不要本小姐帮你在边路摆上大蒜阵？"); }},
+                {2400, [=](){
+                    setDialog("二选一，体验一下臭气熏天的威力：",
+                              {"在 1/3/5 行前排免费种 3 颗大蒜！", "给我 150 阳光自由布阵！"}, {4101, 4102});
+                }}
+            });
+            break;
+        case 9:
+            showBriefDialog(1500, "最后一大波！守住这关，本小姐就把第一张传奇紫卡——双子向日葵交给你！", 3600);
+            QTimer::singleShot(5200, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_4_1::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 4101: { // 在 0/2/4 行前排免费种 3 颗大蒜，将僵尸聚拢到 1/3 行
+            setDialog("大蒜改道阵就位！僵尸们全往 2、4 行挤去吧～");
+            int placed = 0;
+            for (int r : { 0, 2, 4 }) {
+                for (int c : { 7, 6, 8, 5 }) {
+                    if (plant(PlantType::GARLIC, r, c)) { ++placed; break; }
+                }
+            }
+            if (placed == 0) giveSunlight(6, 25);
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 4102: // 送 150 阳光
+            setDialog("拿去 150 阳光，自由发挥吧！");
+            giveSunlight(6, 25);
+            QTimer::singleShot(2400, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
+Dominator_4_2::Dominator_4_2()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_4_2::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("第一张传奇紫卡——双子向日葵登场！只要 150 阳光，占一格位置却能一次吐出两颗阳光！"); }},
+                {2600, [=](){ setDialog("后排种满一列双子向日葵，阳光根本花不完，三线射手、火炬树桩、毁灭菇想怎么拍就怎么拍～"); }},
+                {3600, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 3:
+            showBriefDialog(1200, "阳光已经开始溢出了吧？赶紧把省下来的格子换成三线射手和高坚果，迎接高强度大波！", 3500);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 5:
+            scheduleSteps({
+                {1500, [=](){ setDialog("第一大波重甲大军来了！看你经济起飞了，本小姐再添把柴："); }},
+                {2400, [=](){
+                    setDialog("二选一，选个痛快的：",
+                              {"后排白送 2 株双子向日葵！", "全场植物攻速提升 30%！"}, {4201, 4202});
+                }}
+            });
+            break;
+        case 9:
+            showBriefDialog(1500, "最后一大波！守住这关，本小姐就把四连发火力之王——机枪射手交给你！", 3600);
+            QTimer::singleShot(5200, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_4_2::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 4201: { // 在后排第 0/1 列免费种 2 株双子向日葵
+            setDialog("两株双子向日葵种好啦！阳光自由达成～");
+            int placed = 0;
+            for (int r : { 2, 1, 3, 0, 4 }) {
+                for (int c : { 0, 1, 2 }) {
+                    if (plant(PlantType::TWINSUNFLOWER, r, c)) { ++placed; break; }
+                }
+                if (placed >= 2) break;
+            }
+            if (placed == 0) giveSunlight(8, 25);
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 4202: // 全场攻速提升 30%
+            setDialog("火力至上！全场植物攻速提升 30%！");
+            for (int r = 0; r < 5; ++r) {
+                for (int c = 0; c < 9; ++c) {
+                    setPlantSpeedRate(1.3, r, c);
+                }
+            }
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
+Dominator_4_3::Dominator_4_3()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_4_3::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("直线火力之王——机枪射手震撼登场！一次连射四颗豌豆，配合双子向日葵轻松养起整排机枪阵！"); }},
+                {2600, [=](){ setDialog("如果在机枪射手前面再摆一棵火炬树桩，那就是每轮四连溅射大火球，橄榄球僵尸冲过来也瞬间融化～"); }},
+                {3600, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 3:
+            showBriefDialog(1200, "重甲大军来了！快摆出「机枪射手 + 火炬树桩」的经典黄金组合，听听那密集的火球连爆声！", 3500);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 5:
+            scheduleSteps({
+                {1500, [=](){ setDialog("第一大波重甲狂潮压境！本小姐也想看四连火球烟花秀，二选一："); }},
+                {2400, [=](){
+                    setDialog("选哪个？让僵尸尝尝火力天花板：",
+                              {"中路白送一棵机枪射手 + 火炬树桩！", "赏我 250 阳光自由扩军！"}, {4301, 4302});
+                }}
+            });
+            break;
+        case 9:
+            showBriefDialog(1500, "最后一大波！守住这关，本小姐就把钢铁化升级的紫卡——地刺王交给你！", 3600);
+            QTimer::singleShot(5200, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_4_3::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 4301: { // 在中路免费送一棵机枪射手 + 一棵火炬树桩
+            setDialog("机枪配火炬，四连火球套餐上桌啦！");
+            bool planted = false;
+            for (int r : { 2, 1, 3, 0, 4 }) {
+                if (plant(PlantType::GATLINGPEA, r, 2) || plant(PlantType::GATLINGPEA, r, 1)) {
+                    plant(PlantType::TORCHWOOD, r, 4) || plant(PlantType::TORCHWOOD, r, 5);
+                    planted = true;
+                    break;
+                }
+            }
+            if (!planted) giveSunlight(10, 25);
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 4302: // 送 250 阳光
+            setDialog("拿去 250 阳光，刚好够拍一棵机枪射手！");
+            giveSunlight(10, 25);
+            QTimer::singleShot(2400, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
+Dominator_4_4::Dominator_4_4()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_4_4::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("钢铁化传奇紫卡——地刺王登场！伤害是普通地刺的两倍，僵尸一脚踩上去直接掉一大截血！"); }},
+                {2600, [=](){ setDialog("把高坚果立在地刺王后面，或者用大蒜把僵尸赶进铺满地刺王的通道，连铁栅门和冰车都扛不住哦～"); }},
+                {3600, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 3:
+            showBriefDialog(1200, "铁门与橄榄球僵尸冲过来了！在地刺王前排铺好钢铁荆棘，看他们一步一掉血！", 3500);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 5:
+            scheduleSteps({
+                {1500, [=](){ setDialog("第一大波重甲大军压境！本小姐给你铺一套顶级前排，二选一："); }},
+                {2400, [=](){
+                    setDialog("选哪个？让前线固若金汤：",
+                              {"前排白铺 3 棵地刺王！", "给我 200 阳光自己扩军！"}, {4401, 4402});
+                }}
+            });
+            break;
+        case 9:
+            showBriefDialog(1500, "最后一大波！守住这关，本小姐就把八方向喷雾杀神——忧郁菇（曾哥）交给你！", 3600);
+            QTimer::singleShot(5200, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_4_4::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 4401: { // 在前排第 7/8/6 列免费铺 3 棵地刺王
+            setDialog("钢铁荆棘铺设完毕！欢迎僵尸们来做脚底针灸～");
+            int placed = 0;
+            for (int r : { 2, 1, 3, 0, 4 }) {
+                for (int c : { 7, 8, 6, 5 }) {
+                    if (plant(PlantType::SPIKEROCK, r, c)) { ++placed; break; }
+                }
+                if (placed >= 3) break;
+            }
+            if (placed == 0) giveSunlight(8, 25);
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 4402: // 送 200 阳光
+            setDialog("拿去 200 阳光，自由指挥防线吧！");
+            giveSunlight(8, 25);
+            QTimer::singleShot(2400, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
+Dominator_4_5::Dominator_4_5()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_4_5::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("传说中的九宫格杀神——忧郁菇（曾哥）驾到！只要 150 阳光，能向周围 3×3 八个方向连续喷四波穿透毒雾！"); }},
+                {2600, [=](){ setDialog("悄悄告诉你史上最无解的「蒜曾阵」：在 1/3/5 行放上大蒜把僵尸全赶到 2/4 行，再在 1/3/5 行种满忧郁菇，僵尸走过来直接原地蒸发！"); }},
+                {3600, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 3:
+            showBriefDialog(1200, "铁栅门与铁桶大军来袭！忧郁菇的八方毒雾完全无视铁栅门，一次四连喷群伤拉满！", 3500);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 5:
+            scheduleSteps({
+                {1500, [=](){ setDialog("第一大波暗夜重甲海浪！本小姐给你空投一套「蒜曾阵」体验包，二选一："); }},
+                {2400, [=](){
+                    setDialog("选哪个？感受一下曾哥的统治力：",
+                              {"中路空投大蒜 + 2 棵忧郁菇！", "送我 200 阳光自由摆阵！"}, {4501, 4502});
+                }}
+            });
+            break;
+        case 9:
+            showBriefDialog(1500, "最后一大波！守住这关，本小姐就把能策反僵尸掉头打敌人的魅惑菇交给你，迎接紫卡传奇大结局！", 3800);
+            QTimer::singleShot(5500, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_4_5::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 4501: { // 在第 2 行前排放大蒜，旁边放 2 棵忧郁菇
+            setDialog("经典蒜曾阵就位！看八方向毒雾把路过的僵尸全吹飞～");
+            plant(PlantType::GARLIC, 2, 7) || plant(PlantType::GARLIC, 2, 6);
+            int placed = 0;
+            for (int r : { 2, 0, 4, 1, 3 }) {
+                for (int c : { 5, 4, 6, 3 }) {
+                    if (plant(PlantType::GLOOMSHROOM, r, c)) { ++placed; break; }
+                }
+                if (placed >= 2) break;
+            }
+            if (placed == 0) giveSunlight(8, 25);
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 4502: // 送 200 阳光
+            setDialog("拿去 200 阳光，想怎么摆曾哥随你咯！");
+            giveSunlight(8, 25);
+            QTimer::singleShot(2400, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
+Dominator_4_6::Dominator_4_6()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_4_6::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("紫卡传奇压轴收官关！全部 28 种零地形草坪植物全员集结，压轴王牌——魅惑菇登场！"); }},
+                {2600, [=](){ setDialog("只要 75 阳光，专门喂给最凶的铁桶或橄榄球僵尸吃，他立刻变粉紫色掉头去帮我们咬死其他僵尸，越强越好用！"); }},
+                {3600, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 3:
+            showBriefDialog(1200, "橄榄球僵尸冲过来了！别急着打死他，往他面前拍一颗魅惑菇，看他反手把整条线的僵尸撕个粉碎～", 3600);
+            QTimer::singleShot(5200, this, [=]() { randomWalk(); });
+            break;
+        case 5:
+            scheduleSteps({
+                {1500, [=](){ setDialog("紫卡终章第一大波重甲总攻！本小姐奉上终极策反大礼，二选一："); }},
+                {2400, [=](){
+                    setDialog("选哪个？让僵尸窝里反吧：",
+                              {"前线空投 3 颗魅惑菇策反敌军！", "送我 250 阳光 + 全场攻速 +30%！"}, {4601, 4602});
+                }}
+            });
+            break;
+        case 9:
+            showBriefDialog(1500, "紫卡传奇最终大海浪！扛住这一波，本小姐就把能漂浮在水面的睡莲交给你，移师后院泳池开派对啦！", 3800);
+            QTimer::singleShot(5500, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_4_6::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 4601: { // 在前线第 6/7/5 列免费种 3 颗魅惑菇
+            setDialog("三颗魅惑菇就位！橄榄球僵尸们，准备阵前倒戈吧～");
+            int placed = 0;
+            for (int r : { 2, 1, 3, 0, 4 }) {
+                for (int c : { 6, 7, 5, 4 }) {
+                    if (plant(PlantType::HYPNOSHROOM, r, c)) { ++placed; break; }
+                }
+                if (placed >= 3) break;
+            }
+            if (placed == 0) giveSunlight(9, 25);
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 4602: // 送 250 阳光 + 全场攻速提升 30%
+            setDialog("250 阳光 + 全军提速 30%！把紫卡大军的终极火力倾泻出去吧！");
+            giveSunlight(10, 25);
+            for (int r = 0; r < 5; ++r) {
+                for (int c = 0; c < 9; ++c) {
+                    setPlantSpeedRate(1.3, r, c);
+                }
+            }
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
+Dominator_5_1::Dominator_5_1()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_5_1::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("欢迎来到第五章「后院泳池」！现在有足足 6 条路要守，中间两条是深水泳池哦～"); }},
+                {2600, [=](){ setDialog("陆地植物不能直接种在水里，先在水面铺上 25 阳光的睡莲，再把豌豆、机枪、火炬或者坚果种在睡莲上就行！"); }},
+                {3600, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 3:
+            showBriefDialog(1200, "套着小黄鸭救生圈的僵尸游进泳池啦！赶紧在水面铺睡莲架上射手拦截他们！", 3500);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 5:
+            scheduleSteps({
+                {1500, [=](){ setDialog("泳池第一大波海陆夹击！本小姐给你在水面搭个桥头堡，二选一："); }},
+                {2400, [=](){
+                    setDialog("选哪个？水路可别漏怪哦：",
+                              {"水面铺 4 片睡莲 + 2 棵双发射手！", "给我 200 阳光自己布阵！"}, {5101, 5102});
+                }}
+            });
+            break;
+        case 9:
+            showBriefDialog(1500, "最后一大波海陆总攻！守住这关，本小姐就把能把水路僵尸直接拖下水底的缠绕水草交给你！", 3800);
+            QTimer::singleShot(5500, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_5_1::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 5101: { // 在水池行 2/3 铺睡莲，并顺手种 2 棵双发射手
+            setDialog("水面桥头堡建好啦！看双发射手水上扫射吧～");
+            for (int r : { 2, 3 }) {
+                plant(PlantType::LILYPAD, r, 1);
+                plant(PlantType::LILYPAD, r, 2);
+                plant(PlantType::REPEATER, r, 1);
+            }
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 5102: // 送 200 阳光
+            setDialog("拿去 200 阳光，海陆防线任你发挥！");
+            giveSunlight(8, 25);
+            QTimer::singleShot(2400, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
+Dominator_5_2::Dominator_5_2()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_5_2::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("泳池第 2 关！新解锁的缠绕水草只要 25 阳光，直接种在水面上，谁敢游过来就一把拖进水底秒杀！"); }},
+                {2600, [=](){ setDialog("小心戴着呼吸管的潜水僵尸！他在水下潜行时豌豆会直接从头顶飞过去，必须靠缠绕水草秒杀，或者拿坚果/睡莲逼他浮出水面再打！"); }},
+                {3600, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 3:
+            showBriefDialog(1200, "潜水僵尸下水啦！看到露出的呼吸管，直接往他前面拍一棵 25 阳光的缠绕水草送他沉底！", 3500);
+            QTimer::singleShot(5000, this, [=]() { randomWalk(); });
+            break;
+        case 5:
+            scheduleSteps({
+                {1500, [=](){ setDialog("泳池第一大波潜水+鸭子夹击！本小姐在水里给你埋点伏兵，二选一："); }},
+                {2400, [=](){
+                    setDialog("选哪个？水底伏击战走起：",
+                              {"水池前排空投 4 棵缠绕水草！", "送我 200 阳光自己部署！"}, {5201, 5202});
+                }}
+            });
+            break;
+        case 9:
+            showBriefDialog(1500, "最后一大波！守住这关，本小姐就把 0 阳光免费水路小射手——海蘑菇交给你，决战暗夜泳池！", 3800);
+            QTimer::singleShot(5500, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_5_2::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 5201: { // 在水池行 2/3 前排空位种 4 棵缠绕水草
+            setDialog("水底水草陷阱布好啦！潜水僵尸来一个拖一个～");
+            int placed = 0;
+            for (int r : { 2, 3 }) {
+                for (int c : { 6, 7, 5, 8, 4 }) {
+                    if (plant(PlantType::TANGLEKELP, r, c)) {
+                        ++placed;
+                        if (placed >= 4) break;
+                    }
+                }
+                if (placed >= 4) break;
+            }
+            if (placed == 0) giveSunlight(8, 25);
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 5202: // 送 200 阳光
+            setDialog("拿去 200 阳光，海陆防线任你调度！");
+            giveSunlight(8, 25);
+            QTimer::singleShot(2400, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        default:
+            hideDialog();
+            randomWalk();
+            break;
+        }
+    });
+}
+
+Dominator_5_3::Dominator_5_3()
+    : Dominator(":/res/GameRes/images/scarysan_small.png")
+{
+}
+
+void Dominator_5_3::waveEvent()
+{
+    connect(this, &Dominator::waveStart, this, [=](int currwave) {
+        stopRandomWalk();
+        Animate(this).duration(AnimationType::Move, 800)
+            .move(QPointF(coordinate.getX(4), coordinate.getY(1)), false);
+
+        switch (currwave) {
+        case 0:
+            scheduleSteps({
+                {800,  [=](){ setDialog("泳池派对终极夜战！暗夜 6 路没有天降阳光，全靠 0 阳光的海蘑菇和小喷菇免费稳住前期！"); }},
+                {2600, [=](){ setDialog("小心骑着海豚高速冲锋的海豚骑士！他会直接越过第一株水面植物，唯有在睡莲上立起高坚果才能把他死死拦停！"); }},
+                {3600, [=](){ hideDialog(); randomWalk(); }}
+            });
+            break;
+        case 3:
+            showBriefDialog(1200, "海豚骑士冲浪进场啦！要么拿海蘑菇/睡莲骗掉他的跳跃，要么直接在睡莲上立高坚果挡停他！", 3600);
+            QTimer::singleShot(5200, this, [=]() { randomWalk(); });
+            break;
+        case 5:
+            scheduleSteps({
+                {1500, [=](){ setDialog("暗夜泳池第一大波海陆全军总攻！本小姐奉上终极水上支援，二选一："); }},
+                {2400, [=](){
+                    setDialog("选哪个？拿下泳池派对金奖杯吧：",
+                              {"水路铺睡莲 + 高坚果城墙拦海豚！", "送我 250 阳光 + 全军攻速 +30%！"}, {5301, 5302});
+                }}
+            });
+            break;
+        case 9:
+            showBriefDialog(1500, "泳池终章最后一大波！扛住这一波，全 31 种植物大军圆满集结，随时迎战最终考核 Boss！", 3800);
+            QTimer::singleShot(5500, this, [=]() { randomWalk(); });
+            break;
+        default:
+            break;
+        }
+    });
+}
+
+void Dominator_5_3::btnEvent()
+{
+    GameScene *gamescene = getGameScene();
+    if (!gamescene) return;
+
+    connect(this, &Dominator::branchTriggered, this, [=](int id) {
+        switch (id) {
+        case 5301: { // 水池行 2/3 铺睡莲并立起高坚果拦住海豚骑士
+            setDialog("水上高坚果城墙就位！海豚骑士这下彻底跳不过去啦～");
+            for (int r : { 2, 3 }) {
+                plant(PlantType::LILYPAD, r, 5);
+                plant(PlantType::TALLNUT, r, 5);
+                plant(PlantType::SEASHROOM, r, 4);
+            }
+            QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });
+            break;
+        }
+        case 5302: // 送 250 阳光 + 全场攻速提升 30%
+            setDialog("250 阳光 + 全军提速 30%！把暗夜泳池照成白昼吧！");
+            giveSunlight(10, 25);
+            for (int r = 0; r < 6; ++r) {
+                for (int c = 0; c < 9; ++c) {
+                    setPlantSpeedRate(1.3, r, c);
                 }
             }
             QTimer::singleShot(2500, this, [=]() { hideDialog(); randomWalk(); });

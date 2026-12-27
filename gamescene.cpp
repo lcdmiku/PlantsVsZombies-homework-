@@ -9,13 +9,16 @@
 #include<QGraphicsView>
 #include<QDebug>
 #include "zomboni.h"
+#include "duckytubezombie.h"
+#include "snorkelzombie.h"
+#include "dolphinriderzombie.h"
 
 
 GameScene::GameScene(QObject *parent,GameLevelData* data)
     : QGraphicsScene(parent),settingsMenu(nullptr),levelData(data),
     moment(0),currWave(0),waveMoment(0),
     plantareas(),mowers(),
-    plantAreaMap(5,QList<PlantArea*>(9,nullptr)),
+    plantAreaMap((data && data->isPool) ? 6 : 5, QList<PlantArea*>(9,nullptr)),
     bgPath(data ? data->backgroundImage : QString()),gameBg(nullptr),
     bgMus(new QMediaPlayer(this)),audioOutput(new QAudioOutput(this)),
     dominator(nullptr), flagMeter(nullptr),
@@ -397,10 +400,9 @@ void GameScene::moveBg(){
 }
 //生成小推车
 void GameScene::mowerGenerate(){
-    //暂时注释，调试完放回去
-    for(int i=0;i<5;i++){
-        QList MowerRow = levelData->mowerRow;
-        //Mower
+    const int rows = rowCount();
+    QList<int> MowerRow = levelData->mowerRow;
+    for(int i=0; i<rows && i<MowerRow.size(); i++){
         if(MowerRow[i]==1){
             mowerGenerate(i);
         }
@@ -410,9 +412,12 @@ void GameScene::mowerGenerate(){
 void GameScene::mowerGenerate(int r){
     if(!mowers.contains(r))
     {
-        Mower *mower = new Mower();
+        const QString mowerImg = isWaterRow(r)
+            ? ":/res/GameRes/images/interface/PoolCleaner.png"
+            : ":/res/GameRes/images/LawnMower.png";
+        Mower *mower = new Mower(mowerImg);
         mowers.insert(r,mower);//加入mower
-        mower->setPos(QPointF(150 +105 ,120) + QPointF(-20 ,94*r));
+        mower->setPos(QPointF(235.0, rowCenterY(r) - 10.0));
         mower->setZValue(-1);
         addItem(mower);
         connect(this,&GameScene::GameOver,mower,&MyObject::GameOver);
@@ -431,9 +436,12 @@ void GameScene::releaseMower(int r){
 }
 //生成种植地
 void GameScene::PlantAreaGenerate(){
-    for(int i=0;i<5;i++){
-        QList MapRow = levelData->map[i];
-        for(int j=0;j<9;j++){
+    const int rows = rowCount();
+    const int cellH = static_cast<int>(rowHeight());
+    const qreal topY = rowTopY();
+    for(int i=0; i<rows && i<levelData->map.size(); i++){
+        QList<int> MapRow = levelData->map[i];
+        for(int j=0; j<9 && j<MapRow.size(); j++){
             enum LandType landType = LandType::None;
             switch (MapRow[j]) {
             case 0:{
@@ -444,15 +452,19 @@ void GameScene::PlantAreaGenerate(){
                 landType = LandType::DryLand;
                 break;
             }
+            case 2:{
+                landType = LandType::Water;
+                break;
+            }
             default:
                 break;
             }
-            PlantArea *area = new PlantArea(i,j,landType);
+            PlantArea *area = new PlantArea(i,j,landType,cellH);
             //将实例加入集合
             plantareas.push_back(area);
             plantAreaMap[i][j] = area;//TODO
             //设置位置
-            area->setPos(QPointF(150 +105 ,90) + QPointF(area->w()*j , area->h()*i));//81,94
+            area->setPos(QPointF(255.0 + area->w()*j, topY + cellH*i));
             //连接向日葵生成的阳光
             connect(area,&PlantArea::sunlightProduced,this,[=](SunLight *sunlight){
                 //仅仅收集阳光使用bool(int)
@@ -563,6 +575,21 @@ void GameScene::ZombieGenerate(ZombieType zombieType,int row,int x){
         zombie = new FootballZombie();
         break;
     }
+    case ZombieType::DuckyTubeZombie:
+    {
+        zombie = new DuckyTubeZombie();
+        break;
+    }
+    case ZombieType::SnorkelZombie:
+    {
+        zombie = new SnorkelZombie();
+        break;
+    }
+    case ZombieType::DolphinRiderZombie:
+    {
+        zombie = new DolphinRiderZombie();
+        break;
+    }
     case ZombieType::Zomboni:
     {
         Zomboni* zomboni = new Zomboni();
@@ -581,7 +608,7 @@ void GameScene::ZombieGenerate(ZombieType zombieType,int row,int x){
     }
     if(zombie)
     {
-        zombie->setPos(QPointF(0 ,100) + QPointF(x ,94*row));
+        zombie->setPos(QPointF(x, rowCenterY(row) - 32.0));
 
         zombie->setZValue(row);
         addItem(zombie);
@@ -676,7 +703,18 @@ void GameScene::ZombieGenerate(int currwave){
 
         // 从可见视口右边缘外侧 (1065..1100) 走入草坪，给玩家充足视野和反应时间
         const int spawnX = 1065 + QRandomGenerator::global()->bounded(0, 36);
-        const ZombieType zt = ordered[i];
+        ZombieType zt = ordered[i];
+        // 泳池水路自动分流：水池行只刷水路僵尸，陆地行不刷水路僵尸
+        const bool isWaterZt = (zt == ZombieType::DuckyTubeZombie ||
+                                zt == ZombieType::SnorkelZombie ||
+                                zt == ZombieType::DolphinRiderZombie);
+        if (isWaterRow(row)) {
+            if (!isWaterZt) {
+                zt = ZombieType::DuckyTubeZombie;
+            }
+        } else if (isWaterZt) {
+            zt = ZombieType::NormalZombie;
+        }
         pendingWaveZombies++;
         QTimer::singleShot(delayMs, this, [=]() {
             if (pendingWaveZombies > 0) pendingWaveZombies--;
@@ -834,12 +872,12 @@ void GameScene::showPlayerWon(QPointF pos){
 
 
 
-//得到僵尸（直接从轻量列表读取并惰性清理已死/销毁项，不再遍历整个场景）
+//得到僵尸（直接从轻量列表读取并惰性清理已死/销毁/已魅惑项，不再遍历整个场景）
 QList<Zombie*> GameScene::getZombies(){
     QList<Zombie*> res;
     for (int i = activeZombies.size() - 1; i >= 0; --i) {
         Zombie *z = activeZombies[i].data();
-        if (!z || z->IsDead()) {
+        if (!z || z->IsDead() || z->isHypnotized()) {
             activeZombies.removeAt(i);
         } else {
             res.push_back(z);
@@ -851,9 +889,9 @@ QList<Zombie*> GameScene::getZombiesRow(int r){
     QList<Zombie*> res;
     for (int i = activeZombies.size() - 1; i >= 0; --i) {
         Zombie *z = activeZombies[i].data();
-        if (!z || z->IsDead()) {
+        if (!z || z->IsDead() || z->isHypnotized()) {
             activeZombies.removeAt(i);
-        } else if (Coordinate().getRow(z->y()) == r) {
+        } else if (rowAtY(z->y()) == r) {
             res.push_back(z);
         }
     }
@@ -862,10 +900,11 @@ QList<Zombie*> GameScene::getZombiesRow(int r){
 bool GameScene::hasZombieInRange(qreal myX, qreal myY, qreal rangeX, qreal rowTol){
     for (int i = activeZombies.size() - 1; i >= 0; --i) {
         Zombie *z = activeZombies[i].data();
-        if (!z || z->IsDead()) {
+        if (!z || z->IsDead() || z->isHypnotized()) {
             activeZombies.removeAt(i);
             continue;
         }
+        if (z->isSubmerged()) continue;
         const qreal dx = z->x() - myX;
         if (dx >= -20.0 && dx <= rangeX && qAbs(z->y() - myY) <= rowTol) {
             return true;
@@ -878,10 +917,11 @@ Zombie* GameScene::findHitZombie(const QPointF &bulletPos, qreal hitX, qreal hit
     qreal bestDx = 1e9;
     for (int i = activeZombies.size() - 1; i >= 0; --i) {
         Zombie *z = activeZombies[i].data();
-        if (!z || z->IsDead()) {
+        if (!z || z->IsDead() || z->isHypnotized()) {
             activeZombies.removeAt(i);
             continue;
         }
+        if (z->isSubmerged()) continue;
         const qreal dx = qAbs(z->x() - bulletPos.x());
         if (dx <= hitX && qAbs(z->y() - bulletPos.y()) <= hitY && dx < bestDx) {
             bestDx = dx;
@@ -890,11 +930,28 @@ Zombie* GameScene::findHitZombie(const QPointF &bulletPos, qreal hitX, qreal hit
     }
     return closest;
 }
+void GameScene::registerTorchwood(Plant *tw){
+    if (tw) activeTorchwoods.push_back(QPointer<Plant>(tw));
+}
+Plant* GameScene::findTorchwoodAt(const QPointF &bulletPos, qreal hitX, qreal hitY){
+    for (int i = activeTorchwoods.size() - 1; i >= 0; --i) {
+        Plant *tw = activeTorchwoods[i].data();
+        if (!tw || tw->IsDead()) {
+            activeTorchwoods.removeAt(i);
+            continue;
+        }
+        const QPointF p = tw->scenePos();
+        if (qAbs(p.x() - bulletPos.x()) <= hitX && qAbs(p.y() - bulletPos.y()) <= hitY) {
+            return tw;
+        }
+    }
+    return nullptr;
+}
 int GameScene::checkScaredyRow(qreal myX, qreal myY){
     int flag = 0; // 0: 无僵尸, 1: 远处有僵尸可射击, 2: 近处有僵尸躲起来
     for (int i = activeZombies.size() - 1; i >= 0; --i) {
         Zombie *z = activeZombies[i].data();
-        if (!z || z->IsDead()) {
+        if (!z || z->IsDead() || z->isHypnotized()) {
             activeZombies.removeAt(i);
             continue;
         }

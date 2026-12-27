@@ -5,9 +5,9 @@
 #include"gamescene.h"
 #include"scaredyshroom.h"
 
-PlantArea::PlantArea(int row,int col,enum LandType landType)
+PlantArea::PlantArea(int row,int col,enum LandType landType, int cellHeight)
     :MyObject(nullptr),
-    width(81),height(94),isEmpty(true),landType(landType),bg(nullptr),Myplant(nullptr)
+    width(81),height(cellHeight),isEmpty(true),landType(landType),bg(nullptr),Myplant(nullptr),lilyPad(nullptr)
     ,row(row),col(col),
     plantable(true)
 {
@@ -56,11 +56,52 @@ void PlantArea::setPlantable(bool plantable,QString coverage){
     }
 }
 
-bool PlantArea::plant(enum PlantType plantType){
-    Plant *newPlant = nullptr;
+bool PlantArea::canPlant(enum PlantType plantType) const {
+    if (!plantable || landType == LandType::DryLand) return false;
+    const bool isWaterOnly = (plantType == PlantType::LILYPAD ||
+                              plantType == PlantType::TANGLEKELP ||
+                              plantType == PlantType::SEASHROOM);
+    if (landType == LandType::Water) {
+        if (!lilyPad) {
+            // 空水面只能种睡莲（以及后续纯水生植物）
+            return isEmpty && isWaterOnly;
+        }
+        // 睡莲上只能叠种普通陆地植物（不可叠种睡莲/地刺/地刺王）
+        if (isWaterOnly || plantType == PlantType::SPIKEWEED || plantType == PlantType::SPIKEROCK) {
+            return false;
+        }
+        return isEmpty;
+    }
+    // 普通草坪不能种纯水生植物
+    if (isWaterOnly) return false;
+    return isEmpty;
+}
 
-    if(checkEmpty() && landType != LandType::DryLand && plantable){
-        switch (plantType) {
+bool PlantArea::plant(enum PlantType plantType){
+    if (!canPlant(plantType)) return false;
+
+    // 1) 水面铺设睡莲底座：不占用 Myplant，允许继续在其上叠种陆地植物
+    if (plantType == PlantType::LILYPAD) {
+        auto *pad = new LilyPad(this);
+        pad->setPos(width / 2.0, height / 2.0 + 16.0);
+        pad->setZValue(1);
+        connect(pad, &Plant::dead, this, [this]() {
+            lilyPad = nullptr;
+            // 若睡莲意外消失，其上植物一并落水消失
+            if (Myplant) {
+                Myplant->DealDead();
+                Myplant = nullptr;
+                setEmpty(true);
+            }
+        });
+        connect(this, &PlantArea::GameOver, pad, &MyObject::GameOver);
+        lilyPad = pad;
+        playSoundEffect("qrc:/res/GameRes/audio/plant1.wav");
+        return true;
+    }
+
+    Plant *newPlant = nullptr;
+    switch (plantType) {
         case PlantType::PEASHOOTER:
         {
             qDebug()<<"plant pea";
@@ -144,29 +185,118 @@ bool PlantArea::plant(enum PlantType plantType){
             newPlant = new DoomShroom(this);
             break;
         }
+        case PlantType::SQUASH:
+        {
+            newPlant = new Squash(this);
+            break;
+        }
+        case PlantType::THREEPEATER:
+        {
+            newPlant = new Threepeater(this);
+            break;
+        }
+        case PlantType::JALAPENO:
+        {
+            newPlant = new Jalapeno(this);
+            break;
+        }
+        case PlantType::TORCHWOOD:
+        {
+            newPlant = new Torchwood(this);
+            break;
+        }
+        case PlantType::SPIKEWEED:
+        {
+            newPlant = new Spikeweed(this);
+            break;
+        }
+        case PlantType::TALLNUT:
+        {
+            newPlant = new TallNut(this);
+            break;
+        }
+        case PlantType::STARFRUIT:
+        {
+            newPlant = new Starfruit(this);
+            break;
+        }
+        case PlantType::SPLITPEA:
+        {
+            newPlant = new SplitPea(this);
+            break;
+        }
+        case PlantType::GARLIC:
+        {
+            newPlant = new Garlic(this);
+            break;
+        }
+        case PlantType::TWINSUNFLOWER:
+        {
+            newPlant = new TwinSunflower(this);
+            connect(qobject_cast<TwinSunflower*>(newPlant),&TwinSunflower::sunlightProduce,this,&PlantArea::sunlightProduced);
+            break;
+        }
+        case PlantType::GATLINGPEA:
+        {
+            newPlant = new GatlingPea(this);
+            break;
+        }
+        case PlantType::SPIKEROCK:
+        {
+            newPlant = new Spikerock(this);
+            break;
+        }
+        case PlantType::GLOOMSHROOM:
+        {
+            newPlant = new GloomShroom(this);
+            break;
+        }
+        case PlantType::HYPNOSHROOM:
+        {
+            newPlant = new HypnoShroom(this);
+            break;
+        }
+        case PlantType::TANGLEKELP:
+        {
+            newPlant = new TangleKelp(this);
+            break;
+        }
+        case PlantType::SEASHROOM:
+        {
+            newPlant = new SeaShroom(this);
+            break;
+        }
         default:
             break;
         }
+        if (!newPlant) return false;
         connect(newPlant,&Plant::dead,this,[=](){
-            //当植物消亡时设置为空
+            //当植物消亡时设置为空，并解除睡莲保护
             Myplant = nullptr;
             setEmpty(true);
+            if (lilyPad) {
+                lilyPad->setProtected(false);
+            }
         });
-        newPlant->setPos(width/2,height/2);
+        newPlant->setPos(width/2, height/2 - (lilyPad ? 6.0 : 0.0));
+        if (lilyPad) {
+            newPlant->setZValue(3);
+            lilyPad->setProtected(true);
+        }
         connect(this,&PlantArea::GameOver,newPlant,&MyObject::GameOver);
 
         Myplant = newPlant;
         setEmpty(false);
-        // 种植泥土飞溅特效（使用全局共享 GIF 帧，播放一次后自动销毁）
-        MyObject *soilFx = new MyObject(this, ":/res/GameRes/images/interface/GrowSoil.gif", Type::Other);
-        soilFx->setPos(width / 2.0, height / 2.0 + 24.0);
-        soilFx->setZValue(5);
-        QTimer::singleShot(450, soilFx, &QObject::deleteLater);
+        // 种植泥土飞溅特效（水面睡莲上不播泥土飞溅）
+        if (landType != LandType::Water) {
+            MyObject *soilFx = new MyObject(this, ":/res/GameRes/images/interface/GrowSoil.gif", Type::Other);
+            soilFx->setPos(width / 2.0, height / 2.0 + 24.0);
+            soilFx->setZValue(5);
+            QTimer::singleShot(450, soilFx, &QObject::deleteLater);
+        }
         //播放音效
         playSoundEffect("qrc:/res/GameRes/audio/plant1.wav");
         return true;
-    }
-    return false;
 }
 
 
@@ -181,16 +311,16 @@ void PlantArea::dropEvent(QGraphicsSceneDragDropEvent *event) {
 
         enum PlantType plantType = static_cast<enum PlantType>(plantInt);
         std::cout<<plantInt<<std::endl;
-        if(checkEmpty() && landType != LandType::DryLand )emit needToPlant(cost,plantType);
+        if(canPlant(plantType)) emit needToPlant(cost,plantType);
 
     }
     //shovel/remove
-    if(event->mimeData()->hasFormat("shovel/remove") && Myplant){
+    if(event->mimeData()->hasFormat("shovel/remove") && (Myplant || lilyPad)){
         event->setAccepted(true);
         removePlant();
-        }
+    }
 }
-//移除植物
+//移除植物（先铲上层植物，再铲睡莲底座）
 bool PlantArea::removePlant(){
     if(Myplant)//避免空指针
     {
@@ -198,10 +328,16 @@ bool PlantArea::removePlant(){
         Myplant->DealDead();
         Myplant = nullptr;
         setEmpty(true);
+        if (lilyPad) lilyPad->setProtected(false);
         return true;
     }
-    else{
-        qDebug()<<metaObject()->className()<<"MyPlant is nullptr";
+    if(lilyPad)
+    {
+        playSoundEffect("qrc:/res/GameRes/audio/seedlift.wav");
+        lilyPad->setProtected(false);
+        lilyPad->DealDead();
+        lilyPad = nullptr;
+        return true;
     }
     return false;
 }

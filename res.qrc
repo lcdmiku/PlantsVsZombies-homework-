@@ -15,6 +15,65 @@
         <file>GameRes/images/FumeShroom.png</file>
         <file>GameRes/images/IceShroom.png</file>
         <file>GameRes/images/DoomShroom.png</file>
+        <file>GameRes/images/Squash.png</file>
+        <file>GameRes/images/Threepeater.png</file>
+        <file>GameRes/images/Jalapeno.png</file>
+        <file>GameRes/images/Torchwood.png</file>
+        <file>GameRes/images/Spikeweed.png</file>
+        <file>GameRes/images/TallNut.png</file>
+        <file>GameRes/images/Starfruit.png</file>
+        <file>GameRes/images/SplitPea.png</file>
+        <file>GameRes/images/Garlic.png</file>
+        <file>GameRes/images/TwinSunflower.png</file>
+        <file>GameRes/images/GatlingPea.png</file>
+        <file>GameRes/images/Spikerock.png</file>
+        <file>GameRes/images/GloomShroom.png</file>
+        <file>GameRes/images/HypnoShroom.png</file>
+        <file>GameRes/images/LilyPad.png</file>
+        <file>GameRes/images/TangleKlep.png</file>
+        <file>GameRes/images/SeaShroom.png</file>
+        <file>GameRes/images/Plants/SeaShroom/SeaShroom.gif</file>
+        <file>GameRes/images/Zombies/DolphinRiderZombie/Walk2.gif</file>
+        <file>GameRes/images/Zombies/DolphinRiderZombie/Walk3.gif</file>
+        <file>GameRes/images/Zombies/DolphinRiderZombie/Jump2.gif</file>
+        <file>GameRes/images/Zombies/DolphinRiderZombie/Attack.gif</file>
+        <file>GameRes/images/Plants/TangleKlep/Float.gif</file>
+        <file>GameRes/images/Plants/TangleKlep/Grab.png</file>
+        <file>GameRes/images/Plants/TangleKlep/splash.png</file>
+        <file>GameRes/images/Zombies/SnorkelZombie/Walk2.gif</file>
+        <file>GameRes/images/Zombies/SnorkelZombie/Attack.gif</file>
+        <file>GameRes/images/Plants/LilyPad/LilyPad.gif</file>
+        <file>GameRes/images/Zombies/DuckyTubeZombie1/Walk1.gif</file>
+        <file>GameRes/images/Zombies/DuckyTubeZombie1/Walk2.gif</file>
+        <file>GameRes/images/Zombies/DuckyTubeZombie1/Attack.gif</file>
+        <file>GameRes/images/Plants/HypnoShroom/HypnoShroom.gif</file>
+        <file>GameRes/images/Plants/GloomShroom/GloomShroom.gif</file>
+        <file>GameRes/images/Plants/GloomShroom/GloomShroomAttack.gif</file>
+        <file>GameRes/images/Plants/GloomShroom/GloomShroomBullet.gif</file>
+        <file>GameRes/images/Plants/Spikerock/Spikerock.gif</file>
+        <file>GameRes/images/Plants/Spikerock/2.gif</file>
+        <file>GameRes/images/Plants/Spikerock/3.gif</file>
+        <file>GameRes/images/Plants/GatlingPea/GatlingPea.gif</file>
+        <file>GameRes/images/Plants/TwinSunflower/TwinSunflower1.gif</file>
+        <file>GameRes/images/Plants/Garlic/Garlic.gif</file>
+        <file>GameRes/images/Plants/Garlic/Garlic_body2.gif</file>
+        <file>GameRes/images/Plants/Garlic/Garlic_body3.gif</file>
+        <file>GameRes/images/Plants/SplitPea/SplitPea.gif</file>
+        <file>GameRes/images/Plants/Starfruit/Starfruit.gif</file>
+        <file>GameRes/images/Plants/Starfruit/Star.gif</file>
+        <file>GameRes/images/Plants/TallNut/TallNut.gif</file>
+        <file>GameRes/images/Plants/TallNut/TallnutCracked1.gif</file>
+        <file>GameRes/images/Plants/TallNut/TallnutCracked2.gif</file>
+        <file>GameRes/images/Plants/Spikeweed/Spikeweed.gif</file>
+        <file>GameRes/images/Plants/Torchwood/Torchwood.gif</file>
+        <file>GameRes/images/Plants/Torchwood/SputteringFire.gif</file>
+        <file>GameRes/images/Plants/Jalapeno/Jalapeno.gif</file>
+        <file>GameRes/images/Plants/Jalapeno/JalapenoAttack.gif</file>
+        <file>GameRes/images/Plants/Threepeater/Threepeater.gif</file>
+        <file>GameRes/images/Plants/Squash/Squash.gif</file>
+        <file>GameRes/images/Plants/Squash/SquashAttack.gif</file>
+        <file>GameRes/images/Plants/Squash/SquashL.PNG</file>
+        <file>GameRes/images/Plants/Squash/SquashR.png</file>
         <file>GameRes/images/Plants/DoomShroom/BeginBoom.gif</file>
         <file>GameRes/images/Plants/DoomShroom/Boom.png</file>
         <file>GameRes/images/Plants/DoomShroom/crater20.png</file>
@@ -165,6 +224,23 @@
         <file>GameRes/images/interface/level_2_4.png</file>
         <file>GameRes/images/interface/level_2_5.png</file>
         <file>GameRes/images/interface/level_2_6.png</file>
+        <file>GameRes/images/interface/level_3_1.png</file>
+        <file>GameRes/images/interface/level_3_2.png</file>
+        <file>GameRes/images/interface/level_3_3.png</file>
+        <file>GameRes/images/interface/level_3_4.png</file>
+        <file>GameRes/images/interface/level_3_5.png</file>
+        <file>GameRes/images/interface/level_3_6.png</file>
+        <file>GameRes/images/interface/level_3_7.png</file>
+        <file>GameRes/images/interface/level_3_8.png</file>
+        <file>GameRes/images/interface/level_4_1.png</file>
+        <file>GameRes/images/interface/level_4_2.png</file>
+        <file>GameRes/images/interface/level_4_3.png</file>
+        <file>GameRes/images/interface/level_4_4.png</file>
+        <file>GameRes/images/interface/level_4_5.png</file>
+        <file>GameRes/images/interface/level_4_6.png</file>
+        <file>GameRes/images/interface/level_5_1.png</file>
+        <file>GameRes/images/interface/level_5_2.png</file>
+        <file>GameRes/images/interface/level_5_3.png</file>
         <file>GameRes/images/interface/LoadBar.png</file>
         <file>GameRes/images/interface/LogoWord.jpg</file>
         <file>GameRes/images/interface/luanzanggang.png</file>

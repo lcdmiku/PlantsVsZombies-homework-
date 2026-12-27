@@ -1,63 +1,58 @@
 #include "animate.h"
 
-QHash<MyObject*,QPropertyAnimation*> Animate::moveAnim;
-QHash<MyObject*,QPropertyAnimation*> Animate::scaleAnim;
-QHash<MyObject*,QPropertyAnimation*> Animate::opacityAnim;
+QHash<MyObject*,QPointer<QPropertyAnimation>> Animate::moveAnim;
+QHash<MyObject*,QPointer<QPropertyAnimation>> Animate::scaleAnim;
+QHash<MyObject*,QPointer<QPropertyAnimation>> Animate::opacityAnim;
 QHash<MyObject*,Animate::Animation*> Animate::animation;
 
 //注意：：每次调用都意味着要给出完整动画，不能想当然与之前的动画关联（Animate使用指针版除外）
 Animate::Animate(MyObject* target):
-    target(target)
-{//
-    if(!moveAnim.contains(target) || !scaleAnim.contains(target) || !opacityAnim.contains(target)){
-        //仅在第一次target建立动画时绑定，后续无法绑定,管理哈希表，防止野指针
-        QObject::connect(target,
-                         &MyObject::needToDel,
-                         target, // 使用 target 作为 context，确保 target 销毁时自动断开
-                         [=](){
-                             moveAnim.remove(target);
-                             scaleAnim.remove(target);
-                             opacityAnim.remove(target);
-                             if(animation.contains(target)) {
-                                 delete animation[target]; // 显式删除 Animation 对象，防止内存泄漏
-                                 animation.remove(target);
-                             }
-                         });
+    anim_m(nullptr), anim_s(nullptr), anim_o(nullptr), anim(nullptr), target(target)
+{
+    if (!target) return;
+    if (!animation.contains(target)) {
+        // 同时监听 needToDel 与 QObject::destroyed，确保任意销毁路径都清理干净，绝不残留野指针
+        auto cleanup = [target]() {
+            if (auto it = moveAnim.find(target); it != moveAnim.end()) {
+                if (it.value()) it.value()->stop();
+                moveAnim.erase(it);
+            }
+            if (auto it = scaleAnim.find(target); it != scaleAnim.end()) {
+                if (it.value()) it.value()->stop();
+                scaleAnim.erase(it);
+            }
+            if (auto it = opacityAnim.find(target); it != opacityAnim.end()) {
+                if (it.value()) it.value()->stop();
+                opacityAnim.erase(it);
+            }
+            if (auto it = animation.find(target); it != animation.end()) {
+                delete it.value();
+                animation.erase(it);
+            }
+        };
+        QObject::connect(target, &MyObject::needToDel, target, cleanup);
+        QObject::connect(target, &QObject::destroyed, cleanup);
+    }
 
-    }
-    //管理哈希表，防止野指针
-    if(moveAnim.contains(target))anim_m = moveAnim[target];
-    else{
-        anim_m = new QPropertyAnimation(target,"pos",target);
-        moveAnim.insert(target,anim_m);
+    auto ensureAnim = [target](QHash<MyObject*, QPointer<QPropertyAnimation>> &map, const char *prop) -> QPropertyAnimation* {
+        QPointer<QPropertyAnimation> ptr = map.value(target);
+        if (ptr.isNull()) {
+            ptr = new QPropertyAnimation(target, prop, target);
+            map.insert(target, ptr);
+        }
+        return ptr.data();
+    };
 
-    }
-    //
-    if(scaleAnim.contains(target))anim_s = scaleAnim[target];
-    else{
-        anim_s = new QPropertyAnimation(target,"scale",target);
-        scaleAnim.insert(target,anim_s);
-    }
-    //
-    if(opacityAnim.contains(target))anim_o = opacityAnim[target];
-    else{
-        anim_o = new QPropertyAnimation(target,"opacity",target);
-        opacityAnim.insert(target,anim_o);
+    anim_m = ensureAnim(moveAnim, "pos");
+    anim_s = ensureAnim(scaleAnim, "scale");
+    anim_o = ensureAnim(opacityAnim, "opacity");
 
-    }
-    if(animation.contains(target))anim = animation[target];
-    else{
+    if (animation.contains(target)) {
+        anim = animation[target];
+    } else {
         anim = new Animation();
-        animation.insert(target,anim);
-
+        animation.insert(target, anim);
     }
-    // QObject::connect(anim_m,&QPropertyAnimation::valueChanged,[=](){
-    //     cnt_m = (cnt_m+1) % interval_m;
-    //     if(cnt_m==0)emit m_timeout();
-    // });
-
-    //
-
 }
 QPropertyAnimation* Animate::getAnim(enum AnimationType animType){
     switch (animType) {
@@ -93,11 +88,12 @@ Animate& Animate::move(QPointF toPos,bool asDir){
     param.toPos = asDir ? currPos + toPos : toPos;
 
     //
-    //可以用速度计算出来
+    //可以用速度计算出来（防止 speed <= 0 除零溢出）
     if(param.duration<=0)
     {
         QPointF posVec = param.toPos - currPos;
-        param.duration = std::max(10,qRound(qSqrt(QPointF::dotProduct(posVec, posVec)) / param.speed) * 1000);// p/s
+        const qreal safeSpeed = qMax<qreal>(1.0, param.speed);
+        param.duration = std::max(10, qRound(qSqrt(QPointF::dotProduct(posVec, posVec)) / safeSpeed) * 1000);// p/s
     }
 
     anim_m->setStartValue(currPos);

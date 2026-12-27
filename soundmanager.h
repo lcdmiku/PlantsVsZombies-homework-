@@ -15,7 +15,7 @@ class GameScene;
 class SoundManager : public QObject
 {
     Q_OBJECT
-    static const int MAXCACHE = 4;
+    static const int MAXCACHE = 2;
     static const int MAX_MEDIA_PLAYERS = 4;
     static const qint64 MIN_SFX_INTERVAL_MS = 60; // 同类短音效最小触发间隔，防止密集命中卡死音频线程
     GameScene *gamescene;

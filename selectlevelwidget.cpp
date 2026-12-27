@@ -21,12 +21,18 @@ void addTextShadow(QWidget* w, int blur = 6)
 const QStringList kChapterNames = {
     "☀ 白天草坪",
     "🌙 黑夜草坪",
+    "🔥 进阶草坪",
+    "👑 紫卡传奇",
+    "🌊 泳池派对",
     "🏆 最终考核"
 };
 
 const QStringList kChapterDescs = {
     "第一章 · 前院白天（1-1 ~ 1-8）：逐步解锁全部 8 种经典白天植物",
-    "第二章 · 前院黑夜（2-1 ~）：无天降阳光，巧用免费与低费蘑菇家族",
+    "第二章 · 前院黑夜（2-1 ~ 2-6）：无天降阳光，巧用免费与低费蘑菇家族",
+    "第三章 · 进阶草坪（3-1 ~ 3-8）：窝瓜、三线、辣椒、火炬等 8 种强力草坪植物",
+    "第四章 · 紫卡传奇（4-1 ~ 4-6）：大蒜、双子向日葵、机枪、地刺王、忧郁菇、魅惑菇全收录",
+    "第五章 · 泳池派对（5-1 ~ 5-3）：6 路海陆双线，睡莲、水草、海蘑菇迎战鸭子/潜水/海豚僵尸！",
     "终章 · Scary大人正式考核：献祭事件与冰车 Boss 挑战"
 };
 }
@@ -51,8 +57,8 @@ SelectLevelWidget::SelectLevelWidget(QWidget *parent)
     title->move((width() - title->width()) / 2, 16);
     addTextShadow(title, 10);
 
-    // 章节切换标签栏（白天 / 黑夜 / 最终考核）
-    const int tabW = 160, tabH = 38, tabGap = 18;
+    // 章节切换标签栏（白天 / 黑夜 / 进阶草坪 / 紫卡传奇 / 泳池派对 / 最终考核）
+    const int tabW = 128, tabH = 38, tabGap = 10;
     const int totalTabW = kChapterNames.size() * tabW + (kChapterNames.size() - 1) * tabGap;
     const int tabStartX = (width() - totalTabW) / 2;
     for (int ch = 0; ch < kChapterNames.size(); ++ch) {

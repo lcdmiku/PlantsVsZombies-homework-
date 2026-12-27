@@ -23,6 +23,8 @@ SoundManager::SoundManager(GameScene *gamescene)
     initSound("qrc:/res/GameRes/audio/awooga.wav");
     initSound("qrc:/res/GameRes/audio/ignite.wav");
     initSound("qrc:/res/GameRes/audio/ignite2.wav");
+    initSound("qrc:/res/GameRes/audio/firepea.wav");
+    initSound("qrc:/res/GameRes/audio/polevault.wav");
     // 选卡/按钮 UI 音效同步立即加载，确保开局点第一张卡就零延迟响起
     initSound("qrc:/res/GameRes/audio/tap.wav", true);
     initSound("qrc:/res/GameRes/audio/bleep.wav", true);
@@ -33,7 +35,12 @@ SoundManager::~SoundManager()
 {
     QMutexLocker locker(&cacheMutex);
     for (auto &soundList : soundEffects) {
-        qDeleteAll(soundList);
+        for (QSoundEffect *s : soundList) {
+            if (s) {
+                s->stop();
+                s->deleteLater();
+            }
+        }
         soundList.clear();
     }
     soundEffects.clear();

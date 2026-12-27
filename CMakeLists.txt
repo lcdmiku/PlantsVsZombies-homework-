@@ -62,6 +62,23 @@ set(PROJECT_SOURCES
     fumeshroom.h fumeshroom.cpp
     iceshroom.h iceshroom.cpp
     doomshroom.h doomshroom.cpp
+    squash.h squash.cpp
+    threepeater.h threepeater.cpp
+    jalapeno.h jalapeno.cpp
+    torchwood.h torchwood.cpp
+    spikeweed.h spikeweed.cpp
+    tallnut.h tallnut.cpp
+    starfruit.h starfruit.cpp
+    splitpea.h splitpea.cpp
+    garlic.h garlic.cpp
+    twinsunflower.h twinsunflower.cpp
+    gatlingpea.h gatlingpea.cpp
+    spikerock.h spikerock.cpp
+    gloomshroom.h gloomshroom.cpp
+    hypnoshroom.h hypnoshroom.cpp
+    lilypad.h lilypad.cpp
+    tanglekelp.h tanglekelp.cpp
+    seashroom.h seashroom.cpp
     bullet.h bullet.cpp
     snowpea.h snowpea.cpp
 
@@ -72,6 +89,9 @@ set(PROJECT_SOURCES
     conezombie.h conezombie.cpp
     bucketzombie.h bucketzombie.cpp
     footballzombie.h footballzombie.cpp
+    duckytubezombie.h duckytubezombie.cpp
+    snorkelzombie.h snorkelzombie.cpp
+    dolphinriderzombie.h dolphinriderzombie.cpp
     zomboni.h zomboni.cpp
 )
 

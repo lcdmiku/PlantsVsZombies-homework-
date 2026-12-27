@@ -1,8 +1,14 @@
 #include "zombie.h"
 #include"animate.h"
+#include"coordinate.h"
+#include"gamescene.h"
+#include"lilypad.h"
 #include<QLineF>
 #include<QGraphicsItem>
+#include<QPropertyAnimation>
+#include<QRandomGenerator>
 #include<QTimer>
+#include<QTransform>
 
 int Zombie::zombieNum = 0;
 Zombie::Zombie(QString objPath,
@@ -40,7 +46,7 @@ Zombie::Zombie(QString objPath,
     
     //检测是否到达左侧阈值
     connect(IfwinTimer,&QTimer::timeout,this,[=](){
-        if(this->pos().x() < 50 && !isDead){
+        if(!hypnotized && this->pos().x() < 50 && !isDead){
             emit zombieSuccess();
             isDead = true; // 防止重复触发
         }
@@ -51,10 +57,13 @@ Zombie::Zombie(QString objPath,
     connect(zombieAttackTimer,&QTimer::timeout,this,[=](){
         if(attackedPlant)
         {
-            attackedPlant->Attacted(attackPower);
+            QPointer<Plant> targetPlant = attackedPlant;
+            targetPlant->Attacted(attackPower);
             //播放啃食音效
             playSoundEffect("qrc:/res/GameRes/audio/chompsoft.wav");
-
+            if (targetPlant && !isDead) {
+                targetPlant->onBittenBy(this);
+            }
         }
 
     });
@@ -86,6 +95,10 @@ void Zombie::GamePause(){
         winTimerWasActive = true;
         IfwinTimer->stop();
     }
+    if(hypnoTimer && hypnoTimer->isActive()){
+        hypnoTimerWasActive = true;
+        hypnoTimer->stop();
+    }
 }
 
 void Zombie::GameContinue(){
@@ -98,21 +111,138 @@ void Zombie::GameContinue(){
         winTimerWasActive = false;
         IfwinTimer->start();
     }
+    if(hypnoTimer && hypnoTimerWasActive && !isDead && hypnotized){
+        hypnoTimerWasActive = false;
+        hypnoTimer->start();
+    }
 }
 
 void Zombie::attack(Plant *plant){
+    if(!plant || plant->isWalkThrough() || isDiverting || hypnotized) return;
+    // 若睡莲上方正承载着其他植物，僵尸优先啃食上层植物而非睡莲底座
+    if (auto *lp = dynamic_cast<LilyPad*>(plant)) {
+        if (lp->isProtected()) return;
+    }
     //如果没有正在攻击的植物，然后来信号了
     if(!attackedPlant){
         attackedPlant = plant;//弱指针管理
         this->stopMoving();
         connect(attackedPlant,&Plant::dead,this,[=](){
-            zombieAttackTimer->stop();
-            this->continueMoving();
+            if(zombieAttackTimer) zombieAttackTimer->stop();
+            if(scene() && !isDiverting && !isDead && !hypnotized) this->continueMoving();
         });
         //启动定时器
         zombieAttackTimer->start(1000);
     }
 
+}
+
+void Zombie::divertLane(){
+    if(isDead || isDiverting) return;
+    isDiverting = true;
+    if(zombieAttackTimer) zombieAttackTimer->stop();
+    attackedPlant = nullptr;
+    stopMoving();
+
+    GameScene *gs = getGameScene();
+    const int curRow = gs ? gs->rowAtY(y()) : Coordinate().getRow(y());
+    const int maxRow = gs ? (gs->rowCount() - 1) : 4;
+    const qreal rh = gs ? gs->rowHeight() : 94.0;
+    const bool myWater = gs && gs->isWaterRow(curRow);
+
+    // 优先只换到同类型地形（陆地不入水，水路不上岸）
+    QList<int> validDeltas;
+    if (curRow > 0 && (!gs || gs->isWaterRow(curRow - 1) == myWater)) validDeltas.append(-1);
+    if (curRow < maxRow && (!gs || gs->isWaterRow(curRow + 1) == myWater)) validDeltas.append(1);
+    int deltaRow = 0;
+    if (!validDeltas.isEmpty()) {
+        deltaRow = validDeltas[QRandomGenerator::global()->bounded(validDeltas.size())];
+    }
+
+    auto *shiftAnim = new QPropertyAnimation(this, "pos", this);
+    shiftAnim->setDuration(420);
+    shiftAnim->setStartValue(pos());
+    shiftAnim->setEndValue(QPointF(x(), y() + deltaRow * rh));
+    shiftAnim->setEasingCurve(QEasingCurve::InOutQuad);
+    connect(shiftAnim, &QPropertyAnimation::finished, this, [this]() {
+        isDiverting = false;
+        if (!isDead && !isFrozen) {
+            continueMoving();
+        }
+    });
+    shiftAnim->start(QAbstractAnimation::DeleteWhenStopped);
+}
+
+void Zombie::hypnotize(){
+    if(isDead || hypnotized) return;
+    hypnotized = true;
+    isDiverting = false;
+    if(zombieAttackTimer) zombieAttackTimer->stop();
+    attackedPlant = nullptr;
+    stopMoving();
+
+    // 策反后不再计入敌方剩余僵尸数，避免最后一只被魅惑导致无法通关
+    decrementZombieNum(true);
+
+    // 水平镜像翻转面向右侧，并染成梦幻粉紫色
+    setTransform(QTransform::fromScale(-1.0, 1.0));
+    if(hitEffect){
+        hitEffect->setColor(QColor(215, 70, 235));
+        hitEffect->setStrength(0.45);
+        hitEffect->setEnabled(true);
+    }
+
+    hypnoTimer = new QTimer(this);
+    hypnoBiteCooldown = 0;
+    connect(hypnoTimer, &QTimer::timeout, this, [this]() {
+        if (isDead) {
+            hypnoTimer->stop();
+            return;
+        }
+        if (x() > 1120.0) {
+            isDead = true;
+            hypnoTimer->stop();
+            deleteLater();
+            return;
+        }
+
+        GameScene *gs = getGameScene();
+        Zombie *enemy = nullptr;
+        if (gs) {
+            qreal bestDist = 1e9;
+            for (Zombie *z : gs->getZombies()) {
+                if (!z || z == this || z->IsDead() || z->isHypnotized()) continue;
+                const qreal dx = z->x() - x();
+                if (dx >= -30.0 && dx <= 55.0 && qAbs(z->y() - y()) <= 55.0) {
+                    const qreal d = qAbs(dx);
+                    if (d < bestDist) {
+                        bestDist = d;
+                        enemy = z;
+                    }
+                }
+            }
+        }
+
+        if (enemy) {
+            CurrentGif = attackingGif;
+            ToCurrentGif();
+            hypnoBiteCooldown += 120;
+            if (hypnoBiteCooldown >= 500) {
+                hypnoBiteCooldown = 0;
+                playSoundEffect("qrc:/res/GameRes/audio/chompsoft.wav");
+                // 友军僵尸与敌军互咬拼杀（友军攻势稍猛，铁桶/橄榄球可单挑数只普通僵尸）
+                const int enemyAtk = enemy->getAttackPower();
+                enemy->beHeated(qMax(25, attackPower * 2), DieType::Normal);
+                if (!isDead) {
+                    beHeated(qMax(15, enemyAtk), DieType::Normal);
+                }
+            }
+        } else {
+            hypnoBiteCooldown = 0;
+            setX(x() + qMax(18.0, speed) * 0.12);
+        }
+    });
+    hypnoTimer->start(120);
 }
 
 void Zombie::setCurrentGif(){
@@ -152,7 +282,12 @@ void Zombie::beHeated(int power,enum DieType dieType){
         hitEffect->setStrength(0.7);
         hitEffect->setEnabled(true);
         QTimer::singleShot(100,this,[=](){
-            if(!slowEffect){
+            if(isDead || !hitEffect) return;
+            if(hypnotized){
+                hitEffect->setColor(QColor(215, 70, 235));
+                hitEffect->setStrength(0.45);
+                hitEffect->setEnabled(true);
+            } else if(!slowEffect){
                 hitEffect->setStrength(0.0);
                 hitEffect->setEnabled(false);
             } else {
@@ -164,7 +299,9 @@ void Zombie::beHeated(int power,enum DieType dieType){
 }
 
 void Zombie::dealDead(enum DieType dieType){
-    hitEffect->setEnabled(false);
+    if(zombieAttackTimer) zombieAttackTimer->stop();
+    if(hypnoTimer) hypnoTimer->stop();
+    if(hitEffect) hitEffect->setEnabled(false);
     if(dieType == DieType::CherryBOMB)
     {
         changeGif(":/res/GameRes/images/Burn.gif");

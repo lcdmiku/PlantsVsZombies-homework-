@@ -14,8 +14,13 @@ class Plant : public MyObject
 public:
     explicit Plant(QGraphicsObject *parent,QString objPath,int duration = 1000);
 
+    // 统一紧贴草坪格中心的碰撞盒，防止高坚果/窝瓜等高图植物跨行拦截上下路僵尸
+    QPainterPath shape() const override;
+    // 是否允许僵尸直接踩踏通过而不停下啃咬（地刺、地刺王）
+    virtual bool isWalkThrough() const { return false; }
     //在敌方中使用
     virtual void Attacted(int hurt);
+    virtual void onBittenBy(Zombie *zombie) { Q_UNUSED(zombie); }
     virtual void DealDead();
     ~Plant();
     //给gamescene和dominato等大手用
